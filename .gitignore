@@ -19,6 +19,10 @@ local.properties
 *.class
 
 # Libraries
-libraries/
+# Libraries
+libraries/*
+!libraries/humla/
+!libraries/humla/**
+
 
 git_token.txt
