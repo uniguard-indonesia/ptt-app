@@ -136,7 +136,6 @@
     <string name="certificates">Tanúsítványok</string>
     <string name="certificate_load_failed">Nem sikerült eltárolni a tanúsítványt.</string>
     <string name="certificate_import_success">Importált tanúsítvány: %s.</string>
-    <string name="migration_certificate_begin">Tanúsítvány migrálásának kezdése…</string>
     <string name="export_success">Tanúsítvány exportálva: %s.</string>
     <string name="context_channel_link">Összekapcsol</string>
     <string name="context_channel_shout">Hangcél beállítása</string>

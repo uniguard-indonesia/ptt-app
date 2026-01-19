@@ -832,8 +832,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     public void connectToPublicServer(final PublicServer server) {
-        AlertDialog.Builder alertBuilder = new AlertDialog.Builder(this);
-
         final Settings settings = Settings.getInstance(this);
 
         // Allow username entry
@@ -1035,19 +1033,16 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         }
     }
 
-    private void showLogoutDialog(){
-        AlertDialog.Builder adb = new AlertDialog.Builder(this);
-        adb.setTitle(R.string.logout_title);
-        adb.setMessage((R.string.logout_message));
-        adb.setPositiveButton(R.string.logout_yes, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                progressDialog.show();
-                logoutApiCall();
-            }
-        });
-        adb.setNegativeButton(R.string.logout_no, null);
-        adb.show();
+    private void showLogoutDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.logout_title)
+                .setMessage(R.string.logout_message)
+                .setPositiveButton(R.string.logout_yes, (dialog, which) -> {
+                    progressDialog.show();
+                    logoutApiCall();
+                })
+                .setNegativeButton(R.string.logout_no, null)
+                .show();
     }
 
     private void logoutApiCall(){

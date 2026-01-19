@@ -186,7 +186,6 @@
     <string name="certificates">Certifikat</string>
     <string name="decrypt_certificate">Avkryptera certifikat</string>
     <string name="invalid_certificate">Ogiltigt certifikat kunde inte laddas.</string>
-    <string name="migration_certificate_begin">Påbörjar flytt av certifikat…</string>
     <string name="error_writing_to_storage">Kan inte skriva till extern lagring.</string>
     <string name="context_channel_link">Länka</string>
     <string name="context_channel_unlink_all">Avlänka alla</string>

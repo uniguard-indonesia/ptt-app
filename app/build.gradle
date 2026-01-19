@@ -65,8 +65,8 @@ android {
         targetSdk 36
 
         applicationId "com.uniguard.ptt_app"
-        versionCode 12
-        versionName "1.0.7"
+        versionCode 13
+        versionName "1.0.8"
 
         setProperty("archivesBaseName", "ptt")
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
