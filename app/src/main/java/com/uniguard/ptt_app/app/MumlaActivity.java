@@ -74,6 +74,13 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import info.guardianproject.netcipher.proxy.OrbotHelper;
+
+import com.google.android.play.core.appupdate.AppUpdateManager;
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.install.InstallStateUpdatedListener;
+import com.google.android.play.core.install.model.AppUpdateType;
+import com.google.android.play.core.install.model.InstallStatus;
+import com.google.android.play.core.install.model.UpdateAvailability;
 import com.uniguard.humla.IHumlaService;
 import com.uniguard.humla.IHumlaSession;
 import com.uniguard.humla.model.Server;
@@ -119,6 +126,9 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         SharedPreferences.OnSharedPreferenceChangeListener, DrawerAdapter.DrawerDataProvider,
         ServerEditFragment.ServerEditListener {
     private static final String TAG = MumlaActivity.class.getName();
+
+    private static final int UPDATE_REQUEST_CODE = 999;
+    private AppUpdateManager appUpdateManager;
 
     /**
      * If specified, the provided integer drawer fragment ID is shown when the
@@ -277,6 +287,45 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         }
     };
 
+    private final InstallStateUpdatedListener installStateUpdatedListener = state -> {
+        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+            Toast.makeText(
+                    this,
+                    "Update downloaded. Restarting app…",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            appUpdateManager.completeUpdate();
+        }
+    };
+
+    private void checkForAppUpdate() {
+        appUpdateManager = AppUpdateManagerFactory.create(this);
+
+        appUpdateManager.getAppUpdateInfo()
+                .addOnSuccessListener(appUpdateInfo -> {
+                    if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                            && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
+
+                        try {
+                            appUpdateManager.startUpdateFlowForResult(
+                                    appUpdateInfo,
+                                    AppUpdateType.FLEXIBLE,
+                                    this,
+                                    UPDATE_REQUEST_CODE
+                            );
+                            Log.d(TAG, "App update available, starting flexible update");
+                        } catch (Exception e) {
+                            Log.e(TAG, "Failed to start update flow", e);
+                        }
+                    }
+                })
+                .addOnFailureListener(e ->
+                        Log.e(TAG, "Failed to check app update", e)
+                );
+    }
+
+
     private void startLocationService() {
 
         if (ContextCompat.checkSelfPermission(MumlaActivity.this,
@@ -310,6 +359,8 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        checkForAppUpdate();
 
         setStayAwake(mSettings.shouldStayAwake());
 
@@ -414,6 +465,11 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     @Override
     protected void onResume() {
         super.onResume();
+
+        if (appUpdateManager != null) {
+            appUpdateManager.registerListener(installStateUpdatedListener);
+        }
+
         Intent connectIntent = new Intent(this, MumlaService.class);
         bindService(connectIntent, mConnection, 0);
     }
@@ -421,6 +477,11 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     @Override
     protected void onPause() {
         super.onPause();
+
+        if (appUpdateManager != null) {
+            appUpdateManager.unregisterListener(installStateUpdatedListener);
+        }
+
         if (mErrorDialog != null)
             mErrorDialog.dismiss();
         if (mConnectingDialog != null)
@@ -442,6 +503,15 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         preferences.unregisterOnSharedPreferenceChangeListener(this);
         mDatabase.close();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == UPDATE_REQUEST_CODE && resultCode != RESULT_OK) {
+            Log.w(TAG, "Update canceled or failed with result code: " + resultCode);
+        }
     }
 
     @Override
