@@ -68,8 +68,6 @@ android {
         versionCode 12
         versionName "1.0.7"
 
-        resourceConfigurations += ["en", "ar", "ca", "cs", "de", "el", "es", "fi", "fr", "hu", "it", "ja", "nb-rNO", "nl", "pl", "pt", "pt-rBR", "ru", "sv", "th", "tr", "uk", "zh-rCN"]
-
         setProperty("archivesBaseName", "ptt")
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 

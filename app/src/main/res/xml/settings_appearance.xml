@@ -28,12 +28,12 @@
         android:title="@string/theme"
         app:iconSpaceReserved="false" />
 
-<!--    <ListPreference-->
-<!--        app:key="language"-->
-<!--        app:defaultValue="system"-->
-<!--        app:title="@string/language"-->
-<!--        app:useSimpleSummaryProvider="true"-->
-<!--        app:iconSpaceReserved="false" />-->
+    <ListPreference
+        app:key="language"
+        app:defaultValue="system"
+        app:title="@string/language"
+        app:useSimpleSummaryProvider="true"
+        app:iconSpaceReserved="false" />
 
     <CheckBoxPreference
         android:key="show_user_count"
