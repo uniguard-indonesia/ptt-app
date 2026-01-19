@@ -20,29 +20,41 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <ListPreference
+        android:key="theme"
         android:defaultValue="system"
         android:entries="@array/themeNames"
         android:entryValues="@array/themeValues"
-        android:key="theme"
-        android:summary="@string/themeSum"
-        android:title="@string/theme" />
+        app:useSimpleSummaryProvider="true"
+        android:title="@string/theme"
+        app:iconSpaceReserved="false" />
+
+<!--    <ListPreference-->
+<!--        app:key="language"-->
+<!--        app:defaultValue="system"-->
+<!--        app:title="@string/language"-->
+<!--        app:useSimpleSummaryProvider="true"-->
+<!--        app:iconSpaceReserved="false" />-->
 
     <CheckBoxPreference
         android:key="show_user_count"
-        android:defaultValue="true"
-        android:enabled="false"
+        android:defaultValue="false"
         android:title="@string/pref_show_user_count"
-        android:summary="@string/pref_show_user_count_summary" />
+        android:summary="@string/pref_show_user_count_summary"
+        app:iconSpaceReserved="false" />
+
 
     <com.uniguard.ptt_app.preference.SeekBarDialogPreference
         android:key="pttButtonHeight"
         android:title="@string/pttButtonHeight"
+        app:useSimpleSummaryProvider="true"
         android:summary="@string/pttButtonHeightSum"
         app:multiplier="10"
         app:max="100"
         app:min="15"
         android:defaultValue="15"
-        android:text=" dp"/>
+        android:text=" dp"
+        app:iconSpaceReserved="false" />
+
 
     <!--
     <ListPreference

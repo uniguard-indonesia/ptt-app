@@ -153,7 +153,7 @@ public class ServerEditFragment extends DialogFragment {
             titleLabel.setVisibility(View.GONE);
             mNameEdit.setVisibility(View.GONE);
         }
-        
+
         adb.setView(view);
 
         return adb.create();
