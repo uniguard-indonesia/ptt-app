@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/card_dark"
+    android:background="?colorPrimaryDark"
     android:gravity="center"
     android:orientation="vertical">
 
@@ -34,23 +34,21 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            app:boxBackgroundColor="@color/text_light"
-            android:textColorHint="@color/text_light"
-            android:hint="@string/email">
+            android:hint="@string/email"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/input_background_dark"
+            app:boxStrokeColor="@color/md_theme_light_primary"
+            app:hintTextColor="@color/text_light">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/login_username"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:imeOptions="actionNext"
                 android:inputType="textEmailAddress"
-                android:minHeight="48dp"
                 android:textColor="@color/text_light" />
-
-
         </com.google.android.material.textfield.TextInputLayout>
-
 
         <Space
             android:layout_width="match_parent"
@@ -59,9 +57,13 @@
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
             android:hint="@string/password"
-            android:textColorHint="@color/text_light"
+            app:boxBackgroundMode="filled"
+            app:boxBackgroundColor="@color/input_background_dark"
+            app:boxStrokeColor="@color/md_theme_light_primary"
+            app:boxStrokeWidth="1dp"
+            app:boxStrokeWidthFocused="2dp"
+            app:hintTextColor="@color/text_light"
             app:endIconMode="password_toggle"
             app:endIconTint="@color/text_light">
 
@@ -69,23 +71,27 @@
                 android:id="@+id/login_password"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:imeOptions="actionDone"
                 android:inputType="textPassword"
-                android:textColorHint="@color/text_light"
-                android:textColor="@color/text_light" />
+                android:textColor="@color/text_light"
+                android:textColorHint="@color/text_light"/>
         </com.google.android.material.textfield.TextInputLayout>
 
         <Space
             android:layout_width="match_parent"
             android:layout_height="24dp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/login_button"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:id="@+id/login_button"
-            android:background="@drawable/button_background"
             android:text="@string/login"
-            android:textColor="@color/text_light" />
+            android:textColor="?colorButtonNormal"
+            android:textAllCaps="false"
+            app:cornerRadius="8dp"
+            app:backgroundTint="?colorAccent"/>
+
     </LinearLayout>
 
 </LinearLayout>

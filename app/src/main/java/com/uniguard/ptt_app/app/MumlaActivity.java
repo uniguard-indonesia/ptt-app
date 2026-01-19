@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.app;
 
+import static java.util.Objects.requireNonNull;
+
 import android.Manifest;
 import android.app.ProgressDialog;
 import android.content.ComponentName;
@@ -27,8 +29,6 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.graphics.PorterDuff;
-import android.graphics.drawable.Drawable;
 import android.location.LocationManager;
 import android.media.AudioManager;
 import android.os.Build;
@@ -52,6 +52,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -105,7 +106,7 @@ import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 import com.uniguard.ptt_app.db.PublicServer;
 import com.uniguard.ptt_app.login.LoginActivity;
 import com.uniguard.ptt_app.preference.MumlaCertificateGenerateTask;
-import com.uniguard.ptt_app.preference.Preferences;
+import com.uniguard.ptt_app.preference.SettingsActivity;
 import com.uniguard.ptt_app.repository.ServerRepository;
 import com.uniguard.ptt_app.repository.UserRepository;
 import com.uniguard.ptt_app.servers.FavouriteServerListFragment;
@@ -355,12 +356,14 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         mSettings = Settings.getInstance(this);
-        setTheme(mSettings.getTheme());
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
         checkForAppUpdate();
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
 
         setStayAwake(mSettings.shouldStayAwake());
 
@@ -383,7 +386,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         mDrawerList.setOnItemClickListener(this);
         mDrawerAdapter = new DrawerAdapter(this, this);
         mDrawerList.setAdapter(mDrawerAdapter);
-        mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout, R.string.drawer_open, R.string.drawer_close) {
+        mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout, toolbar, R.string.drawer_open, R.string.drawer_close) {
             @Override
             public void onDrawerClosed(View drawerView) {
                 supportInvalidateOptionsMenu();
@@ -519,19 +522,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         MenuItem disconnectButton = menu.findItem(R.id.action_disconnect);
         disconnectButton.setVisible(mService != null && mService.isConnected());
 
-        // Color the action bar icons to the primary text color of the theme.
-        int foregroundColor = getSupportActionBar().getThemedContext()
-                .obtainStyledAttributes(new int[] { android.R.attr.textColor })
-                .getColor(0, -1);
-        for (int x = 0; x < menu.size(); x++) {
-            MenuItem item = menu.getItem(x);
-            if (item.getIcon() != null) {
-                Drawable icon = item.getIcon().mutate(); // Mutate the icon so that the color filter is exclusive to the
-                                                         // action bar
-                icon.setColorFilter(foregroundColor, PorterDuff.Mode.MULTIPLY);
-            }
-        }
-
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -655,7 +645,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 fragmentClass = PublicServerListFragment.class;
                 break;
             case DrawerAdapter.ITEM_SETTINGS:
-                Intent prefIntent = new Intent(this, Preferences.class);
+                Intent prefIntent = new Intent(this, SettingsActivity.class);
                 startActivity(prefIntent);
                 return;
             case DrawerAdapter.ITEM_LOGOUT:
@@ -675,7 +665,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 .replace(R.id.content_frame, fragment, fragmentClass.getName())
                 .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
                 .commit();
-        setTitle(mDrawerAdapter.getItemWithId(fragmentId).title);
+        requireNonNull(getSupportActionBar()).setTitle(mDrawerAdapter.getItemWithId(fragmentId).title);
     }
 
     public void connectToServer(final Server server) {
