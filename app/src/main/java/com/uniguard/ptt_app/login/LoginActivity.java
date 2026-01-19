@@ -21,6 +21,7 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
@@ -121,23 +122,24 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private LocationRequest createLocationRequest() {
-        LocationRequest locationRequest = LocationRequest.create();
-        locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-        return locationRequest;
+        return new LocationRequest.Builder(
+                Priority.PRIORITY_HIGH_ACCURACY,
+                10_000L
+        )
+        .setMinUpdateIntervalMillis(5_000L)
+        .build();
     }
 
     private final LocationCallback locationCallback = new LocationCallback() {
         @Override
-        public void onLocationResult(LocationResult locationResult) {
-            if (locationResult != null && locationResult.getLocations() != null) {
-                Location location = locationResult.getLastLocation();
-                if (location != null) {
-                    double latitude = location.getLatitude();
-                    double longitude = location.getLongitude();
-                    PreferenceLocationHelper.saveLocation(LoginActivity.this, latitude, longitude);
-                } else {
-                    Toast.makeText(LoginActivity.this, "Unable to get location", Toast.LENGTH_SHORT).show();
-                }
+        public void onLocationResult(@NonNull LocationResult locationResult) {
+            Location location = locationResult.getLastLocation();
+            if (location != null) {
+                double latitude = location.getLatitude();
+                double longitude = location.getLongitude();
+                PreferenceLocationHelper.saveLocation(LoginActivity.this, latitude, longitude);
+            } else {
+                Toast.makeText(LoginActivity.this, "Unable to get location", Toast.LENGTH_SHORT).show();
             }
         }
     };
@@ -181,7 +183,11 @@ public class LoginActivity extends AppCompatActivity {
                 }
 
                 List<ServerApi> apiServers = response.getData().getServers();
-                Log.d("LoginAct", "Servers received from API: " + (apiServers != null ? apiServers.size() : 0));
+                if (apiServers == null) {
+                    Log.w("LoginAct", "API returned null server list");
+                    apiServers = new ArrayList<>();
+                }
+                Log.d("LoginAct", "Servers received from API: " + apiServers.size());
 
                 List<Server> servers = mDatabase.getServers();
                 for (Server server : servers) {
