@@ -25,7 +25,6 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 
-import com.uniguard.ptt_app.R;
 
 /**
  * A wrapper around a {@link android.view.MenuInflater} that tints menu items to
@@ -43,17 +42,18 @@ public class TintedMenuInflater {
 
     public TintedMenuInflater(Context context, MenuInflater inflater) {
         mInflater = inflater;
-        TypedArray actionBarThemeArray = context.obtainStyledAttributes(new int[] { R.attr.actionBarStyle });
+        TypedArray actionBarThemeArray =
+                context.obtainStyledAttributes(new int[]{androidx.appcompat.R.attr.actionBarStyle});
         int actionBarTheme = actionBarThemeArray.getResourceId(0, 0);
         actionBarThemeArray.recycle();
 
-        TypedArray titleTextStyleArray = context.obtainStyledAttributes(actionBarTheme,
-                new int[] { R.attr.titleTextStyle });
+        TypedArray titleTextStyleArray =
+                context.obtainStyledAttributes(actionBarTheme, new int[]{androidx.appcompat.R.attr.titleTextStyle});
         int titleTextStyle = titleTextStyleArray.getResourceId(0, 0);
         titleTextStyleArray.recycle();
 
-        TypedArray textColorArray = context.obtainStyledAttributes(titleTextStyle,
-                new int[] { android.R.attr.textColor });
+        TypedArray textColorArray =
+                context.obtainStyledAttributes(titleTextStyle, new int[]{android.R.attr.textColor});
         mTintColour = textColorArray.getColor(0, 0);
         textColorArray.recycle();
     }
