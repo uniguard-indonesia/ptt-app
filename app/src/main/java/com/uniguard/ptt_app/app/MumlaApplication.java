@@ -5,12 +5,12 @@ import static com.uniguard.ptt_app.Settings.ARRAY_THEME_LIGHT;
 import static com.uniguard.ptt_app.Settings.ARRAY_THEME_SYSTEM;
 import static com.uniguard.ptt_app.Settings.PREF_THEME;
 
+import android.app.Application;
 import android.content.SharedPreferences;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.multidex.MultiDexApplication;
 import androidx.preference.PreferenceManager;
 
-public class MumlaApplication extends MultiDexApplication implements SharedPreferences.OnSharedPreferenceChangeListener {
+public class MumlaApplication extends Application implements SharedPreferences.OnSharedPreferenceChangeListener {
 
     @Override
     public void onCreate() {

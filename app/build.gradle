@@ -63,7 +63,6 @@ android {
     defaultConfig {
         minSdkVersion 24
         targetSdk 36
-        multiDexEnabled true
 
         applicationId "com.uniguard.ptt_app"
         versionCode 12
@@ -126,7 +125,6 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.multidex:multidex:2.0.1'
     implementation project(":libraries:humla")
     implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'androidx.cardview:cardview:1.0.0'
