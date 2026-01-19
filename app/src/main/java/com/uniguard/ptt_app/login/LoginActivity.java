@@ -180,21 +180,35 @@ public class LoginActivity extends AppCompatActivity {
                     }).execute(downloadUrl);
                 }
 
+                List<ServerApi> apiServers = response.getData().getServers();
+                Log.d("LoginAct", "Servers received from API: " + (apiServers != null ? apiServers.size() : 0));
+
                 List<Server> servers = mDatabase.getServers();
                 for (Server server : servers) {
-                    Log.d("LoginAct", "onSuccess: removed prev servers");
                     mDatabase.removeServer(server);
                 }
+                Log.d("LoginAct", "Previous servers removed from database");
 
-                Log.d("LoginAct", "onSuccess: server size: " + response.getData().getServers().size());
-
-                for (ServerApi serverApi : response.getData().getServers()) {
+                int addedCount = 0;
+                for (ServerApi serverApi : apiServers) {
                     if (validate(serverApi)) {
-                        Server server = new Server(serverApi.getServer().getId(), serverApi.getServer().getName(), serverApi.getServer().getHost(), serverApi.getServer().getPort(), response.getData().getEmail(), serverApi.getServer().getPassword());
+                        Server server = new Server(
+                                serverApi.getServer().getId(),
+                                serverApi.getServer().getName(),
+                                serverApi.getServer().getHost(),
+                                serverApi.getServer().getPort(),
+                                response.getData().getEmail(),
+                                serverApi.getServer().getPassword()
+                        );
                         mDatabase.addServer(server);
-                        Log.d("LoginAct", "onSuccess: server added");
+                        addedCount++;
                     }
                 }
+
+                Log.d("LoginAct", "Servers successfully added to database: " + addedCount);
+
+                List<Server> dbServers = mDatabase.getServers();
+                Log.d("LoginAct", "Total servers currently stored in database: " + dbServers.size());
 
                 Intent intent = new Intent(LoginActivity.this, MumlaActivity.class);
                 startActivity(intent);
@@ -217,17 +231,15 @@ public class LoginActivity extends AppCompatActivity {
 
     public boolean validate(ServerApi serverApi) {
         String valueOf = String.valueOf(serverApi.getServer().getPort());
-        if (serverApi.getServer().getHost().length() == 0) {
+        if (serverApi.getServer().getHost().isEmpty()) {
             return false;
         }
-        if (valueOf.length() > 0) {
-            try {
-                int parseInt = Integer.parseInt(valueOf);
-                if (parseInt < 1 || parseInt > 65535) {
-                    return false;
-                }
-            } catch (NumberFormatException unused) {
+        try {
+            int parseInt = Integer.parseInt(valueOf);
+            if (parseInt < 1 || parseInt > 65535) {
+                return false;
             }
+        } catch (NumberFormatException unused) {
         }
         return true;
     }

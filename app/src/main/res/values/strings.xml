@@ -227,4 +227,6 @@
     <string name="login">Login</string>
     <string name="maps">Maps</string>
     <string name="refresh">Refresh</string>
+
+    <string name="authorization_certificate">Authorization Certificate</string>
 </resources>

@@ -26,6 +26,7 @@ import android.content.DialogInterface;
 import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -177,6 +178,7 @@ public class PublicServerListFragment extends Fragment
 
     public void setServers(List<PublicServer> servers) {
         mServers = servers;
+
         mServerProgress.setVisibility(View.GONE);
         mServerAdapter = new PublicServerAdapter(getActivity(), servers, this);
         mServerGrid.setAdapter(mServerAdapter);
@@ -283,6 +285,9 @@ public class PublicServerListFragment extends Fragment
                     }
                     return;
                 }
+
+                Log.d("PublicServerList", "Jumlah server publik: " + result.size());
+
 
                 if (isVisible()) // Prevents NPEs when fragment is detached.
                     setServers(result);

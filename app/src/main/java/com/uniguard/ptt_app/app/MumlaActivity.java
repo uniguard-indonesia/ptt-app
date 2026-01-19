@@ -222,7 +222,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 final X509Certificate x509 = chain[0];
 
                 AlertDialog.Builder adb = new AlertDialog.Builder(MumlaActivity.this);
-                adb.setTitle(R.string.untrusted_certificate);
+                adb.setTitle(R.string.authorization_certificate);
                 View layout = getLayoutInflater().inflate(R.layout.certificate_info, null);
                 TextView text = layout.findViewById(R.id.certificate_info_text);
                 try {
