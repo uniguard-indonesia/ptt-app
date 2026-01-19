@@ -255,7 +255,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                     textView.setText(x509.toString());
                 }
                 new MaterialAlertDialogBuilder(MumlaActivity.this)
-                        .setTitle(R.string.untrusted_certificate)
+                        .setTitle(R.string.authorization_certificate)
                         .setView(layout)
                         .setPositiveButton(R.string.allow, (dialog, which) -> {
                             // Try to add to trust store
