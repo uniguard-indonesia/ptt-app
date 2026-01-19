@@ -28,6 +28,7 @@ import java.util.ArrayList;
 
 import com.uniguard.humla.HumlaService;
 import com.uniguard.humla.model.Server;
+import com.uniguard.ptt_app.BuildConfig;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.Settings;
 import com.uniguard.ptt_app.db.MumlaDatabase;
@@ -61,17 +62,9 @@ public class ServerConnectTask extends AsyncTask<Server, Void, Intent> {
         int audioSource = mSettings.isHandsetMode() ? MediaRecorder.AudioSource.DEFAULT : MediaRecorder.AudioSource.MIC;
         int audioStream = mSettings.isHandsetMode() ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC;
 
-        String applicationVersion = "";
-        try {
-            applicationVersion = mContext.getPackageManager().getPackageInfo(mContext.getPackageName(), 0).versionName;
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-        }
-
         Intent connectIntent = new Intent(mContext, MumlaService.class);
         connectIntent.putExtra(HumlaService.EXTRAS_SERVER, server);
-        connectIntent.putExtra(HumlaService.EXTRAS_CLIENT_NAME,
-                mContext.getString(R.string.app_name) + " " + applicationVersion);
+        connectIntent.putExtra(HumlaService.EXTRAS_CLIENT_NAME, mContext.getString(R.string.app_name)+" "+ BuildConfig.VERSION_NAME);
         connectIntent.putExtra(HumlaService.EXTRAS_TRANSMIT_MODE, inputMethod);
         connectIntent.putExtra(HumlaService.EXTRAS_DETECTION_THRESHOLD, mSettings.getDetectionThreshold());
         connectIntent.putExtra(HumlaService.EXTRAS_AMPLITUDE_BOOST, mSettings.getAmplitudeBoostMultiplier());
