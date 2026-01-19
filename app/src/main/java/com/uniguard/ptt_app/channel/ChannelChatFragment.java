@@ -66,6 +66,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.uniguard.humla.IHumlaService;
 import com.uniguard.humla.IHumlaSession;
 import com.uniguard.humla.model.IChannel;
@@ -301,12 +302,13 @@ public class ChannelChatFragment extends HumlaServiceFragment
         preview.setAdjustViewBounds(true);
         preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
         preview.setMaxHeight(Resources.getSystem().getDisplayMetrics().heightPixels / 3);
-        Builder adb = new Builder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext())
                 .setMessage(R.string.image_confirm_send)
                 .setPositiveButton(android.R.string.ok, (dlg, which) -> onImageConfirmed(resized))
                 .setNegativeButton(android.R.string.cancel, null)
-                .setView(preview);
-        adb.create().show();
+                .setView(preview)
+                .create()
+                .show();
     }
 
     private void onImageConfirmed(Bitmap resized) {

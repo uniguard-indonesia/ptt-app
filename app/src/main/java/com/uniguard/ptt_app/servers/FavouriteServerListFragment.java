@@ -18,7 +18,6 @@
 package com.uniguard.ptt_app.servers;
 
 import android.app.Activity;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -34,11 +33,11 @@ import android.widget.AdapterView.OnItemClickListener;
 import android.widget.GridView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import java.util.List;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
@@ -157,17 +156,15 @@ public class FavouriteServerListFragment extends Fragment
     }
 
     public void deleteServer(final Server server) {
-        AlertDialog.Builder alertBuilder = new AlertDialog.Builder(getActivity());
-        alertBuilder.setMessage(R.string.confirm_delete_server);
-        alertBuilder.setPositiveButton(R.string.delete, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                mDatabaseProvider.getDatabase().removeServer(server);
-                mServerAdapter.remove(server);
-            }
-        });
-        alertBuilder.setNegativeButton(android.R.string.cancel, null);
-        alertBuilder.show();
+        new MaterialAlertDialogBuilder(requireContext())
+                .setMessage(R.string.confirm_delete_server)
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    mDatabaseProvider.getDatabase().removeServer(server);
+                    mServerAdapter.remove(server);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+
     }
 
     public void updateServers() {

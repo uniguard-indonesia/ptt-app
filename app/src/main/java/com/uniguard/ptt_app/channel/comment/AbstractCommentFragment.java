@@ -19,7 +19,6 @@ package com.uniguard.ptt_app.channel.comment;
 
 import android.app.Activity;
 import android.app.Dialog;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,9 +26,9 @@ import android.webkit.WebView;
 import android.widget.EditText;
 import android.widget.TabHost;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.uniguard.humla.IHumlaService;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.util.HumlaServiceProvider;
@@ -108,18 +107,20 @@ public abstract class AbstractCommentFragment extends DialogFragment {
 
         mTabHost.setCurrentTab(isEditing() ? 1 : 0);
 
-        AlertDialog.Builder adb = new AlertDialog.Builder(getActivity());
-        adb.setView(view);
         if (isEditing()) {
-            adb.setPositiveButton(R.string.save, new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    editComment(mProvider.getService(), mCommentEdit.getText().toString());
-                }
-            });
+            return new MaterialAlertDialogBuilder(requireActivity())
+                    .setView(view)
+                    .setNegativeButton(R.string.close, null)
+                    .setPositiveButton(R.string.save, (dialog, which) ->
+                            editComment(mProvider.getService(), mCommentEdit.getText().toString()))
+                    .create();
+        } else {
+            return new MaterialAlertDialogBuilder(requireActivity())
+                    .setView(view)
+                    .setNegativeButton(R.string.close, null)
+                    .create();
+
         }
-        adb.setNegativeButton(R.string.close, null);
-        return adb.create();
     }
 
     protected void loadComment(String comment) {

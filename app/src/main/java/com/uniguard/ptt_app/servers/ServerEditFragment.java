@@ -30,6 +30,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
@@ -105,7 +106,6 @@ public class ServerEditFragment extends DialogFragment {
 
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        AlertDialog.Builder adb = new AlertDialog.Builder(getActivity());
         Settings settings = Settings.getInstance(getActivity());
 
         String actionName;
@@ -122,19 +122,17 @@ public class ServerEditFragment extends DialogFragment {
             default:
                 throw new RuntimeException("Unknown action " + getAction());
         }
-        adb.setPositiveButton(actionName, null);
-        adb.setNegativeButton(android.R.string.cancel, null);
 
         LayoutInflater inflater = LayoutInflater.from(getActivity());
         View view = inflater.inflate(R.layout.dialog_server_edit, null, false);
 
-        TextView titleLabel = (TextView) view.findViewById(R.id.server_edit_name_title);
-        mNameEdit = (EditText) view.findViewById(R.id.server_edit_name);
-        mHostEdit = (EditText) view.findViewById(R.id.server_edit_host);
-        mPortEdit = (EditText) view.findViewById(R.id.server_edit_port);
-        mUsernameEdit = (EditText) view.findViewById(R.id.server_edit_username);
+        TextView titleLabel = view.findViewById(R.id.server_edit_name_title);
+        mNameEdit = view.findViewById(R.id.server_edit_name);
+        mHostEdit = view.findViewById(R.id.server_edit_host);
+        mPortEdit = view.findViewById(R.id.server_edit_port);
+        mUsernameEdit = view.findViewById(R.id.server_edit_username);
         mUsernameEdit.setHint(settings.getDefaultUsername());
-        mPasswordEdit = (EditText) view.findViewById(R.id.server_edit_password);
+        mPasswordEdit = view.findViewById(R.id.server_edit_password);
 
         mHostEdit.setText(Constants.DEFAULT_HOST);
 
@@ -154,9 +152,11 @@ public class ServerEditFragment extends DialogFragment {
             mNameEdit.setVisibility(View.GONE);
         }
 
-        adb.setView(view);
-
-        return adb.create();
+        return new MaterialAlertDialogBuilder(requireActivity())
+                .setPositiveButton(actionName, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setView(view)
+                .create();
     }
 
     public Server createServer() {
