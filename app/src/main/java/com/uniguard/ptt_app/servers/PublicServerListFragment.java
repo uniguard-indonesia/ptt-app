@@ -18,13 +18,11 @@
 package com.uniguard.ptt_app.servers;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -334,7 +332,6 @@ public class PublicServerListFragment extends Fragment
      * By default, it will show a ProgressDialog while it performs this and an
      * AlertDialog allowing the user to connect.
      */
-    @TargetApi(Build.VERSION_CODES.HONEYCOMB)
     private class MatchServerTask extends AsyncTask<String, Void, ServerInfoResponse> {
 
         /**
