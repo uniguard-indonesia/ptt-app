@@ -48,6 +48,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -365,6 +366,22 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (mService != null && mService.isConnected()) {
+                    mDisconnectPromptBuilder.setMessage(getString(R.string.disconnectSure,
+                            mService.getTargetServer().getName()));
+                    mDisconnectPromptBuilder.show();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
+
+
         setStayAwake(mSettings.shouldStayAwake());
 
         startLocationService();
@@ -567,17 +584,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     @Override
-    public void onBackPressed() {
-        if (mService != null && mService.isConnected()) {
-            mDisconnectPromptBuilder.setMessage(getString(R.string.disconnectSure,
-                    mService.getTargetServer().getName()));
-            mDisconnectPromptBuilder.show();
-            return;
-        }
-        super.onBackPressed();
-    }
-
-    @Override
     public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
         mDrawerLayout.closeDrawers();
         loadDrawerFragment((int) id);
@@ -631,7 +637,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 Server connectedServer = getService().getTargetServer();
                 args.putLong("server", connectedServer.getId());
                 args.putStringArrayList("access_tokens", (ArrayList<String>)
-                mDatabase.getAccessTokens(connectedServer.getId()));
+                        mDatabase.getAccessTokens(connectedServer.getId()));
                 break;
             case DrawerAdapter.ITEM_PINNED_CHANNELS:
                 fragmentClass = ChannelFragment.class;
@@ -671,7 +677,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         if(!LocationUtils.checkLocationManually(this, locationManager)){
             mServerPendingPerm = server;
             getServers();
-    //        connectToServerWithPerm();
+            //        connectToServerWithPerm();
         }else{
             Toast.makeText(this, "Lokasi ini menggunakan Fake GPS. Tidak bisa melanjutkan koneksi ke server.", Toast.LENGTH_LONG).show();
         }
@@ -767,7 +773,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
-            @NonNull int[] grantResults) {
+                                           @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (grantResults.length == 0) {
@@ -802,7 +808,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                     Toast.makeText(MumlaActivity.this, "Please grant permission to start service",
                             Toast.LENGTH_LONG).show();
                 }
-            break;
+                break;
         }
     }
 
@@ -871,7 +877,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
      * Basically, this service will do catch-up if the activity wasn't bound to
      * receive
      * connection state updates.
-     * 
+     *
      * @param service A bound IHumlaService.
      */
     private void updateConnectionState(IHumlaService service) {
@@ -910,7 +916,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                     if (error != null && mService.isReconnecting()) {
                         builder.setMessage(error.getMessage() + "\n\n"
                                 + getString(R.string.attempting_reconnect,
-                                        error.getCause() != null ? error.getCause().getMessage() : "unknown"));
+                                error.getCause() != null ? error.getCause().getMessage() : "unknown"));
                         builder.setPositiveButton(R.string.cancel_reconnect, (dialog, which) -> {
                             if (getService() != null) {
                                 getService().cancelReconnect();
