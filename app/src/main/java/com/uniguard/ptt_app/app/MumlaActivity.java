@@ -114,7 +114,6 @@ import com.uniguard.ptt_app.repository.ServerRepository;
 import com.uniguard.ptt_app.repository.UserRepository;
 import com.uniguard.ptt_app.servers.FavouriteServerListFragment;
 import com.uniguard.ptt_app.servers.PublicServerListFragment;
-import com.uniguard.ptt_app.servers.ServerAdapter;
 import com.uniguard.ptt_app.servers.ServerEditFragment;
 import com.uniguard.ptt_app.service.IMumlaService;
 import com.uniguard.ptt_app.service.MumlaService;
@@ -146,7 +145,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
     private ActionBarDrawerToggle mDrawerToggle;
     private DrawerLayout mDrawerLayout;
-    private ListView mDrawerList;
     private DrawerAdapter mDrawerAdapter;
 
     private static final int PERMISSIONS_REQUEST_RECORD_AUDIO = 1;
@@ -160,13 +158,12 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     private MaterialAlertDialogBuilder mDisconnectPromptBuilder;
 
     /** List of fragments to be notified about service state changes. */
-    private List<HumlaServiceFragment> mServiceFragments = new ArrayList<HumlaServiceFragment>();
+    private final List<HumlaServiceFragment> mServiceFragments = new ArrayList<HumlaServiceFragment>();
     private UserRepository userRepository;
-    private ServerAdapter<Server> mServerAdapter;
     private ProgressDialogUtil progressDialog;
     private LocationManager locationManager;
 
-    private ServiceConnection mConnection = new ServiceConnection() {
+    private final ServiceConnection mConnection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
             mService = ((MumlaService.MumlaBinder) service).getService();
@@ -192,7 +189,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         }
     };
 
-    private HumlaObserver mObserver = new HumlaObserver() {
+    private final HumlaObserver mObserver = new HumlaObserver() {
         @Override
         public void onConnected() {
             // if (mSettings.shouldStartUpInPinnedMode()) {
@@ -399,7 +396,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         mDatabase.open();
 
         mDrawerLayout = findViewById(R.id.drawer_layout);
-        mDrawerList = findViewById(R.id.left_drawer);
+        ListView mDrawerList = findViewById(R.id.left_drawer);
 
         View headerView = getLayoutInflater().inflate(R.layout.list_drawer_headerlogo, mDrawerList, false);
         mDrawerList.addHeaderView(headerView);
@@ -549,7 +546,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (mDrawerToggle.onOptionsItemSelected(item))
             return true;
         if (item.getItemId() == R.id.action_disconnect) {
@@ -560,7 +557,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     @Override
-    public void onConfigurationChanged(Configuration newConfig) {
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         mDrawerToggle.onConfigurationChanged(newConfig);
     }
@@ -846,7 +843,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
         FrameLayout layout = new FrameLayout(this);
         layout.addView(usernameField);
-        int horizontalPadding = (int) getResources().getDimension(androidx.appcompat.R.dimen.abc_dialog_padding_material);
+        int horizontalPadding = (int) getResources().getDimension(R.dimen.padding_medium);
         layout.setPadding(horizontalPadding, 0, horizontalPadding, 0);
         new MaterialAlertDialogBuilder(this)
                 .setView(layout)
@@ -1015,7 +1012,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     public String getConnectedServerName() {
         if (mService != null && mService.isConnected()) {
             Server server = mService.getTargetServer();
-            return server.getName().equals("") ? server.getHost() : server.getName();
+            return server.getName().isEmpty() ? server.getHost() : server.getName();
         }
         if (BuildConfig.DEBUG)
             throw new RuntimeException("getConnectedServerName should only be called if connected!");
