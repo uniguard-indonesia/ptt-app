@@ -227,4 +227,9 @@
     <string name="refresh">Refresh</string>
 
     <string name="authorization_certificate">Authorization Certificate</string>
+    <string name="user_details">User Details</string>
+    <string name="timezone_code">Timezone Code</string>
+    <string name="latitude">Latitude</string>
+    <string name="longitude">Longitude</string>
+    <string name="last_seen">Last Seen</string>
 </resources>

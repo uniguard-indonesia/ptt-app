@@ -20,5 +20,4 @@
     <string name="app_name">PTT UNIGUARD</string>
     <string name="notification_message">%1$s: %2$s</string>
     <string name="certificate_export_format">PTT UNIGUARD_%s.p12</string>
-    <string name="api_key">AIzaSyA2Tih4LRcUx-rHV4v-In2p0dtWddS_As0</string>
 </resources>

@@ -85,27 +85,20 @@ android {
             dimension "release"
             applicationId "com.uniguard.ptt_app"
         }
-        donation {
+        dev {
             dimension "release"
-            applicationId "com.uniguard.ptt_app.donation"
-        }
-        beta {
-            dimension "release"
-            applicationId "com.uniguard.ptt_app.beta"
+            applicationId "com.uniguard.ptt_app.dev"
         }
     }
 
     buildTypes {
         release {
-            if (signingConfigs.hasProperty("release")) {
+            if (signingConfigs.findByName("release") != null) {
                 signingConfig signingConfigs.release
             }
         }
         debug {
             versionNameSuffix "-debug"
-            if (signingConfigs.hasProperty("beta")) {
-                signingConfig signingConfigs.beta
-            }
         }
     }
 
@@ -119,7 +112,7 @@ android {
     }
 
     applicationVariants.all { variant ->
-        if (variant.flavorName == "beta") {
+        if (variant.flavorName == "dev") {
             variant.outputs.each { output ->
                 output.versionCodeOverride = System.currentTimeSeconds() / 60
             }
@@ -135,21 +128,21 @@ dependencies {
     implementation 'androidx.fragment:fragment:1.8.9'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
-    implementation 'org.jsoup:jsoup:1.22.1'
+    implementation 'org.jsoup:jsoup:1.22.2'
     implementation 'info.guardianproject.netcipher:netcipher:2.1.0'
-    implementation 'com.google.android.material:material:1.13.0'
+    implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.preference:preference:1.2.1'
 
     // Rest API
     implementation 'com.squareup.retrofit2:retrofit:3.0.0'
     implementation 'com.squareup.retrofit2:converter-gson:3.0.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:5.3.2'
+    implementation 'com.squareup.okhttp3:logging-interceptor:5.4.0'
 
     // Maps and Location
     implementation 'com.google.android.gms:play-services-maps:20.0.0'
     implementation 'com.google.android.gms:play-services-location:21.3.0'
 
-    implementation 'com.google.code.gson:gson:2.13.2'
+    implementation 'com.google.code.gson:gson:2.14.0'
 
     implementation 'com.google.android.play:app-update:2.1.0'
 }

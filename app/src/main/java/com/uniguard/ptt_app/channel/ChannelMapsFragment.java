@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.location.LocationManager;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.util.Log;
@@ -26,11 +27,14 @@ import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.TimeZone;
 
 import com.uniguard.ptt_app.Constants;
@@ -93,6 +97,15 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     public void onMapReady(GoogleMap googleMap) {
         this.gMap = googleMap;
         googleMap.setMapType(this.currentMapType);
+        googleMap.setOnMarkerClickListener(marker -> {
+            Object tag = marker.getTag();
+            if (tag instanceof User) {
+                googleMap.animateCamera(CameraUpdateFactory.newLatLng(marker.getPosition()));
+                showUserDetailDialog((User) tag);
+                return true;
+            }
+            return false;
+        });
         getPositions();
     }
 
@@ -195,13 +208,34 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
                             double longitude = Double.parseDouble(longitudeStr);
 
                             LatLng location = new LatLng(latitude, longitude);
-                            googleMap.addMarker(new MarkerOptions().position(location)
-                                    .title(user.getEmail())
+                            Marker marker = googleMap.addMarker(new MarkerOptions().position(location)
+                                    .title(user.getName() != null && !user.getName().isEmpty() ? user.getName() : user.getEmail())
                                     .snippet(convertDateFormat(user.getPosition().getCreatedAt(), user.getCode()))
                             );
+                            if (marker != null) {
+                                marker.setTag(user);
+                            }
                         }
-                        Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
-                        googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(lastLocation.getLatitude(), lastLocation.getLongitude()), 14));
+                        LatLng targetLocation = null;
+                        if (isGpsEnabled()) {
+                            Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
+                            targetLocation = new LatLng(lastLocation.getLatitude(), lastLocation.getLongitude());
+                        }
+
+                        if (targetLocation == null && !response.getData().isEmpty()) {
+                            User firstUser = response.getData().get(0);
+                            try {
+                                double lat = Double.parseDouble(firstUser.getPosition().getLatitude());
+                                double lon = Double.parseDouble(firstUser.getPosition().getLongitude());
+                                targetLocation = new LatLng(lat, lon);
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        }
+
+                        if (targetLocation != null) {
+                            googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(targetLocation, 14));
+                        }
                     });
                 }
             }
@@ -220,11 +254,36 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         SimpleDateFormat simpleDateFormat2 = new SimpleDateFormat("dd MMMM yyyy, HH:mm", Locale.US);
         simpleDateFormat2.setTimeZone(TimeZone.getTimeZone(code));
         try {
-            return simpleDateFormat2.format(simpleDateFormat.parse(time));
+            return simpleDateFormat2.format(Objects.requireNonNull(simpleDateFormat.parse(time)));
         } catch (ParseException e) {
             e.printStackTrace();
             return "";
         }
+    }
+
+    private void showUserDetailDialog(User user) {
+        if (getContext() == null) return;
+
+        String formattedTime = convertDateFormat(user.getPosition().getCreatedAt(), user.getCode());
+
+        String message = getString(R.string.name) + ": " + (user.getName() != null && !user.getName().isEmpty() ? user.getName() : "-") + "\n" +
+                getString(R.string.email) + ": " + user.getEmail() + "\n" +
+                getString(R.string.timezone_code) + ": " + (user.getCode() != null ? user.getCode() : "-") + "\n" +
+                getString(R.string.latitude) + ": " + user.getPosition().getLatitude() + "\n" +
+                getString(R.string.longitude) + ": " + user.getPosition().getLongitude() + "\n" +
+                getString(R.string.last_seen) + ": " + formattedTime;
+
+        new MaterialAlertDialogBuilder(getContext())
+                .setTitle(getString(R.string.user_details))
+                .setMessage(message)
+                .setPositiveButton(getString(R.string.close), null)
+                .show();
+    }
+
+    private boolean isGpsEnabled() {
+        if (getContext() == null) return false;
+        LocationManager locationManager = (android.location.LocationManager) getContext().getSystemService(android.content.Context.LOCATION_SERVICE);
+        return locationManager != null && locationManager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER);
     }
 
 }

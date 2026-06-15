@@ -1,4 +1,3 @@
-build/
-beta/
-donation/
-official/
+/build/
+/dev/
+/official/

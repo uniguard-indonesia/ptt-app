@@ -22,13 +22,11 @@ public class AboutSettingsFragment extends MumlaPreferenceFragment {
         setPreferencesFromResource(R.xml.settings_about, rootKey);
 
         String details = "";
-        if (BuildConfig.FLAVOR.equals("beta")) {
+        if (BuildConfig.FLAVOR.equals("dev")) {
             SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
             df.setTimeZone(TimeZone.getTimeZone("UTC"));
-            details = String.format("Beta flavor with versioncode %s\nBuildtime %s UTC",
+            details = String.format("Dev flavor with versioncode %s\nBuildtime %s UTC",
                     BuildConfig.VERSION_CODE, df.format(new Date(BuildConfig.TIMESTAMP)));
-        } else if (BuildConfig.FLAVOR.equals("donation")) {
-            details = String.format("\n*) %s", getString(R.string.donation_thanks));
         }
 
         Preference versionPreference = getPreferenceScreen().findPreference(VERSION_KEY);
