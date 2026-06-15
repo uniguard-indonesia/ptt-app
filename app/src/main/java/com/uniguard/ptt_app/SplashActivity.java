@@ -4,7 +4,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -76,14 +76,14 @@ public class SplashActivity extends AppCompatActivity {
 
             @Override
             public void onError(Throwable t) {
-                preferences.edit()
-                        .putBoolean(Constants.PREF_IS_LOGIN, false)
-                        .putString(Constants.PREF_TOKEN, null)
-                        .putString(Constants.PREF_REFRESH_TOKEN, null)
-                        .apply();
-
-                intent = new Intent(SplashActivity.this, LoginActivity.class);
-                navigateToNextActivity();
+                if (t instanceof ServerRepository.UnauthorizedException) {
+                    if (!isFinishing()) {
+                        finish();
+                    }
+                } else {
+                    intent = new Intent(SplashActivity.this, MumlaActivity.class);
+                    navigateToNextActivity();
+                }
             }
         });
     }

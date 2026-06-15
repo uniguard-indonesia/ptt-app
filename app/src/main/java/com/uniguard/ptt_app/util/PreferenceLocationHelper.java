@@ -3,7 +3,7 @@ package com.uniguard.ptt_app.util;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.location.Location;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 
 public class PreferenceLocationHelper {
 

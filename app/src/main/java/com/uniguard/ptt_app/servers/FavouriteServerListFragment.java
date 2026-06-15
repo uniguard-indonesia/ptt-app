@@ -21,7 +21,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -191,7 +191,12 @@ public class FavouriteServerListFragment extends Fragment
 
             @Override
             public void onError(Throwable t) {
-                clearDataAndLogout();
+                if (t instanceof ServerRepository.UnauthorizedException) {
+                    // Handled globally by AuthInterceptor.
+                } else {
+                    android.util.Log.e("FavouriteServerList", "Failed to refresh servers on item click (network/timeout): " + t.getMessage());
+                    mConnectHandler.connectToServer(mServerAdapter.getItem(arg2));
+                }
             }
         });
 
@@ -201,24 +206,5 @@ public class FavouriteServerListFragment extends Fragment
         public void connectToServer(Server server);
 
         public void connectToPublicServer(PublicServer server);
-    }
-
-    private void clearDataAndLogout() {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-        preferences.edit()
-                .remove(Constants.PREF_TOKEN)
-                .remove(Constants.PREF_REFRESH_TOKEN)
-                .apply();
-
-        List<Server> servers = mDatabase.getServers();
-        for (Server server : servers) {
-            mDatabase.removeServer(server);
-        }
-
-        Toast.makeText(getActivity(), "Your session is expired", Toast.LENGTH_LONG).show();
-
-        Intent intent = new Intent(getContext(), LoginActivity.class);
-        startActivity(intent);
-        getActivity().finish();
     }
 }

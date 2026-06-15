@@ -19,7 +19,7 @@ package com.uniguard.ptt_app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.view.Gravity;
 
 import java.util.HashSet;

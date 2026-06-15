@@ -1,6 +1,5 @@
 package com.uniguard.ptt_app.service.location;
 
-import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -12,11 +11,10 @@ import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.location.Location;
 import android.os.Build;
-import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
@@ -28,6 +26,7 @@ import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 
 import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
@@ -41,16 +40,15 @@ public class LocationService extends Service {
     private static final String TAG = "LocationService";
     private static final String CHANNEL_ID = "LocationServiceChannel";
     private static final long TIMER_INTERVAL = 15 * 60 * 1000; // 1 minute
-    private static final long WAKELOCK_TIMEOUT = 10 * 60 * 1000; // 10 minutes
+    private static final long WAKELOCK_TIMEOUT = 24 * 60 * 60 * 1000L; // 24 hours safety timeout
 
     private FusedLocationProviderClient fusedLocationClient;
     private SharedPreferences preferences;
     private SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener;
     private LocationCallback locationCallback;
-    private Handler handler;
-    private Runnable locationRequestRunnable;
     private PowerManager.WakeLock wakeLock;
     private PositionRepository positionRepository;
+    private boolean isLocationUpdatesStarted = false;
 
     @Override
     public void onCreate() {
@@ -68,7 +66,7 @@ public class LocationService extends Service {
         //  Initialize WakeLock
         PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PTT::MyWakelockTag");
-        wakeLock.acquire(WAKELOCK_TIMEOUT);
+        wakeLock.acquire(WAKELOCK_TIMEOUT); // Acquire with a safety timeout to save battery if service hangs
 
         Log.d(TAG, "WakeLock acquired");
 
@@ -101,11 +99,9 @@ public class LocationService extends Service {
         super.onDestroy();
         Log.d(TAG, "Service Destroyed");
 
-        if (handler != null && locationRequestRunnable != null) {
-            handler.removeCallbacks(locationRequestRunnable);
-        }
         if (fusedLocationClient != null && locationCallback != null) {
             fusedLocationClient.removeLocationUpdates(locationCallback);
+            isLocationUpdatesStarted = false;
         }
         if (wakeLock != null && wakeLock.isHeld()) {
             wakeLock.release();
@@ -118,7 +114,7 @@ public class LocationService extends Service {
 
     private void startForegroundServiceWithNotification() {
         Notification notification = buildNotification();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
         } else {
             startForeground(1, notification);
@@ -142,24 +138,19 @@ public class LocationService extends Service {
     }
 
     private void startLocationRequest() {
-        handler = new Handler(Looper.getMainLooper());
-        locationRequestRunnable = new Runnable() {
-            @Override
-            public void run() {
-                @SuppressLint("VisibleForTests") LocationRequest locationRequest = LocationRequest.create()
-                        .setInterval(TIMER_INTERVAL)
-                        .setFastestInterval(TIMER_INTERVAL)
-                        .setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+        if (isLocationUpdatesStarted) {
+            return;
+        }
+        LocationRequest locationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, TIMER_INTERVAL)
+                .setMinUpdateIntervalMillis(TIMER_INTERVAL)
+                .build();
 
-                if (ActivityCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-                        && ActivityCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                    return;
-                }
-                fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
-                handler.postDelayed(this, TIMER_INTERVAL);
-            }
-        };
-        handler.post(locationRequestRunnable);
+        if (ActivityCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && ActivityCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
+        isLocationUpdatesStarted = true;
     }
 
     private void handleLocation(Location location) {
@@ -168,7 +159,7 @@ public class LocationService extends Service {
             if (location != null) {
                 if(LocationUtils.isMockLocation(location)){
                     Log.d(TAG, "handleLocation: Mock Location detected!");
-                    sendNotification("Mock Location detected! Using last valid location.");
+                    sendNotification();
                 }else{
                     double latitude = location.getLatitude();
                     double longitude = location.getLongitude();
@@ -187,7 +178,7 @@ public class LocationService extends Service {
                         PreferenceLocationHelper.saveLocation(getApplicationContext(), latitude, longitude);
                         Log.d(TAG, "handleLocation: Distance more than 50 meters.");
 
-                        PositionRequest request = new PositionRequest(String.valueOf(lastLatitude), String.valueOf(lastLongitude));
+                        PositionRequest request = new PositionRequest(String.valueOf(latitude), String.valueOf(longitude));
                         updatePositionApiCall(request);
                     } else {
                         // Do not hit the API
@@ -252,14 +243,14 @@ public class LocationService extends Service {
         });
     }
 
-    private void sendNotification(String message) {
+    private void sendNotification() {
         NotificationManager notificationManager = (NotificationManager) getApplicationContext()
                 .getSystemService(Context.NOTIFICATION_SERVICE);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_mumla)
                 .setContentTitle("LocationWorker Notification")
-                .setContentText(message)
+                .setContentText("Mock Location detected! Using last valid location.")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
 
         notificationManager.notify(1, builder.build());

@@ -1,5 +1,7 @@
 package com.uniguard.ptt_app.network;
 
+import android.content.Intent;
+
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
@@ -17,8 +19,12 @@ import okhttp3.Request;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
+
+import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.BuildConfig;
 import com.uniguard.ptt_app.Constants;
+import com.uniguard.ptt_app.app.MumlaApplication;
+import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 
 public class RetrofitClient {
     private static Retrofit retrofit = null;
@@ -38,6 +44,45 @@ public class RetrofitClient {
                         .header("Accept", "application/json")
                         .build();
                 return chain.proceed(requestWithHeaders);
+            };
+
+            // Authentication Interceptor (Global 401 Logout/Redirect Handler)
+            Interceptor authInterceptor = chain -> {
+                Request originalRequest = chain.request();
+                okhttp3.Response response = chain.proceed(originalRequest);
+
+                if (response.code() == 401 && originalRequest.header("Authorization") != null) {
+                    MumlaApplication app = MumlaApplication.getInstance();
+                    if (app != null) {
+                        // Clear preferences
+                        android.content.SharedPreferences preferences = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app);
+                        preferences.edit()
+                                .putBoolean(com.uniguard.ptt_app.Constants.PREF_IS_LOGIN, false)
+                                .remove(com.uniguard.ptt_app.Constants.PREF_TOKEN)
+                                .remove(com.uniguard.ptt_app.Constants.PREF_REFRESH_TOKEN)
+                                .apply();
+
+                        // Clear cached database servers
+                        MumlaSQLiteDatabase db = null;
+                        try {
+                            db = new MumlaSQLiteDatabase(app);
+                            for (Server server : db.getServers()) {
+                                db.removeServer(server);
+                            }
+                        } finally {
+                            if (db != null) {
+                                db.close();
+                            }
+                        }
+
+                        // Redirect to LoginActivity and clear back stack
+                        Intent intent = new android.content.Intent(app, com.uniguard.ptt_app.login.LoginActivity.class);
+                        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        app.startActivity(intent);
+                    }
+                    throw new com.uniguard.ptt_app.repository.ServerRepository.UnauthorizedException("Unauthorized session (HTTP 401)");
+                }
+                return response;
             };
 
             try{
@@ -125,6 +170,7 @@ public class RetrofitClient {
                         })
                         .addInterceptor(logging)
                         .addInterceptor(headerInterceptor)
+                        .addInterceptor(authInterceptor)
                         .build();
 
                 retrofit = new Retrofit.Builder()

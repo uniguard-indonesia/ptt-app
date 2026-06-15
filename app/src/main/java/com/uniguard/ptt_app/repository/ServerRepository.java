@@ -16,6 +16,13 @@ import com.uniguard.ptt_app.util.ApiUtils;
 public class ServerRepository {
     private final APIService apiService;
 
+    public static class UnauthorizedException extends java.io.IOException {
+        private static final long serialVersionUID = 1L;
+        public UnauthorizedException(String message) {
+            super(message);
+        }
+    }
+
     public ServerRepository(){
         Retrofit retrofit = RetrofitClient.getClient();
         apiService = retrofit.create(APIService.class);
@@ -29,7 +36,11 @@ public class ServerRepository {
                 if(response.isSuccessful()){
                     callback.onSuccess(response.body());
                 }else{
-                    callback.onError(new Exception(ApiUtils.convertErrorMessage(response)));
+                    if (response.code() == 401) {
+                        callback.onError(new UnauthorizedException(ApiUtils.convertErrorMessage(response)));
+                    } else {
+                        callback.onError(new Exception(ApiUtils.convertErrorMessage(response)));
+                    }
                 }
             }
 

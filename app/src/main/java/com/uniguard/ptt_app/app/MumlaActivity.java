@@ -33,7 +33,7 @@ import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.text.InputType;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -81,6 +81,7 @@ import info.guardianproject.netcipher.proxy.OrbotHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.play.core.appupdate.AppUpdateManager;
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
+import com.google.android.play.core.appupdate.AppUpdateOptions;
 import com.google.android.play.core.install.InstallStateUpdatedListener;
 import com.google.android.play.core.install.model.AppUpdateType;
 import com.google.android.play.core.install.model.InstallStatus;
@@ -309,8 +310,8 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                         try {
                             appUpdateManager.startUpdateFlowForResult(
                                     appUpdateInfo,
-                                    AppUpdateType.FLEXIBLE,
                                     this,
+                                    AppUpdateOptions.defaultOptions(AppUpdateType.FLEXIBLE),
                                     UPDATE_REQUEST_CODE
                             );
                             Log.d(TAG, "App update available, starting flexible update");
@@ -340,7 +341,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     private void startServiceWithPermissionGranted() {
         Intent serviceIntent = new Intent(this, LocationService.class);
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 startForegroundService(serviceIntent);
             } else {
                 startService(serviceIntent);
@@ -690,7 +691,12 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
             @Override
             public void onError(Throwable t) {
-                clearDataAndLogout();
+                if (t instanceof ServerRepository.UnauthorizedException) {
+                    // Handled globally by AuthInterceptor.
+                } else {
+                    Log.e(TAG, "Failed to get servers (network/timeout): " + t.getMessage());
+                    connectToServerWithPerm();
+                }
             }
         });
     }
