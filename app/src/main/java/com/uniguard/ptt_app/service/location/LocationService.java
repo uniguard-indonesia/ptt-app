@@ -3,6 +3,7 @@ package com.uniguard.ptt_app.service.location;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -20,6 +21,7 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
+import com.uniguard.ptt_app.app.MumlaActivity;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -39,6 +41,7 @@ import com.uniguard.ptt_app.util.PreferenceLocationHelper;
 public class LocationService extends Service {
     private static final String TAG = "LocationService";
     private static final String CHANNEL_ID = "LocationServiceChannel";
+    private static final int NOTIFICATION_ID = 1001;
     private static final long TIMER_INTERVAL = 15 * 60 * 1000; // 1 minute
     private static final long WAKELOCK_TIMEOUT = 24 * 60 * 60 * 1000L; // 24 hours safety timeout
 
@@ -83,6 +86,11 @@ public class LocationService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         Log.d(TAG, "Start Command Location Service");
+        if (intent != null && "ACTION_STOP_SERVICE".equals(intent.getAction())) {
+            Log.d(TAG, "Stop Service action triggered.");
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (this.preferences.getBoolean(Constants.PREF_IS_LOGIN, false)) {
             Log.d(TAG, "Service Started");
             startForegroundServiceWithNotification();
@@ -115,9 +123,9 @@ public class LocationService extends Service {
     private void startForegroundServiceWithNotification() {
         Notification notification = buildNotification();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
         } else {
-            startForeground(1, notification);
+            startForeground(NOTIFICATION_ID, notification);
         }
     }
 
@@ -206,12 +214,26 @@ public class LocationService extends Service {
     }
 
     private Notification buildNotification() {
+        Intent stopIntent = new Intent(this, LocationService.class);
+        stopIntent.setAction("ACTION_STOP_SERVICE");
+
+        int pendingIntentFlags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+        pendingIntentFlags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+
+        PendingIntent stopPendingIntent =PendingIntent.getService(this, 0, stopIntent, pendingIntentFlags);
+
+        Intent openIntent = new Intent(this, MumlaActivity.class);
+        PendingIntent openPendingIntent = PendingIntent.getActivity(this, 0, openIntent, pendingIntentFlags);
+
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("Location Service")
+                .setContentTitle(getString(R.string.app_name))
                 .setContentText("Tracking location in the background")
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setOngoing(true);
+                .setSmallIcon(R.drawable.ic_stat_notify)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setOngoing(true)
+                .setContentIntent(openPendingIntent)
+                .addAction(R.drawable.ic_action_logout, "Stop", stopPendingIntent);
         return builder.build();
     }
 
