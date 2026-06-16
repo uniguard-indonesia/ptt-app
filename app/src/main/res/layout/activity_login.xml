@@ -3,95 +3,130 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?colorPrimaryDark"
+    android:background="@color/auth_background"
     android:gravity="center"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:clipToPadding="false"
+    android:clipChildren="false">
 
-    <ImageView
-        android:layout_width="250dp"
-        android:layout_height="100dp"
-        android:src="@drawable/login_logo"
-        android:contentDescription=""
-        android:layout_gravity="center" />
-
+    <!-- Header Section: Logo & App Title -->
     <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:layout_marginBottom="32dp">
+
+        <ImageView
+            android:id="@+id/login_logo"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:src="@drawable/app_icon"
+            android:contentDescription="" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/login_screen_title"
+            android:textColor="@color/auth_text_color"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.03"
+            android:layout_marginTop="16dp" />
+    </LinearLayout>
+
+    <!-- Input Form Container Card -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingVertical="24dp"
-        android:paddingHorizontal="20dp">
+        app:cardCornerRadius="16dp"
+        app:cardElevation="6dp"
+        app:strokeWidth="0dp"
+        app:useCompatPadding="true"
+        app:cardBackgroundColor="@color/auth_card_background">
 
-        <!--        <TextView-->
-        <!--            android:layout_width="match_parent"-->
-        <!--            android:layout_height="wrap_content"-->
-        <!--            android:text="@string/username"-->
-        <!--            android:textColor="@color/text_light"/>-->
-
-        <!--        <Space-->
-        <!--            android:layout_width="match_parent"-->
-        <!--            android:layout_height="4dp"/>-->
-
-        <com.google.android.material.textfield.TextInputLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/email"
-            app:boxBackgroundMode="filled"
-            app:boxBackgroundColor="@color/input_background_dark"
-            app:boxStrokeColor="@color/md_theme_light_primary"
-            app:hintTextColor="@color/text_light">
+            android:orientation="vertical"
+            android:padding="24dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/login_username"
+            <!-- Username / Email Field -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:imeOptions="actionNext"
-                android:inputType="textEmailAddress"
-                android:textColor="@color/text_light" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:hint="@string/email"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:boxStrokeColor="@color/input_box_stroke"
+                app:hintTextColor="@color/auth_input_hint_color"
+                android:textColorHint="@color/auth_input_hint_color">
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="16dp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/login_username"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:textColor="@color/auth_input_text_color" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/password"
-            app:boxBackgroundMode="filled"
-            app:boxBackgroundColor="@color/input_background_dark"
-            app:boxStrokeColor="@color/md_theme_light_primary"
-            app:boxStrokeWidth="1dp"
-            app:boxStrokeWidthFocused="2dp"
-            app:hintTextColor="@color/text_light"
-            app:endIconMode="password_toggle"
-            app:endIconTint="@color/text_light">
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="16dp" />
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/login_password"
+            <!-- Password Field -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:imeOptions="actionDone"
-                android:inputType="textPassword"
-                android:textColor="@color/text_light"
-                android:textColorHint="@color/text_light"/>
-        </com.google.android.material.textfield.TextInputLayout>
+                android:hint="@string/password"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:boxStrokeColor="@color/input_box_stroke"
+                app:boxStrokeWidth="1dp"
+                app:boxStrokeWidthFocused="2dp"
+                app:hintTextColor="@color/auth_input_hint_color"
+                android:textColorHint="@color/auth_input_hint_color"
+                app:endIconMode="password_toggle"
+                app:endIconTint="@color/auth_input_hint_color">
 
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="24dp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/login_password"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPassword"
+                    android:textColor="@color/auth_input_text_color" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/login_button"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="@string/login"
-            android:textColor="?colorButtonNormal"
-            android:textAllCaps="false"
-            app:cornerRadius="8dp"
-            app:backgroundTint="?colorAccent"/>
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="24dp" />
 
-    </LinearLayout>
+            <!-- Login Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/login_button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="@string/login"
+                android:textColor="?colorButtonNormal"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.01"
+                app:cornerRadius="12dp"
+                app:backgroundTint="?colorAccent"/>
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

@@ -157,9 +157,9 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
 
     private void updateMapTypeIcon(MenuItem menuItem) {
         if (currentMapType == GoogleMap.MAP_TYPE_HYBRID) {
-            menuItem.setIcon(R.drawable.map_active);
+            menuItem.setIcon(R.drawable.ic_map_fill);
         } else if (currentMapType == GoogleMap.MAP_TYPE_NORMAL) {
-            menuItem.setIcon(R.drawable.map_inactive);
+            menuItem.setIcon(R.drawable.ic_map_outlined);
         }
     }
 

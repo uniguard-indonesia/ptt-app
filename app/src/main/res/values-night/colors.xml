@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Auth Screen Colors (Dark Mode) -->
+    <color name="auth_background">#121214</color>
+    <color name="auth_card_background">#1E1E2F</color>
+    <color name="auth_text_color">#DFE1E6</color>
+    <color name="auth_input_text_color">#DFE1E6</color>
+    <color name="auth_input_hint_color">#DFE1E6</color>
+    <color name="auth_input_stroke_focused">#1795c2</color>
+    <color name="auth_input_stroke_unfocused">#44445c</color>
+</resources>

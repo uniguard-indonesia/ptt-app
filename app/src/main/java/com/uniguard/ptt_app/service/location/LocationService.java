@@ -233,7 +233,7 @@ public class LocationService extends Service {
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setOngoing(true)
                 .setContentIntent(openPendingIntent)
-                .addAction(R.drawable.ic_action_logout, "Stop", stopPendingIntent);
+                .addAction(R.drawable.ic_logout, "Stop", stopPendingIntent);
         return builder.build();
     }
 

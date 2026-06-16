@@ -1087,6 +1087,11 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             mDatabase.removeCertificate(certificate.getId());
         }
 
+        if (mService != null) {
+            mService.disconnect();
+        }
+        stopService(new Intent(MumlaActivity.this, MumlaService.class));
+
         Intent intent = new Intent(MumlaActivity.this, LoginActivity.class);
         startActivity(intent);
         finish();

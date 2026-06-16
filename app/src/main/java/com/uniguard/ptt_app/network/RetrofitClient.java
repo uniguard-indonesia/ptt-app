@@ -75,6 +75,10 @@ public class RetrofitClient {
                             }
                         }
 
+                        // Stop MumlaService and LocationService
+                        app.stopService(new android.content.Intent(app, com.uniguard.ptt_app.service.MumlaService.class));
+                        app.stopService(new android.content.Intent(app, com.uniguard.ptt_app.service.location.LocationService.class));
+
                         // Redirect to LoginActivity and clear back stack
                         Intent intent = new android.content.Intent(app, com.uniguard.ptt_app.login.LoginActivity.class);
                         intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);

@@ -2,8 +2,12 @@ package com.uniguard.ptt_app;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
+import android.widget.ImageView;
+
 import androidx.preference.PreferenceManager;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,6 +30,14 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+
+        int nightModeFlags = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        if (nightModeFlags == Configuration.UI_MODE_NIGHT_YES) {
+            ImageView logo = findViewById(R.id.splash_logo);
+            if (logo != null) {
+                logo.setColorFilter(Color.WHITE);
+            }
+        }
 
         serverRepository = new ServerRepository();
         preferences = PreferenceManager.getDefaultSharedPreferences(this);

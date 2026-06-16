@@ -120,7 +120,7 @@ public class DrawerAdapter extends ArrayAdapter<DrawerAdapter.DrawerRow> {
         add(new DrawerAdapter.DrawerItem(ITEM_SETTINGS, context.getString(R.string.action_settings),
                 R.drawable.ic_action_settings));
         add(new DrawerAdapter.DrawerItem(ITEM_LOGOUT, context.getString(R.string.logout_yes),
-                R.drawable.ic_action_logout));
+                R.drawable.ic_logout));
     }
 
     @Override

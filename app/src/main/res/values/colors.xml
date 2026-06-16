@@ -25,4 +25,13 @@
 
     <color name="blue_deeper">#FF496CE5</color>
     <color name="text_light">#DFE1E6</color>
+
+    <!-- Auth Screen Colors (Light Mode) -->
+    <color name="auth_background">#FAF9F5</color>
+    <color name="auth_card_background">#FFFFFF</color>
+    <color name="auth_text_color">#1A1A24</color>
+    <color name="auth_input_text_color">#1A1A24</color>
+    <color name="auth_input_hint_color">#757575</color>
+    <color name="auth_input_stroke_focused">#3949ab</color>
+    <color name="auth_input_stroke_unfocused">#CCCCCC</color>
 </resources>
