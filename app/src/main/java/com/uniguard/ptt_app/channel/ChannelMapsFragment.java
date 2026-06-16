@@ -201,6 +201,10 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
                     mapFragment.getMapAsync(googleMap -> {
                         googleMap.clear();
                         for (User user : response.getData()) {
+                            if (user == null || user.getPosition() == null || 
+                                    user.getPosition().getLatitude() == null || user.getPosition().getLongitude() == null) {
+                                continue;
+                            }
                             String latitudeStr = user.getPosition().getLatitude();
                             String longitudeStr = user.getPosition().getLongitude();
 
@@ -249,12 +253,23 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     }
 
     public String convertDateFormat(String time, String code) {
+        if (time == null || time.isEmpty()) {
+            return "";
+        }
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'", Locale.US);
         simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
         SimpleDateFormat simpleDateFormat2 = new SimpleDateFormat("dd MMMM yyyy, HH:mm", Locale.US);
-        simpleDateFormat2.setTimeZone(TimeZone.getTimeZone(code));
+        if (code != null && !code.isEmpty()) {
+            simpleDateFormat2.setTimeZone(TimeZone.getTimeZone(code));
+        } else {
+            simpleDateFormat2.setTimeZone(TimeZone.getDefault());
+        }
         try {
-            return simpleDateFormat2.format(Objects.requireNonNull(simpleDateFormat.parse(time)));
+            java.util.Date parsedDate = simpleDateFormat.parse(time);
+            if (parsedDate != null) {
+                return simpleDateFormat2.format(parsedDate);
+            }
+            return "";
         } catch (ParseException e) {
             e.printStackTrace();
             return "";
@@ -262,15 +277,22 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     }
 
     private void showUserDetailDialog(User user) {
-        if (getContext() == null) return;
+        if (getContext() == null || user == null) return;
 
-        String formattedTime = convertDateFormat(user.getPosition().getCreatedAt(), user.getCode());
+        String formattedTime = "";
+        String latitude = "-";
+        String longitude = "-";
+        if (user.getPosition() != null) {
+            formattedTime = convertDateFormat(user.getPosition().getCreatedAt(), user.getCode());
+            latitude = user.getPosition().getLatitude() != null ? user.getPosition().getLatitude() : "-";
+            longitude = user.getPosition().getLongitude() != null ? user.getPosition().getLongitude() : "-";
+        }
 
         String message = getString(R.string.name) + ": " + (user.getName() != null && !user.getName().isEmpty() ? user.getName() : "-") + "\n" +
                 getString(R.string.email) + ": " + user.getEmail() + "\n" +
                 getString(R.string.timezone_code) + ": " + (user.getCode() != null ? user.getCode() : "-") + "\n" +
-                getString(R.string.latitude) + ": " + user.getPosition().getLatitude() + "\n" +
-                getString(R.string.longitude) + ": " + user.getPosition().getLongitude() + "\n" +
+                getString(R.string.latitude) + ": " + latitude + "\n" +
+                getString(R.string.longitude) + ": " + longitude + "\n" +
                 getString(R.string.last_seen) + ": " + formattedTime;
 
         new MaterialAlertDialogBuilder(getContext())
