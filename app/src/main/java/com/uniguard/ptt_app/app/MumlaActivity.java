@@ -101,7 +101,6 @@ import com.uniguard.ptt_app.channel.AccessTokenFragment;
 import com.uniguard.ptt_app.channel.ChannelFragment;
 import com.uniguard.ptt_app.channel.ServerInfoFragment;
 import com.uniguard.ptt_app.data.models.response.LogoutResponse;
-import com.uniguard.ptt_app.data.models.ServerApi;
 import com.uniguard.ptt_app.db.DatabaseCertificate;
 import com.uniguard.ptt_app.db.DatabaseProvider;
 import com.uniguard.ptt_app.db.MumlaDatabase;
@@ -109,7 +108,6 @@ import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 import com.uniguard.ptt_app.db.PublicServer;
 import com.uniguard.ptt_app.login.LoginActivity;
 import com.uniguard.ptt_app.preference.SettingsActivity;
-import com.uniguard.ptt_app.repository.ServerRepository;
 import com.uniguard.ptt_app.repository.UserRepository;
 import com.uniguard.ptt_app.servers.FavouriteServerListFragment;
 import com.uniguard.ptt_app.servers.PublicServerListFragment;
@@ -637,34 +635,10 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     public void connectToServer(final Server server) {
         if(!LocationUtils.checkLocationManually(this, locationManager)){
             mServerPendingPerm = server;
-            getServers();
-            //        connectToServerWithPerm();
+            connectToServerWithPerm();
         }else{
-            Toast.makeText(this, "Lokasi ini menggunakan Fake GPS. Tidak bisa melanjutkan koneksi ke server.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.fake_gps_warning), Toast.LENGTH_LONG).show();
         }
-    }
-
-    private void getServers() {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        ServerRepository serverRepository = new ServerRepository();
-
-        String token = preferences.getString(Constants.PREF_TOKEN, null);
-        serverRepository.getServers(token, new ServerRepository.GetServerCallback() {
-            @Override
-            public void onSuccess(List<ServerApi> response) {
-                connectToServerWithPerm();
-            }
-
-            @Override
-            public void onError(Throwable t) {
-                if (t instanceof ServerRepository.UnauthorizedException) {
-                    // Handled globally by AuthInterceptor.
-                } else {
-                    Log.e(TAG, "Failed to get servers (network/timeout): " + t.getMessage());
-                    connectToServerWithPerm();
-                }
-            }
-        });
     }
 
     public void connectToServerWithPerm() {

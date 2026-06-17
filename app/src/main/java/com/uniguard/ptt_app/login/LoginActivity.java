@@ -41,6 +41,7 @@ import com.uniguard.ptt_app.data.models.request.LoginRequest;
 import com.uniguard.ptt_app.db.DatabaseCertificate;
 import com.uniguard.ptt_app.db.MumlaDatabase;
 import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
+import com.uniguard.ptt_app.repository.ServerRepository;
 import com.uniguard.ptt_app.repository.UserRepository;
 import com.uniguard.ptt_app.util.DownloadCertificateTask;
 import com.uniguard.ptt_app.util.PreferenceLocationHelper;
@@ -53,6 +54,7 @@ public class LoginActivity extends AppCompatActivity {
     private TextInputEditText passwordEditText;
     private ProgressDialogUtil progressDialogUtil;
     private UserRepository userRepository;
+    private ServerRepository serverRepository;
     private SharedPreferences preferences;
     private MumlaDatabase mDatabase;
     private FusedLocationProviderClient fusedLocationClient;
@@ -85,6 +87,7 @@ public class LoginActivity extends AppCompatActivity {
 
 
         userRepository = new UserRepository();
+        serverRepository = new ServerRepository();
         preferences = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
 
         loginButton.setOnClickListener(v -> {
@@ -168,68 +171,32 @@ public class LoginActivity extends AppCompatActivity {
                         .putString(Constants.PREF_TOKEN, response.getData().getAccessToken())
                         .putString(Constants.PREF_REFRESH_TOKEN, response.getData().getRefreshToken())
                         .putString(Constants.PREF_NAME, response.getData().getName())
+                        .putString(Constants.PREF_EMAIL, response.getData().getEmail())
                         .apply();
 
                 for (DatabaseCertificate certificate : mDatabase.getCertificates()) {
                     mDatabase.removeCertificate(certificate.getId());
                 }
 
-                String certificate = response.getData().getCertificatePath();
                 String name = response.getData().getName();
                 String fileName = name.replace(" ", "-") + ".p12";
 
-                if (certificate != null) {
-                    String downloadUrl = Constants.STORAGE_URL + response.getData().getCertificatePath();
-                    new DownloadCertificateTask(LoginActivity.this, fileName, new DownloadCertificateTask.DownloadListener() {
-                        @Override
-                        public void onDownloadComplete(String filePath) {
-                            new SaveCertificateDownload(LoginActivity.this, filePath).save();
-                        }
-
-                        @Override
-                        public void onDownloadFailed() {
-                            Toast.makeText(LoginActivity.this, "Download failed", Toast.LENGTH_SHORT).show();
-                        }
-                    }).execute(downloadUrl);
-                }
-
-                List<ServerApi> apiServers = response.getData().getServers();
-                if (apiServers == null) {
-                    Log.w("LoginAct", "API returned null server list");
-                    apiServers = new ArrayList<>();
-                }
-                Log.d("LoginAct", "Servers received from API: " + apiServers.size());
-
-                List<Server> servers = mDatabase.getServers();
-                for (Server server : servers) {
-                    mDatabase.removeServer(server);
-                }
-                Log.d("LoginAct", "Previous servers removed from database");
-
-                int addedCount = 0;
-                for (ServerApi serverApi : apiServers) {
-                    if (validate(serverApi)) {
-                        Server server = new Server(
-                                serverApi.getServer().getId(),
-                                serverApi.getServer().getName(),
-                                serverApi.getServer().getHost(),
-                                serverApi.getServer().getPort(),
-                                response.getData().getEmail(),
-                                serverApi.getServer().getPassword()
-                        );
-                        mDatabase.addServer(server);
-                        addedCount++;
+                String downloadUrl = Constants.API_URL + "auth/certificate/download";
+                String token = response.getData().getAccessToken();
+                String email = response.getData().getEmail();
+                new DownloadCertificateTask(LoginActivity.this, fileName, new DownloadCertificateTask.DownloadListener() {
+                    @Override
+                    public void onDownloadComplete(String filePath) {
+                        new SaveCertificateDownload(LoginActivity.this, filePath).save();
+                        fetchServersAndNavigate(token, email);
                     }
-                }
 
-                Log.d("LoginAct", "Servers successfully added to database: " + addedCount);
-
-                List<Server> dbServers = mDatabase.getServers();
-                Log.d("LoginAct", "Total servers currently stored in database: " + dbServers.size());
-
-                Intent intent = new Intent(LoginActivity.this, MumlaActivity.class);
-                startActivity(intent);
-                finish();
+                    @Override
+                    public void onDownloadFailed() {
+                        Toast.makeText(LoginActivity.this, "Download failed", Toast.LENGTH_SHORT).show();
+                        fetchServersAndNavigate(token, email);
+                    }
+                }).execute(downloadUrl, token);
             }
 
             @Override
@@ -259,6 +226,45 @@ public class LoginActivity extends AppCompatActivity {
         } catch (NumberFormatException unused) {
         }
         return true;
+    }
+
+    private void fetchServersAndNavigate(String token, String email) {
+        serverRepository.getServers(token, new ServerRepository.GetServerCallback() {
+            @Override
+            public void onSuccess(List<ServerApi> apiServers) {
+                if (apiServers == null) {
+                    apiServers = new ArrayList<>();
+                }
+                List<Server> servers = mDatabase.getServers();
+                for (Server server : servers) {
+                    mDatabase.removeServer(server);
+                }
+                for (ServerApi serverApi : apiServers) {
+                    if (validate(serverApi)) {
+                        Server server = new Server(
+                                serverApi.getServer().getId(),
+                                serverApi.getServer().getName(),
+                                serverApi.getServer().getHost(),
+                                serverApi.getServer().getPort(),
+                                email,
+                                serverApi.getServer().getPassword()
+                        );
+                        mDatabase.addServer(server);
+                    }
+                }
+                Intent intent = new Intent(LoginActivity.this, MumlaActivity.class);
+                startActivity(intent);
+                finish();
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                Toast.makeText(LoginActivity.this, "Failed to fetch servers: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                Intent intent = new Intent(LoginActivity.this, MumlaActivity.class);
+                startActivity(intent);
+                finish();
+            }
+        });
     }
 
     @Override

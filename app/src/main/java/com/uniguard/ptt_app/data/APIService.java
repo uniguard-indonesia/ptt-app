@@ -27,7 +27,7 @@ public interface APIService {
     Call<DefaultListResponse<User>> getPositions(@Header("Authorization") String str);
 
     @GET("servers")
-    Call<List<ServerApi>> getServers(@Header("Authorization") String str);
+    Call<DefaultResponse<List<ServerApi>>> getServers(@Header("Authorization") String str);
 
     @POST("auth/login")
     Call<DefaultResponse<LoginResponse>> login(@Query("email") String str, @Query("password") String str2);

@@ -46,54 +46,67 @@ public class DownloadCertificateTask {
         this.executorService = Executors.newSingleThreadExecutor();
     }
 
-    public void execute(String url) {
-        Future<String> future = executorService.submit(new DownloadTask(url));
+    public void execute(String url, String token) {
+        Log.d("DownloadTask", "execute: Initiating download. URL = " + url + " (Token provided: " + (token != null) + ")");
+        Future<String> future = executorService.submit(new DownloadTask(url, token));
         executorService.shutdown();
 
         try {
             String filePath = future.get();
             onPostExecute(filePath);
         } catch (Exception e) {
-            Log.e("DownloadTask", "Error executing task", e);
+            Log.e("DownloadTask", "Error executing download task", e);
             listener.onDownloadFailed();
         }
     }
 
     private class DownloadTask implements Callable<String> {
         private String url;
+        private String token;
 
-        public DownloadTask(String url) {
+        public DownloadTask(String url, String token) {
             this.url = url;
+            this.token = token;
         }
 
         @Override
         public String call() {
             String filePath = null;
             try {
-//                setupSSLSocketFactory();
-                disableSSLCertificateChecking();
+                Log.d("DownloadTask", "call: Disabling SSL checking and connecting to " + this.url);
                 URL url = new URL(this.url);
                 HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
+                if (token != null) {
+                    connection.setRequestProperty("Authorization", "Bearer " + token);
+                }
                 connection.connect();
 
-                if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                int responseCode = connection.getResponseCode();
+                Log.d("DownloadTask", "call: Server response code = " + responseCode);
+
+                if (responseCode != HttpURLConnection.HTTP_OK) {
+                    Log.e("DownloadTask", "call: Download failed. HTTP Response is not OK (Code: " + responseCode + ")");
                     return null;
                 }
 
                 InputStream input = connection.getInputStream();
                 filePath = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath() + "/" + fileName;
+                Log.d("DownloadTask", "call: Saving certificate file to: " + filePath);
                 FileOutputStream output = new FileOutputStream(filePath);
 
                 byte[] data = new byte[4096];
                 int count;
+                long totalBytes = 0;
                 while ((count = input.read(data)) != -1) {
                     output.write(data, 0, count);
+                    totalBytes += count;
                 }
+                Log.d("DownloadTask", "call: Finished writing file. Total bytes downloaded: " + totalBytes);
 
                 output.close();
                 input.close();
             } catch (Exception e) {
-                Log.e("DownloadTask", "Download error: " + e.getMessage());
+                Log.e("DownloadTask", "call: Download exception occurred: " + e.getMessage(), e);
             }
             return filePath;
         }
@@ -101,8 +114,10 @@ public class DownloadCertificateTask {
 
     private void onPostExecute(String filePath) {
         if (filePath != null) {
+            Log.d("DownloadTask", "onPostExecute: Download complete. Target path: " + filePath);
             listener.onDownloadComplete(filePath);
         } else {
+            Log.e("DownloadTask", "onPostExecute: Download failed (filePath is null)");
             listener.onDownloadFailed();
         }
     }
@@ -136,36 +151,6 @@ public class DownloadCertificateTask {
             HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.getSocketFactory());
         } catch (Exception e) {
             Log.e("SSLSetup", "SSL setup error: " + e.getMessage());
-        }
-    }
-
-    private static void disableSSLCertificateChecking() {
-        TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {
-            public X509Certificate[] getAcceptedIssuers() {
-                return null;
-            }
-
-            @Override
-            public void checkClientTrusted(X509Certificate[] arg0, String arg1) throws CertificateException {
-                // Not implemented
-            }
-
-            @Override
-            public void checkServerTrusted(X509Certificate[] arg0, String arg1) throws CertificateException {
-                // Not implemented
-            }
-        } };
-
-        try {
-            SSLContext sc = SSLContext.getInstance("TLS");
-
-            sc.init(null, trustAllCerts, new java.security.SecureRandom());
-
-            HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-        } catch (KeyManagementException e) {
-            e.printStackTrace();
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
         }
     }
 

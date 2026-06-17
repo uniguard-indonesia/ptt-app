@@ -46,8 +46,8 @@ import com.uniguard.ptt_app.db.DatabaseProvider;
 import com.uniguard.ptt_app.db.MumlaDatabase;
 import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 import com.uniguard.ptt_app.db.PublicServer;
-import com.uniguard.ptt_app.login.LoginActivity;
 import com.uniguard.ptt_app.repository.ServerRepository;
+import com.uniguard.ptt_app.util.ProgressDialogUtil;
 
 /**
  * Displays a list of servers, and allows the user to connect and edit them.
@@ -102,7 +102,7 @@ public class FavouriteServerListFragment extends Fragment
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
-//        inflater.inflate(R.menu.fragment_server_list, menu);
+        inflater.inflate(R.menu.fragment_server_list, menu);
     }
 
     @Override
@@ -123,6 +123,9 @@ public class FavouriteServerListFragment extends Fragment
         if (itemId == R.id.menu_add_server_item) {
             addServer();
             return true;
+        } else if (itemId == R.id.menu_refresh_servers) {
+            refreshServers();
+            return true;
         }
 //        else if (itemId == R.id.menu_quick_connect) {
 //            ServerEditFragment
@@ -131,6 +134,76 @@ public class FavouriteServerListFragment extends Fragment
 //            return true;
 //        }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void refreshServers() {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
+        String token = preferences.getString(Constants.PREF_TOKEN, null);
+        String email = preferences.getString(Constants.PREF_EMAIL, "");
+
+        if (token == null) {
+            Toast.makeText(getActivity(), "Unauthorized: Token is missing", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final ProgressDialogUtil progressDialog = new ProgressDialogUtil(getActivity());
+        progressDialog.show();
+
+        serverRepository.getServers(token, new ServerRepository.GetServerCallback() {
+            @Override
+            public void onSuccess(List<ServerApi> apiServers) {
+                progressDialog.dismiss();
+                if (apiServers == null) {
+                    apiServers = new java.util.ArrayList<>();
+                }
+
+                // Clear existing servers from database
+                List<Server> currentServers = mDatabase.getServers();
+                for (Server server : currentServers) {
+                    mDatabase.removeServer(server);
+                }
+
+                // Add refreshed servers
+                for (ServerApi serverApi : apiServers) {
+                    if (validate(serverApi)) {
+                        Server server = new Server(
+                                serverApi.getServer().getId(),
+                                serverApi.getServer().getName(),
+                                serverApi.getServer().getHost(),
+                                serverApi.getServer().getPort(),
+                                email,
+                                serverApi.getServer().getPassword()
+                        );
+                        mDatabase.addServer(server);
+                    }
+                }
+
+                // Refresh UI
+                updateServers();
+                Toast.makeText(getActivity(), "Servers refreshed successfully", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                progressDialog.dismiss();
+                Toast.makeText(getActivity(), "Failed to refresh servers: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private boolean validate(ServerApi serverApi) {
+        String valueOf = String.valueOf(serverApi.getServer().getPort());
+        if (serverApi.getServer().getHost().isEmpty()) {
+            return false;
+        }
+        try {
+            int parseInt = Integer.parseInt(valueOf);
+            if (parseInt < 1 || parseInt > 65535) {
+                return false;
+            }
+        } catch (NumberFormatException unused) {
+        }
+        return true;
     }
 
     public void addServer() {

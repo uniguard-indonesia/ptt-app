@@ -10,6 +10,7 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 import com.uniguard.ptt_app.data.APIService;
 import com.uniguard.ptt_app.data.models.ServerApi;
+import com.uniguard.ptt_app.data.models.response.DefaultResponse;
 import com.uniguard.ptt_app.network.RetrofitClient;
 import com.uniguard.ptt_app.util.ApiUtils;
 
@@ -29,12 +30,12 @@ public class ServerRepository {
     }
 
     public void getServers(String token, final GetServerCallback callback){
-        Call<List<ServerApi>> call = apiService.getServers("Bearer "+token);
-        call.enqueue(new Callback<List<ServerApi>>() {
+        Call<DefaultResponse<List<ServerApi>>> call = apiService.getServers("Bearer "+token);
+        call.enqueue(new Callback<DefaultResponse<List<ServerApi>>>() {
             @Override
-            public void onResponse(@NonNull Call<List<ServerApi>> call, @NonNull Response<List<ServerApi>> response) {
-                if(response.isSuccessful()){
-                    callback.onSuccess(response.body());
+            public void onResponse(@NonNull Call<DefaultResponse<List<ServerApi>>> call, @NonNull Response<DefaultResponse<List<ServerApi>>> response) {
+                if(response.isSuccessful() && response.body() != null){
+                    callback.onSuccess(response.body().getData());
                 }else{
                     if (response.code() == 401) {
                         callback.onError(new UnauthorizedException(ApiUtils.convertErrorMessage(response)));
@@ -45,7 +46,7 @@ public class ServerRepository {
             }
 
             @Override
-            public void onFailure(@NonNull Call<List<ServerApi>> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<DefaultResponse<List<ServerApi>>> call, @NonNull Throwable t) {
                 callback.onError(t);
             }
         });
