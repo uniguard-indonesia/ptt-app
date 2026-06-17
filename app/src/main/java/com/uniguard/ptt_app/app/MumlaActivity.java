@@ -22,7 +22,6 @@ import static java.util.Objects.requireNonNull;
 import android.Manifest;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
@@ -109,7 +108,6 @@ import com.uniguard.ptt_app.db.MumlaDatabase;
 import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 import com.uniguard.ptt_app.db.PublicServer;
 import com.uniguard.ptt_app.login.LoginActivity;
-import com.uniguard.ptt_app.preference.MumlaCertificateGenerateTask;
 import com.uniguard.ptt_app.preference.SettingsActivity;
 import com.uniguard.ptt_app.repository.ServerRepository;
 import com.uniguard.ptt_app.repository.UserRepository;
@@ -193,17 +191,15 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     private final HumlaObserver mObserver = new HumlaObserver() {
         @Override
         public void onConnected() {
-            // if (mSettings.shouldStartUpInPinnedMode()) {
-            // loadDrawerFragment(DrawerAdapter.ITEM_PINNED_CHANNELS);
-            // } else {
-            // loadDrawerFragment(DrawerAdapter.ITEM_SERVER);
-            // }
-            loadDrawerFragment(DrawerAdapter.ITEM_SERVER);
+             if (mSettings.shouldStartUpInPinnedMode()) {
+                loadDrawerFragment(DrawerAdapter.ITEM_PINNED_CHANNELS);
+             } else {
+                loadDrawerFragment(DrawerAdapter.ITEM_SERVER);
+             }
+             mDrawerAdapter.notifyDataSetChanged();
+             supportInvalidateOptionsMenu();
 
-            mDrawerAdapter.notifyDataSetChanged();
-            supportInvalidateOptionsMenu();
-
-            updateConnectionState(getService());
+             updateConnectionState(getService());
         }
 
         @Override
@@ -468,9 +464,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
         setVolumeControlStream(mSettings.isHandsetMode() ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
 
-        if (mSettings.isFirstRun()) {
-//            showFirstRunGuide();
-        }
     }
 
     @Override
@@ -585,33 +578,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
         mDrawerLayout.closeDrawers();
         loadDrawerFragment((int) id);
-    }
-
-    private void showFirstRunGuide() {
-        // Prompt the user to generate a certificate.
-        if (mSettings.isUsingCertificate()) {
-            return;
-        }
-        AlertDialog.Builder adb = new AlertDialog.Builder(this);
-        adb.setTitle(R.string.first_run_generate_certificate_title);
-        String msg = getString(R.string.first_run_generate_certificate);
-        adb.setMessage(msg);
-        adb.setPositiveButton(R.string.generate, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                MumlaCertificateGenerateTask generateTask = new MumlaCertificateGenerateTask(MumlaActivity.this) {
-                    @Override
-                    protected void onPostExecute(DatabaseCertificate result) {
-                        super.onPostExecute(result);
-                        if (result != null)
-                            mSettings.setDefaultCertificateId(result.getId());
-                    }
-                };
-                generateTask.execute();
-            }
-        });
-        adb.show();
-        mSettings.setFirstRun(false);
     }
 
     /**
