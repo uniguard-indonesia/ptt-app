@@ -22,6 +22,7 @@ import androidx.core.app.ActivityCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -119,28 +120,47 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
                 return;
             }
 
-            fusedLocationClient.getLastLocation().addOnSuccessListener(location -> {
-                if (location != null) {
-                    if (LocationUtils.isMockLocation(location)) {
-                        Log.d("ChannelMapsFragment", "Unable to get location.");
-                        Toast.makeText(getContext(), "Cannot update location with mocked location or fake GPS.", Toast.LENGTH_LONG).show();
+            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                .addOnSuccessListener(location -> {
+                    if (location != null) {
+                        if (LocationUtils.isMockLocation(location)) {
+                            Log.d("ChannelMapsFragment", "Unable to get location.");
+                            Toast.makeText(getContext(), "Cannot update location with mocked location or fake GPS.", Toast.LENGTH_LONG).show();
+                        } else {
+                            double latitude = location.getLatitude();
+                            double longitude = location.getLongitude();
+
+                            // Save the location to SharedPreferences
+                            PreferenceLocationHelper.saveLocation(getContext(), latitude, longitude);
+                            updateMap(latitude, longitude);
+
+                            Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
+                            PositionRequest request = new PositionRequest(String.valueOf(lastLocation.getLatitude()), String.valueOf(lastLocation.getLongitude()));
+                            updatePositionApiCall(request);
+                        }
                     } else {
-                        double latitude = location.getLatitude();
-                        double longitude = location.getLongitude();
-
-                        // Save the location to SharedPreferences
-                        PreferenceLocationHelper.saveLocation(getContext(), latitude, longitude);
-                        updateMap(latitude, longitude);
-
+                        Log.d("ChannelMapsFragment", "Current location is null, trying fallback to last saved location.");
                         Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
+                        if (lastLocation != null && lastLocation.getLatitude() != 0.0 && lastLocation.getLongitude() != 0.0) {
+                            PositionRequest request = new PositionRequest(String.valueOf(lastLocation.getLatitude()), String.valueOf(lastLocation.getLongitude()));
+                            updatePositionApiCall(request);
+                        } else {
+                            Toast.makeText(getContext(), "Unable to retrieve location.", Toast.LENGTH_SHORT).show();
+                            getPositions();
+                        }
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("ChannelMapsFragment", "Error getting current location: " + e.getMessage());
+                    Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
+                    if (lastLocation != null && lastLocation.getLatitude() != 0.0 && lastLocation.getLongitude() != 0.0) {
                         PositionRequest request = new PositionRequest(String.valueOf(lastLocation.getLatitude()), String.valueOf(lastLocation.getLongitude()));
                         updatePositionApiCall(request);
+                    } else {
+                        Toast.makeText(getContext(), "Error getting location: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        getPositions();
                     }
-                } else {
-                    // Handle case where location is null (e.g., show an error message)
-                    Log.d("ChannelMapsFragment", "Unable to get location.");
-                }
-            });
+                });
         }
     }
 

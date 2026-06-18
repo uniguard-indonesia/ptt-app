@@ -12,6 +12,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.location.Location;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -21,12 +22,11 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
+
+import com.google.android.gms.tasks.CancellationTokenSource;
 import com.uniguard.ptt_app.app.MumlaActivity;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationCallback;
-import com.google.android.gms.location.LocationRequest;
-import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 
@@ -42,16 +42,19 @@ public class LocationService extends Service {
     private static final String TAG = "LocationService";
     private static final String CHANNEL_ID = "LocationServiceChannel";
     private static final int NOTIFICATION_ID = 1001;
-    private static final long TIMER_INTERVAL = 15 * 60 * 1000; // 1 minute
+    private static final int MOCK_LOCATION_NOTIFICATION_ID = 1002;
+    private static final long TIMER_INTERVAL = 5 * 60 * 1000; // 5 minutes
     private static final long WAKELOCK_TIMEOUT = 24 * 60 * 60 * 1000L; // 24 hours safety timeout
 
     private FusedLocationProviderClient fusedLocationClient;
     private SharedPreferences preferences;
     private SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener;
-    private LocationCallback locationCallback;
     private PowerManager.WakeLock wakeLock;
     private PositionRepository positionRepository;
     private boolean isLocationUpdatesStarted = false;
+    private Handler timerHandler;
+    private Runnable timerRunnable;
+    private CancellationTokenSource cancellationTokenSource;
 
     @Override
     public void onCreate() {
@@ -62,9 +65,9 @@ public class LocationService extends Service {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         positionRepository = new PositionRepository();
         createNotificationChannel();
-        initLocationCallback();
+        initLocationTimer();
         startForegroundServiceWithNotification();
-        startLocationRequest();
+        startLocationTimer();
 
         //  Initialize WakeLock
         PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
@@ -94,7 +97,7 @@ public class LocationService extends Service {
         if (this.preferences.getBoolean(Constants.PREF_IS_LOGIN, false)) {
             Log.d(TAG, "Service Started");
             startForegroundServiceWithNotification();
-            startLocationRequest();
+            startLocationTimer();
             return START_STICKY;
         }
         Log.d(TAG, "User is not logged in. Stopping the service.");
@@ -107,9 +110,12 @@ public class LocationService extends Service {
         super.onDestroy();
         Log.d(TAG, "Service Destroyed");
 
-        if (fusedLocationClient != null && locationCallback != null) {
-            fusedLocationClient.removeLocationUpdates(locationCallback);
-            isLocationUpdatesStarted = false;
+        if (timerHandler != null && timerRunnable != null) {
+            timerHandler.removeCallbacks(timerRunnable);
+        }
+        isLocationUpdatesStarted = false;
+        if (cancellationTokenSource != null) {
+            cancellationTokenSource.cancel();
         }
         if (wakeLock != null && wakeLock.isHeld()) {
             wakeLock.release();
@@ -122,43 +128,54 @@ public class LocationService extends Service {
 
     private void startForegroundServiceWithNotification() {
         Notification notification = buildNotification();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
         } else {
             startForeground(NOTIFICATION_ID, notification);
         }
     }
 
-    private void initLocationCallback() {
-        locationCallback = new LocationCallback() {
+    private void initLocationTimer() {
+        timerHandler = new Handler(Looper.getMainLooper());
+        timerRunnable = new Runnable() {
             @Override
-            public void onLocationResult(LocationResult locationResult) {
-                if(locationResult == null){
-                    return;
-                }
-
-                Location location = locationResult.getLastLocation();
-                Log.d(LocationService.class.getName(), "lat: " + location.getLatitude() + " lon: " + location.getLongitude());
-
-                handleLocation(location);
+            public void run() {
+                requestSingleLocationUpdate();
+                timerHandler.postDelayed(this, TIMER_INTERVAL);
             }
         };
     }
 
-    private void startLocationRequest() {
+    private void startLocationTimer() {
         if (isLocationUpdatesStarted) {
             return;
         }
-        LocationRequest locationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, TIMER_INTERVAL)
-                .setMinUpdateIntervalMillis(TIMER_INTERVAL)
-                .build();
+        timerHandler.post(timerRunnable);
+        isLocationUpdatesStarted = true;
+    }
 
+    private void requestSingleLocationUpdate() {
         if (ActivityCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
                 && ActivityCompat.checkSelfPermission(getApplicationContext(), android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, Looper.getMainLooper());
-        isLocationUpdatesStarted = true;
+        Log.d(TAG, "Requesting single location update...");
+        if (cancellationTokenSource != null) {
+            cancellationTokenSource.cancel();
+        }
+        cancellationTokenSource = new CancellationTokenSource();
+        fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cancellationTokenSource.getToken())
+            .addOnSuccessListener(location -> {
+                if (location != null) {
+                    Log.d(TAG, "Single location update received: lat=" + location.getLatitude() + " lon=" + location.getLongitude());
+                    handleLocation(location);
+                } else {
+                    Log.d(TAG, "Single location update returned null location");
+                }
+            })
+            .addOnFailureListener(e -> {
+                Log.e(TAG, "Failed to get single location: " + e.getMessage());
+            });
     }
 
     private void handleLocation(Location location) {
@@ -217,8 +234,7 @@ public class LocationService extends Service {
         Intent stopIntent = new Intent(this, LocationService.class);
         stopIntent.setAction("ACTION_STOP_SERVICE");
 
-        int pendingIntentFlags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
-        pendingIntentFlags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+        int pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
         PendingIntent stopPendingIntent =PendingIntent.getService(this, 0, stopIntent, pendingIntentFlags);
 
@@ -275,6 +291,6 @@ public class LocationService extends Service {
                 .setContentText("Mock Location detected! Using last valid location.")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
 
-        notificationManager.notify(1, builder.build());
+        notificationManager.notify(MOCK_LOCATION_NOTIFICATION_ID, builder.build());
     }
 }
