@@ -61,6 +61,11 @@
         android:localeConfig="@xml/local_config">
         <!-- requestLegacyExternalStorage still true: we keep using old code if Android < 30 -->
 
+
+        <uses-library
+            android:name="org.apache.http.legacy"
+            android:required="false" />
+
         <activity
             android:name=".preference.SettingsActivity"
             android:exported="false">
