@@ -29,6 +29,7 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.Constants;
@@ -93,8 +94,8 @@ public class LoginActivity extends AppCompatActivity {
         loginButton.setOnClickListener(v -> {
             Log.d("LOGIN", "Clicked");
 
-            String username = usernameEditText.getText().toString().trim();
-            String password = passwordEditText.getText().toString().trim();
+            String username = Objects.requireNonNull(usernameEditText.getText()).toString().trim();
+            String password = Objects.requireNonNull(passwordEditText.getText()).toString().trim();
 
             if (username.isEmpty()) {
                 usernameEditText.setError("Username is required");
@@ -224,6 +225,7 @@ public class LoginActivity extends AppCompatActivity {
                 return false;
             }
         } catch (NumberFormatException unused) {
+            return false;
         }
         return true;
     }

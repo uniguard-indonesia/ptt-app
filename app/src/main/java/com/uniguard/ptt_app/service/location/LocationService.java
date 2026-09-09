@@ -173,9 +173,7 @@ public class LocationService extends Service {
                     Log.d(TAG, "Single location update returned null location");
                 }
             })
-            .addOnFailureListener(e -> {
-                Log.e(TAG, "Failed to get single location: " + e.getMessage());
-            });
+            .addOnFailureListener(e -> Log.e(TAG, "Failed to get single location: " + e.getMessage()));
     }
 
     private void handleLocation(Location location) {

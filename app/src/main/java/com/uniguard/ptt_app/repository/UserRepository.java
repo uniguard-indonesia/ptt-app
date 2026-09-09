@@ -1,5 +1,7 @@
 package com.uniguard.ptt_app.repository;
 
+import androidx.annotation.NonNull;
+
 import java.io.File;
 
 import okhttp3.MediaType;
@@ -28,8 +30,8 @@ public class UserRepository {
     }
 
     public void login(LoginRequest loginRequest, final LoginCallBack loginCallBack) {
-        this.apiService.login(loginRequest.getEmail(), loginRequest.getPassword()).enqueue(new Callback<DefaultResponse<LoginResponse>>() {
-            public void onResponse(Call<DefaultResponse<LoginResponse>> call, Response<DefaultResponse<LoginResponse>> response) {
+        this.apiService.login(loginRequest.getEmail(), loginRequest.getPassword()).enqueue(new Callback<>() {
+            public void onResponse(@NonNull Call<DefaultResponse<LoginResponse>> call, @NonNull Response<DefaultResponse<LoginResponse>> response) {
                 if (response.isSuccessful()) {
                     loginCallBack.onSuccess(response.body());
                     return;
@@ -37,15 +39,15 @@ public class UserRepository {
                 loginCallBack.onError(new Exception(ApiUtils.convertErrorMessage(response)));
             }
 
-            public void onFailure(Call<DefaultResponse<LoginResponse>> call, Throwable th) {
+            public void onFailure(@NonNull Call<DefaultResponse<LoginResponse>> call, @NonNull Throwable th) {
                 loginCallBack.onError(th);
             }
         });
     }
 
     public void refreshToken(String str, final RefreshTokenCallback refreshTokenCallback) {
-        this.apiService.refreshToken(str).enqueue(new Callback<DefaultResponse<RefreshToken>>() {
-            public void onResponse(Call<DefaultResponse<RefreshToken>> call, Response<DefaultResponse<RefreshToken>> response) {
+        this.apiService.refreshToken(str).enqueue(new Callback<>() {
+            public void onResponse(@NonNull Call<DefaultResponse<RefreshToken>> call, @NonNull Response<DefaultResponse<RefreshToken>> response) {
                 if (response.isSuccessful()) {
                     refreshTokenCallback.onSuccess(response.body());
                     return;
@@ -53,7 +55,7 @@ public class UserRepository {
                 refreshTokenCallback.onError(new Exception(ApiUtils.convertErrorMessage(response)));
             }
 
-            public void onFailure(Call<DefaultResponse<RefreshToken>> call, Throwable th) {
+            public void onFailure(@NonNull Call<DefaultResponse<RefreshToken>> call, @NonNull Throwable th) {
                 refreshTokenCallback.onError(th);
             }
         });
@@ -61,8 +63,8 @@ public class UserRepository {
 
     public void logout(String str, final LogoutCallback logoutCallback) {
         APIService apiService = this.apiService;
-        apiService.logout("Bearer " + str).enqueue(new Callback<LogoutResponse>() {
-            public void onResponse(Call<LogoutResponse> call, Response<LogoutResponse> response) {
+        apiService.logout("Bearer " + str).enqueue(new Callback<>() {
+            public void onResponse(@NonNull Call<LogoutResponse> call, @NonNull Response<LogoutResponse> response) {
                 if (response.isSuccessful()) {
                     logoutCallback.onSuccess(response.body());
                     return;
@@ -70,26 +72,23 @@ public class UserRepository {
                 logoutCallback.onError(new Exception(ApiUtils.convertErrorMessage(response)));
             }
 
-            public void onFailure(Call<LogoutResponse> call, Throwable th) {
+            public void onFailure(@NonNull Call<LogoutResponse> call, @NonNull Throwable th) {
                 logoutCallback.onError(th);
             }
         });
     }
 
     public void postActivity(String token, String activity, File file, ActivityCallback callback) {
-
-        // Buat RequestBody untuk data aktivitas
         RequestBody activityPart = RequestBody.create(activity, MediaType.parse("multipart/form-data"));
 
-        // Buat RequestBody dan MultipartBody.Part untuk file lampiran
         RequestBody requestFile = RequestBody.create(file, MediaType.parse("multipart/form-data"));
         MultipartBody.Part filePart = MultipartBody.Part.createFormData("attachment", file.getName(), requestFile);
 
 
         APIService apiService = this.apiService;
-        apiService.postActivity("Bearer " + token, activityPart, filePart).enqueue(new Callback<ActivityResponse>() {
+        apiService.postActivity("Bearer " + token, activityPart, filePart).enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<ActivityResponse> call, Response<ActivityResponse> response) {
+            public void onResponse(@NonNull Call<ActivityResponse> call, @NonNull Response<ActivityResponse> response) {
                 if (response.isSuccessful()) {
                     callback.onSuccess(response.body());
                     return;
@@ -98,7 +97,7 @@ public class UserRepository {
             }
 
             @Override
-            public void onFailure(Call<ActivityResponse> call, Throwable t) {
+            public void onFailure(@NonNull Call<ActivityResponse> call, @NonNull Throwable t) {
                 callback.onError(t);
             }
         });

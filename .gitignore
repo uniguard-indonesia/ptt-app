@@ -26,3 +26,5 @@ libraries/*
 
 
 git_token.txt
+
+.DS_Store

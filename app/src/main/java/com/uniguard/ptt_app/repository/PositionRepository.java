@@ -1,5 +1,7 @@
 package com.uniguard.ptt_app.repository;
 
+import androidx.annotation.NonNull;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -22,9 +24,9 @@ public class PositionRepository {
     }
 
     public void getPositions(String str, final GetPositionsCallback getPositionsCallback) {
-        APIService aPIService = this.apiService;
-        aPIService.getPositions("Bearer " + str).enqueue(new Callback<DefaultListResponse<User>>() {
-            public void onResponse(Call<DefaultListResponse<User>> call, Response<DefaultListResponse<User>> response) {
+        APIService apiService = this.apiService;
+        apiService.getPositions("Bearer " + str).enqueue(new Callback<>() {
+            public void onResponse(@NonNull Call<DefaultListResponse<User>> call, @NonNull Response<DefaultListResponse<User>> response) {
                 if (response.isSuccessful()) {
                     getPositionsCallback.onSuccess(response.body());
                 } else {
@@ -32,7 +34,7 @@ public class PositionRepository {
                 }
             }
 
-            public void onFailure(Call<DefaultListResponse<User>> call, Throwable th) {
+            public void onFailure(@NonNull Call<DefaultListResponse<User>> call, @NonNull Throwable th) {
                 getPositionsCallback.onError(th);
             }
         });
@@ -40,8 +42,8 @@ public class PositionRepository {
 
     public void updatePosition(String str, PositionRequest positionRequest, final UpdatePositionCallback updatePositionCallback) {
         APIService apiService = this.apiService;
-        apiService.updatePosition("Bearer " + str, positionRequest.getLatitude(), positionRequest.getLongitude()).enqueue(new Callback<PositionResponse>() {
-            public void onResponse(Call<PositionResponse> call, Response<PositionResponse> response) {
+        apiService.updatePosition("Bearer " + str, positionRequest.getLatitude(), positionRequest.getLongitude()).enqueue(new Callback<>() {
+            public void onResponse(@NonNull Call<PositionResponse> call, @NonNull Response<PositionResponse> response) {
                 if (response.isSuccessful()) {
                     updatePositionCallback.onSuccess(response.body());
                 } else {
@@ -49,7 +51,7 @@ public class PositionRepository {
                 }
             }
 
-            public void onFailure(Call<PositionResponse> call, Throwable th) {
+            public void onFailure(@NonNull Call<PositionResponse> call, @NonNull Throwable th) {
                 updatePositionCallback.onError(th);
             }
         });
