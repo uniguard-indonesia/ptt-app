@@ -17,6 +17,18 @@
         android:indeterminate="true"
         android:visibility="invisible" />
 
+    <com.google.android.material.chip.Chip
+        android:id="@+id/map_user_count"
+        style="@style/Widget.Material3.Chip.Assist.Elevated"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="@dimen/space_16"
+        app:chipIcon="@drawable/ic_people"
+        app:chipIconTint="?attr/colorOnSurface"
+        android:textColor="?attr/colorOnSurface"
+        app:chipBackgroundColor="?attr/colorSurfaceContainer" />
+
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

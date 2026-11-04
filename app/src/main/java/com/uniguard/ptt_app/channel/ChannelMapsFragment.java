@@ -22,10 +22,13 @@ import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.MapStyleOptions;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.data.models.Position;
@@ -41,6 +44,10 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     private GoogleMap map;
     private FloatingActionButton mapTypeButton;
     private LinearProgressIndicator progress;
+    private Chip userCountChip;
+
+    /** Markers of the users currently on the map, by user id. */
+    private final Map<Integer, Marker> markers = new HashMap<>();
 
     /** The camera is only moved automatically for the first data set; after that the user is in control. */
     private boolean cameraPlaced;
@@ -61,6 +68,12 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         mapTypeButton = view.findViewById(R.id.map_type_button);
         FloatingActionButton refresh = view.findViewById(R.id.map_refresh_button);
         FloatingActionButton myLocation = view.findViewById(R.id.map_my_location_button);
+        userCountChip = view.findViewById(R.id.map_user_count);
+        userCountChip.setOnClickListener(v -> {
+            if (getChildFragmentManager().findFragmentByTag("user_list") == null) {
+                new UserListBottomSheet().show(getChildFragmentManager(), "user_list");
+            }
+        });
 
         mapTypeButton.setOnClickListener(v -> viewModel.toggleMapType());
         refresh.setOnClickListener(v -> viewModel.refresh());
@@ -71,7 +84,16 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
             refresh.setEnabled(!loading);
         });
         viewModel.getMapType().observe(getViewLifecycleOwner(), this::applyMapType);
-        viewModel.getUsers().observe(getViewLifecycleOwner(), users -> renderMarkers());
+        viewModel.getUsers().observe(getViewLifecycleOwner(), users -> {
+            int count = users == null ? 0 : users.size();
+            userCountChip.setText(getResources().getQuantityString(R.plurals.maps_user_count, count, count));
+            renderMarkers();
+        });
+        viewModel.getSelectedUserId().observe(getViewLifecycleOwner(), id -> renderMarkers());
+        viewModel.getFocusUser().observe(getViewLifecycleOwner(), event -> {
+            Integer id = event == null ? null : event.consume();
+            if (id != null) focusOnUser(id);
+        });
         viewModel.getMyLocation().observe(getViewLifecycleOwner(), location -> renderMarkers());
         viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
             String text = event == null ? null : event.consume();
@@ -90,6 +112,7 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     @Override
     public void onDestroyView() {
         map = null; // do not touch the map after the view is gone
+        markers.clear();
         super.onDestroyView();
     }
 
@@ -98,6 +121,7 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         map = googleMap;
         googleMap.getUiSettings().setMapToolbarEnabled(false);
         applyMapStyle(googleMap);
+        googleMap.setOnMapClickListener(point -> viewModel.clearSelection());
         googleMap.setOnMarkerClickListener(marker -> {
             Object tag = marker.getTag();
             if (tag instanceof User) {
@@ -141,6 +165,8 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         Location me = viewModel.getMyLocation().getValue();
 
         map.clear();
+        markers.clear();
+        Integer selectedId = viewModel.getSelectedUserId().getValue();
         LatLngBounds.Builder bounds = new LatLngBounds.Builder();
         int count = 0;
 
@@ -148,11 +174,21 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
             for (User user : users) {
                 LatLng point = pointOf(user);
                 if (point == null) continue;
-                Marker marker = map.addMarker(new MarkerOptions()
+                boolean selected = selectedId != null && selectedId == user.getId();
+                MarkerOptions options = new MarkerOptions()
                         .position(point)
-                        .title(displayName(user)));
+                        .title(displayName(user))
+                        .zIndex(selected ? 1f : 0f);
+                if (selected) {
+                    options.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE));
+                }
+                Marker marker = map.addMarker(options);
                 if (marker != null) {
                     marker.setTag(user);
+                    markers.put(user.getId(), marker);
+                    if (selected) {
+                        marker.showInfoWindow();
+                    }
                 }
                 bounds.include(point);
                 count++;
@@ -183,6 +219,19 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
                 }
             }
         }
+    }
+
+    /** Moves the camera to a user's marker and opens its label. */
+    private void focusOnUser(int userId) {
+        Marker marker = markers.get(userId);
+        if (map == null) return;
+        if (marker == null) {
+            Toast.makeText(requireContext(), R.string.maps_user_no_location, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        float zoom = Math.max(map.getCameraPosition().zoom, 16f);
+        map.animateCamera(CameraUpdateFactory.newLatLngZoom(marker.getPosition(), zoom));
+        marker.showInfoWindow();
     }
 
     private void focusOnMe() {

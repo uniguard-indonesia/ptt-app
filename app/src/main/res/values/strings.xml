@@ -250,6 +250,15 @@
     <string name="storage_permission_denied">Permission denied to read storage</string>
     <string name="permission_denied">Permission denied</string>
     <string name="mock_location_panel_message">Please turn off your mock location or fake GPS</string>
+    <plurals name="maps_user_count">
+        <item quantity="one">%d user</item>
+        <item quantity="other">%d users</item>
+    </plurals>
+    <string name="maps_users_title">Users</string>
+    <string name="maps_user_no_location">This user has no location yet</string>
+    <string name="maps_user_no_location_short">No location yet</string>
+    <string name="maps_users_empty">No users to show</string>
+    <string name="maps_position_send_failed">Failed to update your position: %1$s</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="login_email_required">Email is required</string>
     <string name="login_password_required">Password is required</string>

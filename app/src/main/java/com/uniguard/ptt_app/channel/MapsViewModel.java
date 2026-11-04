@@ -41,6 +41,9 @@ public class MapsViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> mapType = new MutableLiveData<>();
     private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
 
+    private final MutableLiveData<Integer> selectedUserId = new MutableLiveData<>();
+    private final MutableLiveData<Event<Integer>> focusUser = new MutableLiveData<>();
+
     @Nullable
     private LocationProvider.Request pendingFix;
 
@@ -59,6 +62,24 @@ public class MapsViewModel extends AndroidViewModel {
     @NonNull public LiveData<Location> getMyLocation() { return myLocation; }
     @NonNull public LiveData<Integer> getMapType() { return mapType; }
     @NonNull public LiveData<Event<String>> getMessage() { return message; }
+
+    /** The user highlighted on the map, or null. */
+    @NonNull public LiveData<Integer> getSelectedUserId() { return selectedUserId; }
+
+    /** Fired when the map should move to a user (e.g. picked from the user list). */
+    @NonNull public LiveData<Event<Integer>> getFocusUser() { return focusUser; }
+
+    /** Highlights a user and asks the map to focus on them. */
+    public void selectUser(int userId) {
+        selectedUserId.setValue(userId);
+        focusUser.setValue(new Event<>(userId));
+    }
+
+    public void clearSelection() {
+        if (selectedUserId.getValue() != null) {
+            selectedUserId.setValue(null);
+        }
+    }
 
     private void say(int resId) {
         message.setValue(new Event<>(getApplication().getString(resId)));
@@ -151,6 +172,10 @@ public class MapsViewModel extends AndroidViewModel {
                     @Override
                     public void onError(@NonNull ApiError error) {
                         loading.setValue(false);
+                        if (!error.isUnauthorized()) { // 401 is handled globally (back to login)
+                            message.setValue(new Event<>(getApplication().getString(
+                                    R.string.maps_position_send_failed, error.getMessage())));
+                        }
                     }
                 });
     }
