@@ -17,9 +17,9 @@
 
 package com.uniguard.ptt_app.servers;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.uniguard.ptt_app.servers.viewmodel.ServerListViewModel;
 import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -38,12 +38,9 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import java.util.List;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.db.DatabaseProvider;
-import com.uniguard.ptt_app.db.PublicServer;
-import com.uniguard.ptt_app.util.Event;
 
 /**
  * Displays a list of servers, and allows the user to connect and edit them.
@@ -52,7 +49,7 @@ import com.uniguard.ptt_app.util.Event;
  *
  */
 public class FavouriteServerListFragment extends Fragment
-        implements OnItemClickListener, FavouriteServerAdapter.FavouriteServerAdapterMenuListener {
+        implements OnItemClickListener {
 
     private ServerConnectHandler mConnectHandler;
     private DatabaseProvider mDatabaseProvider;
@@ -128,10 +125,7 @@ public class FavouriteServerListFragment extends Fragment
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int itemId = item.getItemId();
-        if (itemId == R.id.menu_add_server_item) {
-            addServer();
-            return true;
-        } else if (itemId == R.id.menu_refresh_servers) {
+        if (itemId == R.id.menu_refresh_servers) {
             mViewModel.refreshServers();
             return true;
         } else if (itemId == R.id.menu_redownload_certificate) {
@@ -143,52 +137,12 @@ public class FavouriteServerListFragment extends Fragment
                     .show();
             return true;
         }
-//        else if (itemId == R.id.menu_quick_connect) {
-//            ServerEditFragment
-//                    .createServerEditDialog(getActivity(), null, ServerEditFragment.Action.CONNECT_ACTION, true)
-//                    .show(getFragmentManager(), "serverInfo");
-//            return true;
-//        }
         return super.onOptionsItemSelected(item);
-    }
-
-    public void addServer() {
-        ServerEditFragment.createServerEditDialog(getActivity(), null, ServerEditFragment.Action.ADD_ACTION, false)
-                .show(getFragmentManager(), "serverInfo");
-    }
-
-    public void editServer(Server server) {
-        ServerEditFragment.createServerEditDialog(getActivity(), server, ServerEditFragment.Action.EDIT_ACTION, false)
-                .show(getFragmentManager(), "serverInfo");
-    }
-
-    public void shareServer(Server server) {
-        // Build Mumble server URL
-        String serverUrl = "mumble://" + server.getHost()
-                + (server.getPort() == 0 ? "" : ":" + server.getPort()) + "/";
-
-        Intent intent = new Intent();
-        intent.setAction(Intent.ACTION_SEND);
-        intent.putExtra(Intent.EXTRA_TEXT, getString(R.string.shareMessage, serverUrl));
-        intent.setType("text/plain");
-        startActivity(intent);
-    }
-
-    public void deleteServer(final Server server) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setMessage(R.string.confirm_delete_server)
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    mDatabaseProvider.getDatabase().removeServer(server);
-                    mServerAdapter.remove(server);
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-
     }
 
     public void updateServers() {
         List<Server> servers = getServers();
-        mServerAdapter = new FavouriteServerAdapter(getActivity(), servers, this);
+        mServerAdapter = new FavouriteServerAdapter(getActivity(), servers);
         mServerGrid.setAdapter(mServerAdapter);
     }
 
@@ -204,7 +158,5 @@ public class FavouriteServerListFragment extends Fragment
 
     public static interface ServerConnectHandler {
         public void connectToServer(Server server);
-
-        public void connectToPublicServer(PublicServer server);
     }
 }

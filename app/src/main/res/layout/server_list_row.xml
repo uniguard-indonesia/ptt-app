@@ -144,16 +144,5 @@
                     android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </LinearLayout>
-
-        <!-- Not focusable-friendly inside a GridView item: kept invisible, used for the options popup. -->
-        <ImageView
-            android:id="@+id/server_row_more"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|end"
-            android:padding="@dimen/space_8"
-            android:contentDescription="@string/more_options"
-            android:visibility="invisible"
-            app:srcCompat="@drawable/ic_card_overflow" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

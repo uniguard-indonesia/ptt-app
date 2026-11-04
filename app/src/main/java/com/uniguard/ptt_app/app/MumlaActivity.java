@@ -95,7 +95,6 @@ import com.uniguard.humla.net.HumlaConnection;
 import com.uniguard.humla.protobuf.Mumble;
 import com.uniguard.humla.util.HumlaException;
 import com.uniguard.humla.util.HumlaObserver;
-import com.uniguard.humla.util.MumbleURLParser;
 import com.uniguard.ptt_app.BuildConfig;
 import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
@@ -108,13 +107,10 @@ import com.uniguard.ptt_app.db.DatabaseCertificate;
 import com.uniguard.ptt_app.db.DatabaseProvider;
 import com.uniguard.ptt_app.db.MumlaDatabase;
 import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
-import com.uniguard.ptt_app.db.PublicServer;
 import com.uniguard.ptt_app.login.LoginActivity;
 import com.uniguard.ptt_app.preference.SettingsActivity;
 import com.uniguard.ptt_app.repository.UserRepository;
 import com.uniguard.ptt_app.servers.FavouriteServerListFragment;
-import com.uniguard.ptt_app.servers.PublicServerListFragment;
-import com.uniguard.ptt_app.servers.ServerEditFragment;
 import com.uniguard.ptt_app.service.IMumlaService;
 import com.uniguard.ptt_app.service.MumlaService;
 import com.uniguard.ptt_app.location.TrackingController;
@@ -127,8 +123,7 @@ import com.uniguard.ptt_app.util.ProgressDialogUtil;
 
 public class MumlaActivity extends AppCompatActivity implements ListView.OnItemClickListener,
         FavouriteServerListFragment.ServerConnectHandler, HumlaServiceProvider, DatabaseProvider,
-        SharedPreferences.OnSharedPreferenceChangeListener, DrawerAdapter.DrawerDataProvider,
-        ServerEditFragment.ServerEditListener {
+        SharedPreferences.OnSharedPreferenceChangeListener, DrawerAdapter.DrawerDataProvider {
     private static final String TAG = MumlaActivity.class.getName();
 
     private AppUpdateController mAppUpdates;
@@ -412,23 +407,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             }
         }
 
-        // If we're given a Mumble URL to show, open up a server edit fragment.
-        if (getIntent() != null &&
-                Intent.ACTION_VIEW.equals(getIntent().getAction())) {
-            String url = getIntent().getDataString();
-            try {
-                Server server = MumbleURLParser.parseURL(url);
-
-                // Open a dialog prompting the user to connect to the Mumble server.
-                DialogFragment fragment = ServerEditFragment.createServerEditDialog(
-                        MumlaActivity.this, server, ServerEditFragment.Action.CONNECT_ACTION, true);
-                fragment.show(getSupportFragmentManager(), "url_edit");
-            } catch (MalformedURLException e) {
-                Toast.makeText(this, getString(R.string.mumble_url_parse_failed), Toast.LENGTH_LONG).show();
-                e.printStackTrace();
-            }
-        }
-
         setVolumeControlStream(mSettings.isHandsetMode() ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
 
     }
@@ -578,9 +556,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 break;
             case DrawerAdapter.ITEM_FAVOURITES:
                 fragmentClass = FavouriteServerListFragment.class;
-                break;
-            case DrawerAdapter.ITEM_PUBLIC:
-                fragmentClass = PublicServerListFragment.class;
                 break;
             case DrawerAdapter.ITEM_SETTINGS:
                 Intent prefIntent = new Intent(this, SettingsActivity.class);
@@ -743,32 +718,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         return false;
     }
 
-    public void connectToPublicServer(final PublicServer server) {
-        final Settings settings = Settings.getInstance(this);
-
-        // Allow username entry
-        final EditText usernameField = new EditText(this);
-        usernameField.setHint(settings.getDefaultUsername());
-
-        FrameLayout layout = new FrameLayout(this);
-        layout.addView(usernameField);
-        int horizontalPadding = (int) getResources().getDimension(R.dimen.padding_medium);
-        layout.setPadding(horizontalPadding, 0, horizontalPadding, 0);
-        new MaterialAlertDialogBuilder(this)
-                .setView(layout)
-                .setTitle(R.string.connectToServer)
-                .setPositiveButton(R.string.connect, (dialog, which) -> {
-                    if (usernameField.getText().toString().isEmpty()) {
-                        server.setUsername(settings.getDefaultUsername());
-                    } else {
-                        server.setUsername(usernameField.getText().toString());
-                    }
-                    connectToServer(server);
-                })
-                .show();
-
-    }
-
     private void setStayAwake(boolean stayAwake) {
         if (stayAwake) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -926,23 +875,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         if (BuildConfig.DEBUG)
             throw new RuntimeException("getConnectedServerName should only be called if connected!");
         return "";
-    }
-
-    @Override
-    public void onServerEdited(ServerEditFragment.Action action, Server server) {
-        switch (action) {
-            case ADD_ACTION:
-                mDatabase.addServer(server);
-                loadDrawerFragment(DrawerAdapter.ITEM_FAVOURITES);
-                break;
-            case EDIT_ACTION:
-                mDatabase.updateServer(server);
-                loadDrawerFragment(DrawerAdapter.ITEM_FAVOURITES);
-                break;
-            case CONNECT_ACTION:
-                connectToServer(server);
-                break;
-        }
     }
 
     private void showLogoutDialog() {
