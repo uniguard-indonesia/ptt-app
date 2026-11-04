@@ -133,6 +133,11 @@ public class DrawerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         mListener = listener;
     }
 
+    /** Re-evaluates connection-dependent rows (enabled state, connected server name). */
+    public void refresh() {
+        notifyItemRangeChanged(0, getItemCount());
+    }
+
     public DrawerRow getItemWithId(int id) {
         for (DrawerRow row : mRows) {
             if (row.id == id)

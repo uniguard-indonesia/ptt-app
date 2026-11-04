@@ -171,7 +171,7 @@ public class MumlaActivity extends AppCompatActivity implements
             mService.setSuppressNotifications(true);
             mService.registerObserver(mObserver);
             mService.clearChatNotifications(); // Clear chat notifications on resume.
-            mDrawerAdapter.notifyDataSetChanged();
+            mDrawerAdapter.refresh();
 
             for (HumlaServiceFragment fragment : mServiceFragments)
                 fragment.setServiceBound(true);
@@ -198,7 +198,7 @@ public class MumlaActivity extends AppCompatActivity implements
              } else {
                 loadDrawerFragment(DrawerAdapter.ITEM_SERVER);
              }
-             mDrawerAdapter.notifyDataSetChanged();
+             mDrawerAdapter.refresh();
              supportInvalidateOptionsMenu();
 
              updateConnectionState(getService());
@@ -215,7 +215,7 @@ public class MumlaActivity extends AppCompatActivity implements
             if (getSupportFragmentManager().findFragmentById(R.id.content_frame) instanceof HumlaServiceFragment) {
                 loadDrawerFragment(DrawerAdapter.ITEM_FAVOURITES);
             }
-            mDrawerAdapter.notifyDataSetChanged();
+            mDrawerAdapter.refresh();
             supportInvalidateOptionsMenu();
 
             updateConnectionState(getService());

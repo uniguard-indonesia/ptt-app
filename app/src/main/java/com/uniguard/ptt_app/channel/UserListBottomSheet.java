@@ -12,6 +12,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -83,8 +84,36 @@ public class UserListBottomSheet extends BottomSheetDialogFragment {
         void submit(@Nullable List<User> users) {
             List<User> sorted = users == null ? new ArrayList<>() : new ArrayList<>(users);
             Collections.sort(sorted, (a, b) -> name(a).compareToIgnoreCase(name(b)));
+            final List<User> old = items;
+            DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override
+                public int getOldListSize() {
+                    return old.size();
+                }
+
+                @Override
+                public int getNewListSize() {
+                    return sorted.size();
+                }
+
+                @Override
+                public boolean areItemsTheSame(int o, int n) {
+                    return old.get(o).getId() == sorted.get(n).getId();
+                }
+
+                @Override
+                public boolean areContentsTheSame(int o, int n) {
+                    return summary(old.get(o)).equals(summary(sorted.get(n)));
+                }
+            });
             items = sorted;
-            notifyDataSetChanged();
+            diff.dispatchUpdatesTo(this);
+        }
+
+        /** What a row shows, to tell which rows actually changed. */
+        private static String summary(User user) {
+            String seen = user.getPosition() == null ? "" : String.valueOf(user.getPosition().getCreatedAt());
+            return name(user) + "|" + user.getEmail() + "|" + (ChannelMapsFragment.pointOf(user) != null) + "|" + seen;
         }
 
         static String name(User user) {

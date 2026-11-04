@@ -49,6 +49,7 @@ import androidx.preference.PreferenceManager;
 import androidx.core.view.MenuItemCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.uniguard.humla.IHumlaService;
 import com.uniguard.humla.IHumlaSession;
@@ -76,7 +77,6 @@ public class ChannelListFragment extends HumlaServiceFragment
         @Override
         public void onUserJoinedChannel(IUser user, IChannel newChannel, IChannel oldChannel) {
             mChannelListAdapter.updateChannels();
-            mChannelListAdapter.notifyDataSetChanged();
 
             if (getService() == null || !getService().isConnected()) {
                 return;
@@ -98,25 +98,21 @@ public class ChannelListFragment extends HumlaServiceFragment
         @Override
         public void onChannelAdded(IChannel channel) {
             mChannelListAdapter.updateChannels();
-            mChannelListAdapter.notifyDataSetChanged();
         }
 
         @Override
         public void onChannelRemoved(IChannel channel) {
             mChannelListAdapter.updateChannels();
-            mChannelListAdapter.notifyDataSetChanged();
         }
 
         @Override
         public void onChannelStateUpdated(IChannel channel) {
             mChannelListAdapter.updateChannels();
-            mChannelListAdapter.notifyDataSetChanged();
         }
 
         @Override
         public void onUserConnected(IUser user) {
             mChannelListAdapter.updateChannels();
-            mChannelListAdapter.notifyDataSetChanged();
         }
 
         @Override
@@ -128,7 +124,6 @@ public class ChannelListFragment extends HumlaServiceFragment
             }
 
             mChannelListAdapter.updateChannels();
-            mChannelListAdapter.notifyDataSetChanged();
         }
 
         @Override
@@ -187,6 +182,10 @@ public class ChannelListFragment extends HumlaServiceFragment
             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_channel_list, container, false);
         mChannelView = (RecyclerView) view.findViewById(R.id.channelUsers);
+        if (mChannelView.getItemAnimator() instanceof SimpleItemAnimator) {
+            // Rows are rebound in place when a user's state changes: no cross-fade flicker.
+            ((SimpleItemAnimator) mChannelView.getItemAnimator()).setSupportsChangeAnimations(false);
+        }
         mChannelView.setLayoutManager(new LinearLayoutManager(getActivity()));
 
         return view;
@@ -352,7 +351,6 @@ public class ChannelListFragment extends HumlaServiceFragment
         mChannelListAdapter.setOnChannelClickListener(this);
         mChannelListAdapter.setOnUserClickListener(this);
         mChannelView.setAdapter(mChannelListAdapter);
-        mChannelListAdapter.notifyDataSetChanged();
     }
 
     /**

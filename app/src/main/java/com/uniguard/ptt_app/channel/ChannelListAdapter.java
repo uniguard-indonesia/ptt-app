@@ -36,11 +36,11 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.fragment.app.FragmentManager;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 
 import com.uniguard.humla.HumlaService;
@@ -100,7 +100,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         }
 
         // Construct channel tree
-        mNodes = new LinkedList<Node>();
+        mNodes = new ArrayList<Node>();
         mExpandedChannels = new HashMap<Integer, Boolean>();
         updateChannels();
     }
@@ -141,8 +141,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 @Override
                 public void onClick(View v) {
                     mExpandedChannels.put(channel.getId(), !node.isExpanded());
-                    updateChannels(); // FIXME: very inefficient.
-                    notifyDataSetChanged();
+                    updateChannels();
                 }
             });
             // Dim channel expand toggle when no subchannels exist
@@ -314,16 +313,66 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         }
 
         IHumlaSession session = mService.HumlaSession();
-        mNodes.clear();
+        List<Node> fresh = new ArrayList<Node>();
+        int ourChannelId = -1;
+        int selfSession = -1;
         try {
             for (int cid : mRootChannels) {
                 IChannel channel = session.getChannel(cid);
                 if (channel != null) {
-                    constructNodes(null, channel, 0, mNodes);
+                    constructNodes(null, channel, 0, fresh);
                 }
             }
-        } catch (IllegalStateException e) {
+            IChannel ours = session.getSessionChannel();
+            if (ours != null) ourChannelId = ours.getId();
+            selfSession = session.getSessionId();
+        } catch (IllegalStateException | HumlaDisconnectedException e) {
             Log.d(TAG, "exception in updateChannels: " + e);
+        }
+        // The model objects change in place, so remember what each row looks like right now.
+        for (Node node : fresh) {
+            node.snapshot(ourChannelId, selfSession);
+        }
+
+        // Tell the list exactly what was inserted, removed, moved or changed instead of
+        // rebinding every row.
+        final List<Node> old = mNodes;
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new NodeDiff(old, fresh));
+        mNodes = fresh;
+        diff.dispatchUpdatesTo(this);
+    }
+
+    private static class NodeDiff extends DiffUtil.Callback {
+        private final List<Node> mOld;
+        private final List<Node> mNew;
+
+        NodeDiff(List<Node> oldNodes, List<Node> newNodes) {
+            mOld = oldNodes;
+            mNew = newNodes;
+        }
+
+        @Override
+        public int getOldListSize() {
+            return mOld.size();
+        }
+
+        @Override
+        public int getNewListSize() {
+            return mNew.size();
+        }
+
+        @Override
+        public boolean areItemsTheSame(int oldPosition, int newPosition) {
+            try {
+                return mOld.get(oldPosition).getId().equals(mNew.get(newPosition).getId());
+            } catch (RemoteException e) {
+                return false;
+            }
+        }
+
+        @Override
+        public boolean areContentsTheSame(int oldPosition, int newPosition) {
+            return mOld.get(oldPosition).mSignature.equals(mNew.get(newPosition).mSignature);
         }
     }
 
@@ -420,7 +469,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
      */
     public void setShowChannelUserCount(boolean showUserCount) {
         mShowChannelUserCount = showUserCount;
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     /**
@@ -464,13 +513,12 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         mService = service;
         if (service.getConnectionState() == HumlaService.ConnectionState.CONNECTED) {
             updateChannels();
-            notifyDataSetChanged();
         }
     }
 
     @Override
     public void onLocalUserStateUpdated(final IUser user) {
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, getItemCount());
 
         // Add or remove registered user from local mute history
         final Server server = mService.getTargetServer();
@@ -539,6 +587,22 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         private IUser mUser;
         private int mDepth;
         private boolean mExpanded;
+        /** What this row showed when the list was built; used to find rows that need rebinding. */
+        private String mSignature = "";
+
+        void snapshot(int ourChannelId, int selfSession) {
+            if (mChannel != null) {
+                mSignature = "c|" + mChannel.getName() + "|" + mChannel.getSubchannelUserCount()
+                        + "|" + mChannel.getSubchannels().size() + "|" + mChannel.getLinks().size()
+                        + "|" + mExpanded + "|" + mDepth + "|" + (mChannel.getId() == ourChannelId);
+            } else if (mUser != null) {
+                byte[] texture = mUser.getTexture();
+                mSignature = "u|" + mUser.getName() + "|" + mDepth + "|" + (mUser.getSession() == selfSession)
+                        + "|" + mUser.isSelfDeafened() + "|" + mUser.isDeafened() + "|" + mUser.isSelfMuted()
+                        + "|" + mUser.isMuted() + "|" + mUser.isSuppressed() + "|" + mUser.getTalkState()
+                        + "|" + (texture == null ? 0 : texture.length);
+            }
+        }
 
         public Node(Node parent, int depth, IChannel channel) {
             mParent = parent;

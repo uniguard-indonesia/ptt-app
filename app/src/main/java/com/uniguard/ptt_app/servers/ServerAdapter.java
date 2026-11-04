@@ -108,7 +108,7 @@ public abstract class ServerAdapter<E extends Server> extends RecyclerView.Adapt
 
     public void sort(Comparator<? super E> comparator) {
         Collections.sort(mItems, comparator);
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, mItems.size());
     }
 
     @Override
