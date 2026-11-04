@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.channel;
 
+import android.view.KeyCharacterMap;
+import com.google.android.material.textfield.TextInputLayout;
 import static android.Manifest.permission.READ_EXTERNAL_STORAGE;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static android.os.Build.VERSION.SDK_INT;
@@ -135,6 +137,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
     private ListView mChatList;
     private ChannelChatAdapter mChatAdapter;
     private EditText mChatTextEdit;
+    private TextInputLayout mChatTextLayout;
     private ImageButton mSendButton;
     private ChatTargetProvider mTargetProvider;
     ActivityResultLauncher<String> imagePicker =
@@ -177,6 +180,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
         View view = inflater.inflate(R.layout.fragment_chat, container, false);
         mChatList = view.findViewById(R.id.chat_list);
         mChatTextEdit = view.findViewById(R.id.chatTextEdit);
+        mChatTextLayout = view.findViewById(R.id.chatTextLayout);
 
         ImageButton ImageSendButton = view.findViewById(R.id.chatImageSend);
         ImageSendButton.setOnClickListener(buttonView -> {
@@ -197,7 +201,11 @@ public class ChannelChatFragment extends HumlaServiceFragment
         mSendButton.setOnClickListener(this::sendMessageFromEditor);
 
         mChatTextEdit.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == IME_NULL && event != null && event.getKeyCode() == KEYCODE_ENTER) {
+            // Enter on a hardware keyboard sends. The on-screen keyboard's Enter key must insert
+            // a newline (messages can be multi-line; the send button sends), so ignore it.
+            boolean enter = actionId == IME_NULL && event != null && event.getKeyCode() == KEYCODE_ENTER;
+            boolean fromSoftKeyboard = event != null && event.getDeviceId() == KeyCharacterMap.VIRTUAL_KEYBOARD;
+            if (enter && !fromSoftKeyboard) {
                 sendMessageFromEditor(v);
                 return true;
             }
@@ -458,8 +466,9 @@ public class ChannelChatFragment extends HumlaServiceFragment
         } else if (target != null && target.getChannel() != null) {
             hint = getString(R.string.messageToChannel, target.getChannel().getName());
         }
-        mChatTextEdit.setHint(hint);
-        mChatTextEdit.requestLayout(); // Needed to update bounds after hint change.
+        // Set the label on the TextInputLayout, not on the inner EditText: a hint on the EditText
+        // would be drawn next to the layout's own label and overlap it.
+        mChatTextLayout.setHint(hint != null ? hint : getString(R.string.send_message));
     }
 
     @Override
