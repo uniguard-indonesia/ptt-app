@@ -17,12 +17,10 @@
 
 package com.uniguard.ptt_app.servers;
 
-import androidx.annotation.Nullable;
 import androidx.lifecycle.Lifecycle;
 import androidx.core.view.MenuProvider;
 import androidx.annotation.NonNull;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.os.Bundle;
@@ -436,7 +434,6 @@ public class PublicServerListFragment extends Fragment
             final PublicServer publicServer = response == null ? null : (PublicServer) response.getServer();
             mProgressDialog.hide();
 
-            AlertDialog.Builder adb = new AlertDialog.Builder(getActivity());
             if (publicServer != null) {
                 new MaterialAlertDialogBuilder(requireActivity())
                         .setTitle(R.string.server_match_found)

@@ -18,7 +18,6 @@
 package com.uniguard.ptt_app.channel;
 
 import android.content.Context;
-import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -45,12 +44,6 @@ import com.uniguard.ptt_app.util.HumlaServiceFragment;
 
 public class AccessTokenFragment extends HumlaServiceFragment {
     private static final String TAG = AccessTokenFragment.class.getName();
-
-    public interface AccessTokenListener {
-        public void onAccessTokenAdded(long serverId, String token);
-
-        public void onAccessTokenRemoved(long serverId, String token);
-    }
 
     private List<String> mTokens;
 

@@ -33,8 +33,6 @@ import com.uniguard.humla.Constants;
  * @author morlunk
  */
 public class Settings {
-    private static final String TAG = Settings.class.getName();
-
     public static final String PREF_INPUT_METHOD = "audioInputMethod";
     public static final Set<String> ARRAY_INPUT_METHODS;
     /** Voice activity transmits depending on the amplitude of user input. */
@@ -121,8 +119,6 @@ public class Settings {
     public static final String PREF_DEAFENED = "deafened";
     public static final Boolean DEFAULT_DEAFENED = false;
 
-    public static final String PREF_FIRST_RUN = "firstRun";
-    public static final Boolean DEFAULT_FIRST_RUN = true;
 
     public static final String PREF_LOAD_IMAGES = "load_images";
     public static final boolean DEFAULT_LOAD_IMAGES = true;
@@ -328,10 +324,6 @@ public class Settings {
         return preferences.getBoolean(PREF_DEAFENED, DEFAULT_DEAFENED);
     }
 
-    public boolean isFirstRun() {
-        return preferences.getBoolean(PREF_FIRST_RUN, DEFAULT_FIRST_RUN);
-    }
-
     public boolean shouldLoadExternalImages() {
         return preferences.getBoolean(PREF_LOAD_IMAGES, DEFAULT_LOAD_IMAGES);
     }
@@ -341,10 +333,6 @@ public class Settings {
                 .putBoolean(PREF_MUTED, muted || deafened)
                 .putBoolean(PREF_DEAFENED, deafened)
                 .apply();
-    }
-
-    public void setFirstRun(boolean run) {
-        preferences.edit().putBoolean(PREF_FIRST_RUN, run).apply();
     }
 
     public int getFramesPerPacket() {

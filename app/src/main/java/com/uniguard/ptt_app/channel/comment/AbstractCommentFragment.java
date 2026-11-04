@@ -20,7 +20,6 @@ package com.uniguard.ptt_app.channel.comment;
 import androidx.annotation.NonNull;
 import android.content.Context;
 import com.google.android.material.tabs.TabLayout;
-import android.app.Activity;
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;

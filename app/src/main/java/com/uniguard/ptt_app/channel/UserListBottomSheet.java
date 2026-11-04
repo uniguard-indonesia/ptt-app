@@ -1,7 +1,6 @@
 package com.uniguard.ptt_app.channel;
 
 import com.uniguard.ptt_app.channel.viewmodel.MapsViewModel;
-import android.content.Context;
 import android.os.Bundle;
 import android.text.format.DateUtils;
 import android.view.LayoutInflater;
@@ -21,7 +20,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.data.models.User;
@@ -130,7 +128,6 @@ public class UserListBottomSheet extends BottomSheetDialogFragment {
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
             User user = items.get(position);
-            Context context = holder.itemView.getContext();
             String name = name(user);
             holder.avatar.setText(UserDetailBottomSheet.initials(name));
             holder.name.setText(name.isEmpty() ? "-" : name);

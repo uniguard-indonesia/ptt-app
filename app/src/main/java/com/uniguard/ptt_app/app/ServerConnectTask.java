@@ -19,7 +19,6 @@ package com.uniguard.ptt_app.app;
 
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.media.MediaRecorder;
 

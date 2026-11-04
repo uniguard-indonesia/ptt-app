@@ -20,7 +20,6 @@ package com.uniguard.ptt_app.util;
 import android.view.View;
 import androidx.annotation.NonNull;
 import android.content.Context;
-import android.app.Activity;
 import android.os.Bundle;
 
 import androidx.annotation.Nullable;

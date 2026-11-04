@@ -34,7 +34,6 @@ import static android.view.inputmethod.EditorInfo.IME_NULL;
 
 import static androidx.core.content.ContextCompat.checkSelfPermission;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -44,7 +43,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.Html;
 import android.text.TextWatcher;
 import android.text.method.LinkMovementMethod;
 import android.util.Base64;

@@ -17,20 +17,11 @@
 
 package com.uniguard.ptt_app.channel;
 
-import androidx.annotation.Nullable;
 import androidx.lifecycle.Lifecycle;
 import androidx.core.view.MenuProvider;
-import android.Manifest;
-import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.content.res.TypedArray;
-import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
 import android.os.Bundle;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -43,9 +34,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
@@ -53,24 +42,20 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
-import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.uniguard.humla.HumlaService;
 import com.uniguard.humla.IHumlaService;
 import com.uniguard.humla.IHumlaSession;
-import com.uniguard.humla.audio.AudioInput;
 import com.uniguard.humla.model.IUser;
 import com.uniguard.humla.model.WhisperTarget;
-import com.uniguard.humla.protocol.AudioHandler;
 import com.uniguard.humla.util.HumlaDisconnectedException;
 import com.uniguard.humla.util.HumlaObserver;
 import com.uniguard.humla.util.IHumlaObserver;
 import com.uniguard.humla.util.VoiceTargetMode;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.Settings;
-import com.uniguard.ptt_app.repository.UserRepository;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
 import com.uniguard.ptt_app.location.MockLocationMonitor;
 
@@ -108,12 +93,6 @@ public class ChannelFragment extends HumlaServiceFragment
     private View mMockedPanel;
 
     private SharedPreferences preferences;
-    private String filename;
-    private AudioInput audioInput;
-
-    private AudioHandler mAudioHandler;
-    private FileOutputStream mRecordOutputStream;
-    private String mRecordFilename;
 
     private final HumlaObserver mObserver = new HumlaObserver() {
         @Override

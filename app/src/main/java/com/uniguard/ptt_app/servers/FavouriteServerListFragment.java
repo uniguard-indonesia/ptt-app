@@ -23,7 +23,6 @@ import androidx.core.view.MenuProvider;
 import androidx.annotation.NonNull;
 import android.content.Context;
 import com.uniguard.ptt_app.servers.viewmodel.ServerListViewModel;
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -47,7 +46,6 @@ import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.db.DatabaseProvider;
 import com.uniguard.ptt_app.db.PublicServer;
 import com.uniguard.ptt_app.util.GridColumns;
-import com.uniguard.ptt_app.util.Event;
 
 /**
  * Displays a list of servers, and allows the user to connect and edit them.

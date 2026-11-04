@@ -20,18 +20,15 @@ package com.uniguard.ptt_app.servers;
 import androidx.core.os.BundleCompat;
 import androidx.annotation.NonNull;
 import com.google.android.material.textfield.TextInputLayout;
-import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
-import androidx.fragment.app.Fragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.uniguard.humla.model.Server;

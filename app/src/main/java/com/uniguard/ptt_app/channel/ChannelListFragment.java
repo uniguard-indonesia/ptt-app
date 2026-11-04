@@ -24,7 +24,6 @@ import android.graphics.PorterDuffColorFilter;
 import androidx.core.content.ContextCompat;
 import static android.content.Context.RECEIVER_NOT_EXPORTED;
 
-import android.app.Activity;
 import android.app.SearchManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -34,7 +33,6 @@ import android.content.SharedPreferences;
 import android.database.CursorWrapper;
 import android.graphics.PorterDuff;
 import android.media.AudioManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.RemoteException;
 import android.util.Log;

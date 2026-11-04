@@ -31,10 +31,6 @@ public abstract class BackgroundTask<Params, Result> {
     protected void onCancelled() {
     }
 
-    public final boolean isCancelled() {
-        return mCancelled;
-    }
-
     /** Marks the task cancelled and, if asked, interrupts the thread that is running it. */
     public final boolean cancel(boolean mayInterruptIfRunning) {
         mCancelled = true;
