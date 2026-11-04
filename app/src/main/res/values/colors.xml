@@ -2,13 +2,40 @@
 
 <resources>
     <color name="md_theme_light_primary">#3949ab</color>
-    <color name="md_theme_light_primary_darker">#212b64</color>  !-- for pttPressed -->
+    <color name="md_theme_light_primary_darker">#212b64</color> <!-- for pttPressed -->
     <color name="md_theme_light_onPrimary">#ffffff</color>
 
     <color name="md_theme_dark_primary">#001b2b</color>
     <color name="md_theme_dark_primary_lighter">#002b45</color> <!-- for pttPressed -->
     <color name="md_theme_dark_primary_lighter_more">#0093eb</color> <!-- for higher-contrast buttons in dark mode -->
     <color name="md_theme_dark_onPrimary">#1795c2</color>
+
+    <!-- Material 3 roles for custom screens (login, server list, maps) -->
+    <color name="m3_light_primaryContainer">#DEE0FF</color>
+    <color name="m3_light_onPrimaryContainer">#00105C</color>
+    <color name="m3_light_secondary">#5B5D72</color>
+    <color name="m3_light_secondaryContainer">#E0E0F9</color>
+    <color name="m3_light_onSecondaryContainer">#181A2C</color>
+    <color name="m3_light_surface">#FBF8FF</color>
+    <color name="m3_light_onSurface">#1B1B21</color>
+    <color name="m3_light_surfaceVariant">#E3E1EC</color>
+    <color name="m3_light_onSurfaceVariant">#46464F</color>
+    <color name="m3_light_surfaceContainer">#EFEDF4</color>
+    <color name="m3_light_outline">#777680</color>
+    <color name="m3_light_error">#BA1A1A</color>
+
+    <color name="m3_dark_primaryContainer">#2D3790</color>
+    <color name="m3_dark_onPrimaryContainer">#DEE0FF</color>
+    <color name="m3_dark_secondary">#C3C5DD</color>
+    <color name="m3_dark_secondaryContainer">#434659</color>
+    <color name="m3_dark_onSecondaryContainer">#E0E0F9</color>
+    <color name="m3_dark_surface">#121318</color>
+    <color name="m3_dark_onSurface">#E4E1E9</color>
+    <color name="m3_dark_surfaceVariant">#46464F</color>
+    <color name="m3_dark_onSurfaceVariant">#C7C5D0</color>
+    <color name="m3_dark_surfaceContainer">#1F1F25</color>
+    <color name="m3_dark_outline">#918F9A</color>
+    <color name="m3_dark_error">#FFB4AB</color>
 
     <color name="hot_corner_highlight">#ffffffff</color>
 

@@ -3,6 +3,19 @@
         <item name="colorPrimary">@color/md_theme_dark_primary</item>
         <item name="colorOnPrimary">@color/md_theme_dark_onPrimary</item>
         <item name="pttPressed">@color/md_theme_dark_primary_lighter</item>
+
+        <item name="colorPrimaryContainer">@color/m3_dark_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/m3_dark_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/m3_dark_secondary</item>
+        <item name="colorSecondaryContainer">@color/m3_dark_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/m3_dark_onSecondaryContainer</item>
+        <item name="colorSurface">@color/m3_dark_surface</item>
+        <item name="colorOnSurface">@color/m3_dark_onSurface</item>
+        <item name="colorSurfaceVariant">@color/m3_dark_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/m3_dark_onSurfaceVariant</item>
+        <item name="colorSurfaceContainer">@color/m3_dark_surfaceContainer</item>
+        <item name="colorOutline">@color/m3_dark_outline</item>
+        <item name="colorError">@color/m3_dark_error</item>
         <!-- Fix text color in drawer -->
         <item name="android:textColorPrimaryInverse">#dddddd</item>
         <item name="android:textColorSecondaryInverse">#dddddd</item>
