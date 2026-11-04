@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.service;
 
+import android.annotation.SuppressLint;
 import androidx.core.content.ContextCompat;
 import com.uniguard.ptt_app.network.ApiCallback;
 import com.uniguard.ptt_app.network.ApiError;
@@ -577,6 +578,9 @@ public class MumlaService extends HumlaService implements
     }
 
     @Override
+    // The close-dialogs broadcast needs no permission before Android 12 and is skipped from then on;
+    // BROADCAST_CLOSE_SYSTEM_DIALOGS is a signature permission and cannot be declared.
+    @SuppressLint("MissingPermission")
     public void onOverlayToggled() {
         // Ditch notification shade/panel to make overlay presence/permission request
         // visible.

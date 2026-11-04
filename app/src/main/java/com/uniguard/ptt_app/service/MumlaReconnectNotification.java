@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.service;
 
+import android.annotation.SuppressLint;
+import com.uniguard.ptt_app.util.PermissionHelper;
 import androidx.core.content.ContextCompat;
 import static android.app.PendingIntent.FLAG_CANCEL_CURRENT;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
@@ -78,6 +80,7 @@ public class MumlaReconnectNotification {
         mListener = listener;
     }
 
+    @SuppressLint("MissingPermission") // guarded by PermissionHelper.hasNotifications
     public void show(String error, boolean autoReconnect) {
         IntentFilter filter = new IntentFilter();
         filter.addAction(BROADCAST_DISMISS);
@@ -129,6 +132,9 @@ public class MumlaReconnectNotification {
                             reconnectIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE));
         }
 
+        if (!PermissionHelper.hasNotifications(mContext)) {
+            return; // Android 13+: the user denied notifications
+        }
         NotificationManagerCompat nmc = NotificationManagerCompat.from(mContext);
         nmc.notify(NOTIFICATION_ID, builder.build());
     }

@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.service;
 
+import android.annotation.SuppressLint;
+import com.uniguard.ptt_app.util.PermissionHelper;
 import static android.app.PendingIntent.FLAG_CANCEL_CURRENT;
 import static android.app.PendingIntent.FLAG_IMMUTABLE;
 
@@ -65,6 +67,7 @@ public class MumlaMessageNotification {
      * 
      * @param message The message to notify the user about.
      */
+    @SuppressLint("MissingPermission") // guarded by PermissionHelper.hasNotifications
     public void show(IMessage message) {
         mUnreadMessages.add(message);
 
@@ -105,6 +108,9 @@ public class MumlaMessageNotification {
         if (mUnreadMessages.size() > 0)
             builder.setNumber(mUnreadMessages.size());
 
+        if (!PermissionHelper.hasNotifications(mContext)) {
+            return; // Android 13+: the user denied notifications
+        }
         final NotificationManagerCompat manager = NotificationManagerCompat.from(mContext);
         Notification notification = builder.build();
         manager.notify(NOTIFICATION_ID, notification);
