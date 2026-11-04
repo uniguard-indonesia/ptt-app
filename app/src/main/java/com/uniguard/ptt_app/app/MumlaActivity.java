@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.app;
 
+import androidx.lifecycle.ViewModelProvider;
+import com.uniguard.ptt_app.app.viewmodel.LogoutViewModel;
 import com.uniguard.ptt_app.network.ApiCallback;
 import com.uniguard.ptt_app.network.ApiError;
 import com.uniguard.ptt_app.session.SessionManager;
@@ -82,13 +84,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import info.guardianproject.netcipher.proxy.OrbotHelper;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.play.core.appupdate.AppUpdateManager;
-import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
-import com.google.android.play.core.appupdate.AppUpdateOptions;
-import com.google.android.play.core.install.InstallStateUpdatedListener;
-import com.google.android.play.core.install.model.AppUpdateType;
-import com.google.android.play.core.install.model.InstallStatus;
-import com.google.android.play.core.install.model.UpdateAvailability;
 import com.uniguard.humla.IHumlaService;
 import com.uniguard.humla.IHumlaSession;
 import com.uniguard.humla.model.Server;
@@ -132,8 +127,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         ServerEditFragment.ServerEditListener {
     private static final String TAG = MumlaActivity.class.getName();
 
-    private static final int UPDATE_REQUEST_CODE = 999;
-    private AppUpdateManager appUpdateManager;
+    private AppUpdateController mAppUpdates;
 
     /**
      * If specified, the provided integer drawer fragment ID is shown when the
@@ -161,7 +155,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
     /** List of fragments to be notified about service state changes. */
     private final List<HumlaServiceFragment> mServiceFragments = new ArrayList<HumlaServiceFragment>();
-    private UserRepository userRepository;
+    private LogoutViewModel mLogoutViewModel;
     private ProgressDialogUtil progressDialog;
     private LocationManager locationManager;
 
@@ -286,45 +280,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         }
     };
 
-    private final InstallStateUpdatedListener installStateUpdatedListener = state -> {
-        if (state.installStatus() == InstallStatus.DOWNLOADED) {
-            Toast.makeText(
-                    this,
-                    "Update downloaded. Restarting app…",
-                    Toast.LENGTH_LONG
-            ).show();
-
-            appUpdateManager.completeUpdate();
-        }
-    };
-
-    private void checkForAppUpdate() {
-        appUpdateManager = AppUpdateManagerFactory.create(this);
-
-        appUpdateManager.getAppUpdateInfo()
-                .addOnSuccessListener(appUpdateInfo -> {
-                    if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
-                            && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
-
-                        try {
-                            appUpdateManager.startUpdateFlowForResult(
-                                    appUpdateInfo,
-                                    this,
-                                    AppUpdateOptions.defaultOptions(AppUpdateType.FLEXIBLE),
-                                    UPDATE_REQUEST_CODE
-                            );
-                            Log.d(TAG, "App update available, starting flexible update");
-                        } catch (Exception e) {
-                            Log.e(TAG, "Failed to start update flow", e);
-                        }
-                    }
-                })
-                .addOnFailureListener(e ->
-                        Log.e(TAG, "Failed to check app update", e)
-                );
-    }
-
-
     private void startLocationService() {
         mLocationPermissions.request(granted -> {
             if (granted) {
@@ -338,7 +293,8 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
     private void startServiceWithPermissionGranted() {
         if (!TrackingController.start(this)) {
-            Toast.makeText(this, getString(R.string.location_permission_required_app), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.location_permission_required_app),
+                    Toast.LENGTH_LONG).show();
         }
     }
 
@@ -349,7 +305,8 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        checkForAppUpdate();
+        mAppUpdates = new AppUpdateController(this);
+        mAppUpdates.check();
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -377,7 +334,18 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
         progressDialog = new ProgressDialogUtil(this);
 
-        userRepository = new UserRepository();
+        mLogoutViewModel = new ViewModelProvider(this).get(LogoutViewModel.class);
+        mLogoutViewModel.isLoading().observe(this, loading -> {
+            if (loading) progressDialog.show(); else progressDialog.dismiss();
+        });
+        mLogoutViewModel.getFinished().observe(this, event -> {
+            Boolean confirmed = event == null ? null : event.consume();
+            if (confirmed == null) return;
+            if (confirmed) {
+                Toast.makeText(getApplicationContext(), R.string.logout_success, Toast.LENGTH_LONG).show();
+            }
+            clearDataAndLogout();
+        });
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         preferences.registerOnSharedPreferenceChangeListener(this);
@@ -471,9 +439,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     protected void onResume() {
         super.onResume();
 
-        if (appUpdateManager != null) {
-            appUpdateManager.registerListener(installStateUpdatedListener);
-        }
+        mAppUpdates.onResume();
 
         Intent connectIntent = new Intent(this, MumlaService.class);
         bindService(connectIntent, mConnection, 0);
@@ -483,9 +449,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     protected void onPause() {
         super.onPause();
 
-        if (appUpdateManager != null) {
-            appUpdateManager.unregisterListener(installStateUpdatedListener);
-        }
+        mAppUpdates.onPause();
 
         if (mErrorDialog != null)
             mErrorDialog.dismiss();
@@ -514,9 +478,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == UPDATE_REQUEST_CODE && resultCode != RESULT_OK) {
-            Log.w(TAG, "Update canceled or failed with result code: " + resultCode);
-        }
+        mAppUpdates.onActivityResult(requestCode, resultCode);
     }
 
     @Override
@@ -973,28 +935,10 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 .setTitle(R.string.logout_title)
                 .setMessage(R.string.logout_message)
                 .setPositiveButton(R.string.logout_yes, (dialog, which) -> {
-                    progressDialog.show();
-                    logoutApiCall();
+                    mLogoutViewModel.logout();
                 })
                 .setNegativeButton(R.string.logout_no, null)
                 .show();
-    }
-
-    private void logoutApiCall(){
-        userRepository.logout(new ApiCallback<LogoutResponse>() {
-            @Override
-            public void onSuccess(@NonNull LogoutResponse response) {
-                progressDialog.dismiss();
-                Toast.makeText(getApplicationContext(), getString(R.string.logout_success), Toast.LENGTH_LONG).show();
-                clearDataAndLogout();
-            }
-
-            @Override
-            public void onError(@NonNull ApiError error) {
-                progressDialog.dismiss();
-                clearDataAndLogout();
-            }
-        });
     }
 
     private void clearDataAndLogout() {

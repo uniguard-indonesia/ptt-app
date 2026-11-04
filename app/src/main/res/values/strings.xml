@@ -264,6 +264,7 @@
     <string name="permission_location_rationale">The app shares your position with your team and shows everyone on the map. Please allow access to your location.</string>
     <string name="permission_location_settings">Location access is turned off. You can enable it in the app settings to share your position.</string>
     <string name="permission_open_settings">Open settings</string>
+    <string name="update_downloaded">Update downloaded. Restarting app…</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="login_email_required">Email is required</string>
     <string name="login_password_required">Password is required</string>
