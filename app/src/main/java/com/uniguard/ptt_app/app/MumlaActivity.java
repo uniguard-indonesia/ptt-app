@@ -338,7 +338,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
     private void startServiceWithPermissionGranted() {
         if (!TrackingController.start(this)) {
-            Toast.makeText(this, "Location permissions are required to use this app.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.location_permission_required_app), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -741,7 +741,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                     startServiceWithPermissionGranted();
                 } else {
-                    Toast.makeText(MumlaActivity.this, "Please grant permission to start service",
+                    Toast.makeText(MumlaActivity.this, getString(R.string.permission_required_start_service),
                             Toast.LENGTH_LONG).show();
                 }
                 break;
@@ -992,7 +992,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             @Override
             public void onSuccess(@NonNull LogoutResponse response) {
                 progressDialog.dismiss();
-                Toast.makeText(getApplicationContext(), "Successfully logged out", Toast.LENGTH_LONG).show();
+                Toast.makeText(getApplicationContext(), getString(R.string.logout_success), Toast.LENGTH_LONG).show();
                 clearDataAndLogout();
             }
 

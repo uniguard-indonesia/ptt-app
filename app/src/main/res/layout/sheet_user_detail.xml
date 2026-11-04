@@ -94,7 +94,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/copy_coordinates"
-            app:icon="@drawable/ic_content_copy" />
+            android:textColor="?attr/colorOnSurface"
+            app:icon="@drawable/ic_content_copy"
+            app:iconTint="?attr/colorOnSurface"
+            app:strokeColor="?attr/colorOutline" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/action_open_in_maps"
@@ -104,7 +107,10 @@
             android:layout_marginStart="@dimen/space_8"
             android:layout_weight="1"
             android:text="@string/open_in_maps"
-            app:icon="@drawable/ic_open_in_new" />
+            android:textColor="?attr/colorOnPrimaryContainer"
+            app:backgroundTint="?attr/colorPrimaryContainer"
+            app:icon="@drawable/ic_open_in_new"
+            app:iconTint="?attr/colorOnPrimaryContainer" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
@@ -113,5 +119,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_8"
-        android:text="@string/close" />
+        android:text="@string/close"
+        android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

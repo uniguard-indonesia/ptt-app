@@ -37,6 +37,9 @@
     <color name="m3_dark_outline">#918F9A</color>
     <color name="m3_dark_error">#FFB4AB</color>
 
+    <!-- Accent for focused input fields (colorPrimary is too dark in dark mode) -->
+    <color name="field_accent">#3949AB</color>
+
     <color name="hot_corner_highlight">#ffffffff</color>
 
     <color name="ripple_talk_state_on">#ffcc0000</color>

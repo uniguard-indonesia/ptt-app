@@ -171,7 +171,7 @@ public class LoginActivity extends AppCompatActivity {
                 double longitude = location.getLongitude();
                 PreferenceLocationHelper.saveLocation(LoginActivity.this, latitude, longitude);
             } else {
-                Toast.makeText(LoginActivity.this, "Unable to get location", Toast.LENGTH_SHORT).show();
+                Toast.makeText(LoginActivity.this, getString(R.string.maps_location_unavailable), Toast.LENGTH_SHORT).show();
             }
         }
     };
@@ -191,7 +191,7 @@ public class LoginActivity extends AppCompatActivity {
             if (allPermissionsGranted) {
                 getDeviceLocation();
             } else {
-                Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.permission_denied), Toast.LENGTH_SHORT).show();
             }
         }
     }

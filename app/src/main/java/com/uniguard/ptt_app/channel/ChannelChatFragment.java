@@ -266,7 +266,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
         if (isGranted) {
             imagePicker.launch("image/*");
         } else {
-            Toast.makeText(requireContext(), "Permission denied to read storage", Toast.LENGTH_LONG).show();
+            Toast.makeText(requireContext(), getString(R.string.storage_permission_denied), Toast.LENGTH_LONG).show();
         }
     }
 

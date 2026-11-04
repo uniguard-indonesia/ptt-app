@@ -74,7 +74,7 @@
             android:id="@+id/mocked_panel_alert_message"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:text="Please turn off your mocker location or fake GPS"
+            android:text="@string/mock_location_panel_message"
             android:textSize="6pt"
             android:textColor="?android:textColorPrimaryInverse"
             android:singleLine="true"

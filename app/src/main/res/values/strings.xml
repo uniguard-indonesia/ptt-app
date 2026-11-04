@@ -99,7 +99,7 @@
     <string name="perm_denied">Permission denied.</string>
     <string name="connectionRefused">Connection refused</string>
     <string name="confirm_delete_server">Are you sure you want to delete this server?</string>
-    <string name="fake_gps_warning">Lokasi ini menggunakan Fake GPS. Tidak bisa melanjutkan koneksi ke server.</string>
+    <string name="fake_gps_warning">This location uses Fake GPS. Cannot connect to the server.</string>
     <string name="confirm_delete_channel">Are you sure you want to delete this channel?</string>
     <string name="no_ptt_key">No Key</string>
     <string name="reset_key">Reset Key</string>
@@ -244,6 +244,12 @@
     <string name="no_maps_app">No maps app found</string>
     <string name="user_last_seen_format">%1$s (%2$s)</string>
     <string name="more_options">More options</string>
+    <string name="location_permission_required_app">Location permissions are required to use this app.</string>
+    <string name="permission_required_start_service">Please grant permission to start the service</string>
+    <string name="logout_success">Successfully logged out</string>
+    <string name="storage_permission_denied">Permission denied to read storage</string>
+    <string name="permission_denied">Permission denied</string>
+    <string name="mock_location_panel_message">Please turn off your mock location or fake GPS</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="login_email_required">Email is required</string>
     <string name="login_password_required">Password is required</string>

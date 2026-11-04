@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fake_gps_warning">Lokasi ini menggunakan Fake GPS. Tidak bisa melanjutkan koneksi ke server.</string>
+</resources>
