@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.channel.comment;
 
+import com.google.android.material.tabs.TabLayout;
 import android.app.Activity;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -24,7 +25,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.webkit.WebView;
 import android.widget.EditText;
-import android.widget.TabHost;
 
 import androidx.fragment.app.DialogFragment;
 
@@ -39,7 +39,7 @@ import com.uniguard.ptt_app.util.HumlaServiceProvider;
  */
 public abstract class AbstractCommentFragment extends DialogFragment {
 
-    private TabHost mTabHost;
+    private TabLayout mTabs;
     private WebView mCommentView;
     private EditText mCommentEdit;
     private HumlaServiceProvider mProvider;
@@ -70,8 +70,9 @@ public abstract class AbstractCommentFragment extends DialogFragment {
         mCommentView = (WebView) view.findViewById(R.id.comment_view);
         mCommentEdit = (EditText) view.findViewById(R.id.comment_edit);
 
-        mTabHost = (TabHost) view.findViewById(R.id.comment_tabhost);
-        mTabHost.setup();
+        mTabs = view.findViewById(R.id.comment_tabs);
+        final View viewPane = view.findViewById(R.id.comment_tab_view);
+        final View editPane = view.findViewById(R.id.comment_tab_edit);
 
         if (mComment == null) {
             mCommentView.loadData("Loading...", null, null);
@@ -80,32 +81,38 @@ public abstract class AbstractCommentFragment extends DialogFragment {
             loadComment(mComment);
         }
 
-        TabHost.TabSpec viewTab = mTabHost.newTabSpec("View");
-        viewTab.setIndicator(getString(R.string.comment_view));
-        viewTab.setContent(R.id.comment_tab_view);
+        mTabs.addTab(mTabs.newTab().setText(R.string.comment_view));
+        mTabs.addTab(mTabs.newTab().setText(isEditing() ? R.string.comment_edit_source : R.string.comment_view_source));
 
-        TabHost.TabSpec editTab = mTabHost.newTabSpec("Edit");
-        editTab.setIndicator(getString(isEditing() ? R.string.comment_edit_source : R.string.comment_view_source));
-        editTab.setContent(R.id.comment_tab_edit);
-
-        mTabHost.addTab(viewTab);
-        mTabHost.addTab(editTab);
-
-        mTabHost.setOnTabChangedListener(new TabHost.OnTabChangeListener() {
+        mTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
-            public void onTabChanged(String tabId) {
-                if ("View".equals(tabId)) {
+            public void onTabSelected(TabLayout.Tab tab) {
+                boolean editTab = tab.getPosition() == 1;
+                viewPane.setVisibility(editTab ? View.GONE : View.VISIBLE);
+                editPane.setVisibility(editTab ? View.VISIBLE : View.GONE);
+                if (!editTab) {
                     // When switching back to view tab, update with user's HTML changes.
                     mCommentView.loadData(mCommentEdit.getText().toString(), "text/html", "UTF-8");
-                } else if ("Edit".equals(tabId) && "".equals(mCommentEdit.getText().toString())) {
+                } else if ("".equals(mCommentEdit.getText().toString())) {
                     // Load edittext content for the first time when the tab is selected, to improve
                     // performance with long messages.
                     mCommentEdit.setText(mComment);
                 }
             }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab tab) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab tab) {
+            }
         });
 
-        mTabHost.setCurrentTab(isEditing() ? 1 : 0);
+        if (isEditing()) {
+            TabLayout.Tab edit = mTabs.getTabAt(1);
+            if (edit != null) edit.select();
+        }
 
         if (isEditing()) {
             return new MaterialAlertDialogBuilder(requireActivity())

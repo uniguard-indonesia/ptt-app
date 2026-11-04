@@ -1,10 +1,10 @@
 package com.uniguard.ptt_app.preference;
 
+import com.google.android.material.slider.Slider;
 import static java.util.Objects.requireNonNull;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -32,7 +32,7 @@ public class SeekBarPreferenceDialogFragment extends PreferenceDialogFragmentCom
     protected void onBindDialogView(@NonNull View view) {
         super.onBindDialogView(view);
 
-        SeekBar seekBar = view.findViewById(R.id.seek_bar);
+        Slider slider = view.findViewById(R.id.seek_bar);
         mValueView = view.findViewById(R.id.seek_bar_value_view);
 
         SeekBarDialogPreference preference = (SeekBarDialogPreference) getPreference();
@@ -47,25 +47,19 @@ public class SeekBarPreferenceDialogFragment extends PreferenceDialogFragmentCom
                 .getInt(preference.getKey(), preference.mDefaultValue * mMultiplier);
         updateValueView();
 
-        seekBar.setMax(preference.mMax - mMin);
-        // The persisted value is multiplied, scale it down
-        seekBar.setProgress((mCurrentValue / mMultiplier) - mMin);
+        // Slider needs valueTo > valueFrom; the persisted value is multiplied, scale it down
+        float from = mMin;
+        float to = Math.max(preference.mMax, mMin + 1);
+        float shown = Math.min(Math.max(mCurrentValue / mMultiplier, from), to);
+        slider.setValueFrom(from);
+        slider.setValueTo(to);
+        slider.setStepSize(1f);
+        slider.setValue(shown);
 
-        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (fromUser) {
-                    mCurrentValue = (mMin + progress) * mMultiplier;
-                    updateValueView();
-                }
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
+        slider.addOnChangeListener((s, value, fromUser) -> {
+            if (fromUser) {
+                mCurrentValue = Math.round(value) * mMultiplier;
+                updateValueView();
             }
         });
     }
