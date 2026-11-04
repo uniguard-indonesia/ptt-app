@@ -17,6 +17,10 @@
 
 package com.uniguard.ptt_app.channel;
 
+import androidx.annotation.Nullable;
+import androidx.lifecycle.Lifecycle;
+import androidx.core.view.MenuProvider;
+import androidx.core.text.HtmlCompat;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -67,6 +71,7 @@ import androidx.exifinterface.media.ExifInterface;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -150,12 +155,11 @@ public class ChannelChatFragment extends HumlaServiceFragment
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
         try {
             mTargetProvider = (ChatTargetProvider) getParentFragment();
         } catch (ClassCastException e) {
@@ -236,17 +240,31 @@ public class ChannelChatFragment extends HumlaServiceFragment
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                ChannelChatFragment.this.onCreateMenu(menu, menuInflater);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return ChannelChatFragment.this.onMenuItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+    }
+
+    private void onCreateMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.fragment_chat, menu);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    private boolean onMenuItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_clear_chat) {
             clear();
             return true;
         }
-        return super.onOptionsItemSelected(item);
+        return false;
     }
 
     /**
@@ -380,7 +398,13 @@ public class ChannelChatFragment extends HumlaServiceFragment
         }
 
         String imageStr = Base64.encodeToString(compressed, Base64.NO_WRAP);
-        String encoded = URLEncoder.encode(imageStr);
+        String encoded;
+        try {
+            // The (String, Charset) overload needs API 33; this one exists everywhere.
+            encoded = URLEncoder.encode(imageStr, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            throw new AssertionError(e); // UTF-8 is always supported
+        }
         sendMessage("<img src=\"data:image/jpeg;base64," + encoded + "\"/>");
     }
 
@@ -613,7 +637,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
                 }
             });
             timeText.setText(mDateFormat.format(new Date(message.getReceivedTime())));
-            messageText.setText(Html.fromHtml(message.getBody(), mImageGetter, null));
+            messageText.setText(HtmlCompat.fromHtml(message.getBody(), HtmlCompat.FROM_HTML_MODE_LEGACY, mImageGetter, null));
             messageText.setMovementMethod(LinkMovementMethod.getInstance());
         }
     }

@@ -18,7 +18,6 @@
 package com.uniguard.ptt_app.servers;
 
 import android.content.Context;
-import android.os.AsyncTask;
 import android.util.Xml;
 
 import org.xmlpull.v1.XmlPullParser;
@@ -34,12 +33,13 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.uniguard.ptt_app.util.BackgroundTask;
 import com.uniguard.ptt_app.db.PublicServer;
 
 /**
  * Created by andrew on 05/05/14.
  */
-class PublicServerFetchTask extends AsyncTask<Void, Void, List<PublicServer>> {
+class PublicServerFetchTask extends BackgroundTask<Void, List<PublicServer>> {
     protected WeakReference<Context> contextRef;
     private static final String MUMBLE_PUBLIC_URL = "https://mumble.info/list2.cgi";
 

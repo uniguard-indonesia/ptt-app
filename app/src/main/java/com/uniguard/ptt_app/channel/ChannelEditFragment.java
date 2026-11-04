@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.channel;
 
+import androidx.annotation.NonNull;
+import android.content.Context;
 import android.app.Activity;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -46,13 +48,13 @@ public class ChannelEditFragment extends DialogFragment {
     private CheckBox mTemporaryBox;
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
 
         try {
-            mServiceProvider = (HumlaServiceProvider) activity;
+            mServiceProvider = (HumlaServiceProvider) context;
         } catch (ClassCastException e) {
-            throw new ClassCastException(activity.toString() + " must implement HumlaServiceProvider");
+            throw new ClassCastException(context.toString() + " must implement HumlaServiceProvider");
         }
     }
 

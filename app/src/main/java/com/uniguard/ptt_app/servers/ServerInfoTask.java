@@ -17,7 +17,6 @@
 
 package com.uniguard.ptt_app.servers;
 
-import android.os.AsyncTask;
 import android.util.Log;
 
 import java.net.DatagramPacket;
@@ -25,6 +24,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 
+import com.uniguard.ptt_app.util.BackgroundTask;
 import com.uniguard.humla.model.Server;
 
 /**
@@ -34,7 +34,7 @@ import com.uniguard.humla.model.Server;
  * @author morlunk
  *
  */
-public class ServerInfoTask extends AsyncTask<Server, Void, ServerInfoResponse> {
+public class ServerInfoTask extends BackgroundTask<Server, ServerInfoResponse> {
     private static final String TAG = ServerInfoTask.class.getName();
 
     private Server server;

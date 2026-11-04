@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.channel;
 
+import android.content.Context;
 import android.app.Activity;
 import android.os.Bundle;
 import android.util.Log;
@@ -60,16 +61,16 @@ public class AccessTokenFragment extends HumlaServiceFragment {
     private DatabaseProvider mProvider;
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
 
         mTokens = new ArrayList<String>(getAccessTokens());
         mTokenAdapter = new TokenAdapter();
 
         try {
-            mProvider = (DatabaseProvider) activity;
+            mProvider = (DatabaseProvider) context;
         } catch (ClassCastException e) {
-            throw new ClassCastException(activity.toString() + " must implement DatabaseProvider");
+            throw new ClassCastException(context.toString() + " must implement DatabaseProvider");
         }
     }
 

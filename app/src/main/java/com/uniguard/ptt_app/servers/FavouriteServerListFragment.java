@@ -17,6 +17,11 @@
 
 package com.uniguard.ptt_app.servers;
 
+import androidx.annotation.Nullable;
+import androidx.lifecycle.Lifecycle;
+import androidx.core.view.MenuProvider;
+import androidx.annotation.NonNull;
+import android.content.Context;
 import com.uniguard.ptt_app.servers.viewmodel.ServerListViewModel;
 import android.app.Activity;
 import android.content.Intent;
@@ -64,19 +69,18 @@ public class FavouriteServerListFragment extends Fragment
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
         mViewModel = new ViewModelProvider(this).get(ServerListViewModel.class);
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
 
         try {
-            mConnectHandler = (ServerConnectHandler) activity;
-            mDatabaseProvider = (DatabaseProvider) activity;
+            mConnectHandler = (ServerConnectHandler) context;
+            mDatabaseProvider = (DatabaseProvider) context;
         } catch (ClassCastException e) {
-            throw new ClassCastException(activity.toString() + " must implement ServerConnectHandler!");
+            throw new ClassCastException(context.toString() + " must implement ServerConnectHandler!");
         }
     }
 
@@ -113,8 +117,22 @@ public class FavouriteServerListFragment extends Fragment
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                FavouriteServerListFragment.this.onCreateMenu(menu, menuInflater);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return FavouriteServerListFragment.this.onMenuItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+    }
+
+    private void onCreateMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.fragment_server_list, menu);
     }
 
@@ -124,8 +142,7 @@ public class FavouriteServerListFragment extends Fragment
         updateServers();
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    private boolean onMenuItemSelected(MenuItem item) {
         int itemId = item.getItemId();
         if (itemId == R.id.menu_add_server_item) {
             addServer();
@@ -145,20 +162,20 @@ public class FavouriteServerListFragment extends Fragment
 //        else if (itemId == R.id.menu_quick_connect) {
 //            ServerEditFragment
 //                    .createServerEditDialog(getActivity(), null, ServerEditFragment.Action.CONNECT_ACTION, true)
-//                    .show(getFragmentManager(), "serverInfo");
+//                    .show(getParentFragmentManager(), "serverInfo");
 //            return true;
 //        }
-        return super.onOptionsItemSelected(item);
+        return false;
     }
 
     public void addServer() {
         ServerEditFragment.createServerEditDialog(getActivity(), null, ServerEditFragment.Action.ADD_ACTION, false)
-                .show(getFragmentManager(), "serverInfo");
+                .show(getParentFragmentManager(), "serverInfo");
     }
 
     public void editServer(Server server) {
         ServerEditFragment.createServerEditDialog(getActivity(), server, ServerEditFragment.Action.EDIT_ACTION, false)
-                .show(getFragmentManager(), "serverInfo");
+                .show(getParentFragmentManager(), "serverInfo");
     }
 
     public void shareServer(Server server) {

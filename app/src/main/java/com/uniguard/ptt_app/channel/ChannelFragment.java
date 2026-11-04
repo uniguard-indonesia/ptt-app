@@ -17,6 +17,9 @@
 
 package com.uniguard.ptt_app.channel;
 
+import androidx.annotation.Nullable;
+import androidx.lifecycle.Lifecycle;
+import androidx.core.view.MenuProvider;
 import android.Manifest;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -168,7 +171,6 @@ public class ChannelFragment extends HumlaServiceFragment
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
     }
 
     @Override
@@ -233,8 +235,19 @@ public class ChannelFragment extends HumlaServiceFragment
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                ChannelFragment.this.onCreateMenu(menu, menuInflater);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return ChannelFragment.this.onMenuItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
 
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
         preferences.registerOnSharedPreferenceChangeListener(this);
@@ -260,14 +273,11 @@ public class ChannelFragment extends HumlaServiceFragment
         }
     }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    private void onCreateMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.channel_menu, menu);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    private boolean onMenuItemSelected(MenuItem item) {
         Settings settings = Settings.getInstance(getActivity());
         int itemId = item.getItemId();
         if (itemId == R.id.menu_input_voice) {
@@ -280,7 +290,7 @@ public class ChannelFragment extends HumlaServiceFragment
             settings.setInputMethod(Settings.ARRAY_INPUT_METHOD_CONTINUOUS);
             return true;
         }
-        return super.onOptionsItemSelected(item);
+        return false;
     }
 
     private boolean isMocked() {

@@ -17,6 +17,10 @@
 
 package com.uniguard.ptt_app.channel;
 
+import androidx.annotation.Nullable;
+import androidx.lifecycle.Lifecycle;
+import androidx.core.view.MenuProvider;
+import android.graphics.PorterDuffColorFilter;
 import androidx.core.content.ContextCompat;
 import static android.content.Context.RECEIVER_NOT_EXPORTED;
 
@@ -46,7 +50,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.ActionMode;
 import androidx.appcompat.widget.SearchView;
 import androidx.preference.PreferenceManager;
-import androidx.core.view.MenuItemCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
@@ -129,7 +132,7 @@ public class ChannelListFragment extends HumlaServiceFragment
         @Override
         public void onUserStateUpdated(IUser user) {
             mChannelListAdapter.updateUserStates(user, mChannelView);
-            getActivity().supportInvalidateOptionsMenu(); // Update self mute/deafen state
+            requireActivity().invalidateMenu(); // Update self mute/deafen state
         }
 
         @Override
@@ -142,7 +145,7 @@ public class ChannelListFragment extends HumlaServiceFragment
         @Override
         public void onReceive(Context context, Intent intent) {
             if (getActivity() != null)
-                getActivity().supportInvalidateOptionsMenu(); // Update bluetooth menu item
+                requireActivity().invalidateMenu(); // Update bluetooth menu item
         }
     };
 
@@ -156,12 +159,11 @@ public class ChannelListFragment extends HumlaServiceFragment
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setHasOptionsMenu(true);
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
         try {
             mTargetProvider = (ChatTargetProvider) getParentFragment();
         } catch (ClassCastException e) {
@@ -172,8 +174,8 @@ public class ChannelListFragment extends HumlaServiceFragment
         } catch (ClassCastException e) {
             throw new ClassCastException(getActivity().toString() + " must implement DatabaseProvider");
         }
-        mSettings = Settings.getInstance(activity);
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+        mSettings = Settings.getInstance(context);
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         preferences.registerOnSharedPreferenceChangeListener(this);
     }
 
@@ -192,17 +194,10 @@ public class ChannelListFragment extends HumlaServiceFragment
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-        registerForContextMenu(mChannelView);
-        ContextCompat.registerReceiver(requireActivity(), mBluetoothReceiver,
-                new IntentFilter(AudioManager.ACTION_SCO_AUDIO_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
-    }
-
-    @Override
-    public void onDetach() {
-        getActivity().unregisterReceiver(mBluetoothReceiver);
-        super.onDetach();
+    public void onDestroyView() {
+        // Registered in onViewCreated: balance it with the view, not with the attachment.
+        requireActivity().unregisterReceiver(mBluetoothReceiver);
+        super.onDestroyView();
     }
 
     @Override
@@ -230,9 +225,7 @@ public class ChannelListFragment extends HumlaServiceFragment
         }
     }
 
-    @Override
-    public void onPrepareOptionsMenu(Menu menu) {
-        super.onPrepareOptionsMenu(menu);
+    private void onPrepareMenu(Menu menu) {
 
         MenuItem muteItem = menu.findItem(R.id.menu_mute_button);
         MenuItem deafenItem = menu.findItem(R.id.menu_deafen_button);
@@ -251,8 +244,8 @@ public class ChannelListFragment extends HumlaServiceFragment
                         self.isSelfMuted() ? R.drawable.ic_action_microphone_muted : R.drawable.ic_action_microphone);
                 deafenItem
                         .setIcon(self.isSelfDeafened() ? R.drawable.ic_action_audio_muted : R.drawable.ic_action_audio);
-                muteItem.getIcon().mutate().setColorFilter(foregroundColor, PorterDuff.Mode.MULTIPLY);
-                deafenItem.getIcon().mutate().setColorFilter(foregroundColor, PorterDuff.Mode.MULTIPLY);
+                muteItem.getIcon().mutate().setColorFilter(new PorterDuffColorFilter(foregroundColor, PorterDuff.Mode.MULTIPLY));
+                deafenItem.getIcon().mutate().setColorFilter(new PorterDuffColorFilter(foregroundColor, PorterDuff.Mode.MULTIPLY));
             }
 
             MenuItem bluetoothItem = menu.findItem(R.id.menu_bluetooth);
@@ -261,13 +254,36 @@ public class ChannelListFragment extends HumlaServiceFragment
     }
 
     @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        registerForContextMenu(mChannelView);
+        ContextCompat.registerReceiver(requireActivity(), mBluetoothReceiver,
+                new IntentFilter(AudioManager.ACTION_SCO_AUDIO_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                ChannelListFragment.this.onCreateMenu(menu, menuInflater);
+            }
+
+            @Override
+            public void onPrepareMenu(@NonNull Menu menu) {
+                ChannelListFragment.this.onPrepareMenu(menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return ChannelListFragment.this.onMenuItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
+    }
+
+    private void onCreateMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.fragment_channel_list, menu);
 
         MenuItem searchItem = menu.findItem(R.id.menu_search);
         SearchManager searchManager = (SearchManager) getActivity().getSystemService(Context.SEARCH_SERVICE);
 
-        final SearchView searchView = (SearchView) MenuItemCompat.getActionView(searchItem);
+        final SearchView searchView = (SearchView) searchItem.getActionView();
         searchView.setSearchableInfo(searchManager.getSearchableInfo(getActivity().getComponentName()));
         searchView.setOnSuggestionListener(new SearchView.OnSuggestionListener() {
             @Override
@@ -302,10 +318,9 @@ public class ChannelListFragment extends HumlaServiceFragment
         });
     }
 
-    @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+    private boolean onMenuItemSelected(MenuItem item) {
         if (getService() == null || !getService().isConnected())
-            return super.onOptionsItemSelected(item);
+            return false;
 
         IHumlaSession session = getService().HumlaSession();
         int itemId = item.getItemId();
@@ -318,7 +333,7 @@ public class ChannelListFragment extends HumlaServiceFragment
                 session.setSelfMuteDeafState(muted, deafened);
             }
 
-            getActivity().supportInvalidateOptionsMenu();
+            requireActivity().invalidateMenu();
             return true;
         } else if (itemId == R.id.menu_deafen_button) {
             IUser self = session.getSessionUser();
@@ -327,7 +342,7 @@ public class ChannelListFragment extends HumlaServiceFragment
                 session.setSelfMuteDeafState(deafened, deafened);
             }
 
-            getActivity().supportInvalidateOptionsMenu();
+            requireActivity().invalidateMenu();
             return true;
         } else if (itemId == R.id.menu_search) {
             return false;
@@ -341,7 +356,7 @@ public class ChannelListFragment extends HumlaServiceFragment
             return true;
         }
 
-        return super.onOptionsItemSelected(item);
+        return false;
     }
 
     private void setupChannelList() throws RemoteException {

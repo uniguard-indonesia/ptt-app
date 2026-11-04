@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.channel.comment;
 
+import androidx.annotation.NonNull;
+import android.content.Context;
 import com.google.android.material.tabs.TabLayout;
 import android.app.Activity;
 import android.app.Dialog;
@@ -52,13 +54,13 @@ public abstract class AbstractCommentFragment extends DialogFragment {
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
 
         try {
-            mProvider = (HumlaServiceProvider) activity;
+            mProvider = (HumlaServiceProvider) context;
         } catch (ClassCastException e) {
-            throw new RuntimeException(activity.getClass().getName() + " must implement HumlaServiceProvider!");
+            throw new RuntimeException(context.getClass().getName() + " must implement HumlaServiceProvider!");
         }
     }
 

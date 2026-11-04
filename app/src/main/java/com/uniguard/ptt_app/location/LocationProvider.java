@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.location;
 
+import android.os.Build;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -49,7 +50,10 @@ public class LocationProvider {
     }
 
     public static boolean isMock(@Nullable Location location) {
-        return location != null && location.isFromMockProvider();
+        if (location == null) return false;
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? location.isMock()
+                : location.isFromMockProvider();
     }
 
     /** Requests one high-accuracy fix. Returns null (and calls onFailure) without permission. */

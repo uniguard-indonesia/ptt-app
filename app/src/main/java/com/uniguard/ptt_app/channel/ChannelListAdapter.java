@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.channel;
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -397,20 +398,20 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     private Drawable getTalkStateDrawable(IUser user) {
         Resources resources = mContext.getResources();
         if (user.isSelfDeafened()) {
-            return resources.getDrawable(R.drawable.outline_circle_deafened);
+            return ResourcesCompat.getDrawable(resources, R.drawable.outline_circle_deafened, null);
         } else if (user.isDeafened()) {
-            return resources.getDrawable(R.drawable.outline_circle_server_deafened);
+            return ResourcesCompat.getDrawable(resources, R.drawable.outline_circle_server_deafened, null);
         } else if (user.isSelfMuted()) {
-            return resources.getDrawable(R.drawable.outline_circle_muted);
+            return ResourcesCompat.getDrawable(resources, R.drawable.outline_circle_muted, null);
         } else if (user.isMuted()) {
-            return resources.getDrawable(R.drawable.outline_circle_server_muted);
+            return ResourcesCompat.getDrawable(resources, R.drawable.outline_circle_server_muted, null);
         } else if (user.isSuppressed()) {
-            return resources.getDrawable(R.drawable.outline_circle_suppressed);
+            return ResourcesCompat.getDrawable(resources, R.drawable.outline_circle_suppressed, null);
         } else if (user.getTalkState() == TalkState.TALKING
                 || user.getTalkState() == TalkState.SHOUTING
                 || user.getTalkState() == TalkState.WHISPERING) {
             // TODO whisper and shouting?
-            return resources.getDrawable(R.drawable.outline_circle_talking_on);
+            return ResourcesCompat.getDrawable(resources, R.drawable.outline_circle_talking_on, null);
         } else {
             // Passive drawables
             if (user.getTexture() != null) {
@@ -423,7 +424,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             }
         }
         // "default" symbol, used also if bitmap decoding fails
-        return resources.getDrawable(R.drawable.outline_circle_talking_off);
+        return ResourcesCompat.getDrawable(resources, R.drawable.outline_circle_talking_off, null);
     }
 
     public int getUserPosition(int session) {

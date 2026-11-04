@@ -18,7 +18,6 @@
 package com.uniguard.ptt_app.preference;
 
 import android.content.Context;
-import android.os.AsyncTask;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -30,13 +29,14 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+import com.uniguard.ptt_app.util.BackgroundTask;
 import com.uniguard.humla.net.HumlaCertificateGenerator;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.db.DatabaseCertificate;
 import com.uniguard.ptt_app.db.MumlaDatabase;
 import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 
-public class MumlaCertificateGenerateTask extends AsyncTask<Void, Void, DatabaseCertificate> {
+public class MumlaCertificateGenerateTask extends BackgroundTask<Void, DatabaseCertificate> {
     private static final String DATE_FORMAT = "yyyy-MM-dd-HH-mm-ss";
 
     private Context context;

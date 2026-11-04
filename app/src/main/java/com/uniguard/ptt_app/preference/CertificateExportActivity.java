@@ -65,7 +65,7 @@ public class CertificateExportActivity extends AppCompatActivity implements Dial
     private MumlaDatabase mDatabase;
     private List<DatabaseCertificate> mCertificates;
 
-    private final ActivityResultLauncher<String> documentCreator = registerForActivityResult(new CreateDocument(),
+    private final ActivityResultLauncher<String> documentCreator = registerForActivityResult(new CreateDocument("*/*"),
             this::onDocumentCreated);
     private static final int PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = 2;
     private DatabaseCertificate mCertificatePending = null;

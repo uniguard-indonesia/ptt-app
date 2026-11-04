@@ -22,10 +22,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.media.MediaRecorder;
-import android.os.AsyncTask;
 
 import java.util.ArrayList;
 
+import com.uniguard.ptt_app.util.BackgroundTask;
 import com.uniguard.humla.HumlaService;
 import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.BuildConfig;
@@ -39,7 +39,7 @@ import com.uniguard.ptt_app.util.MumlaTrustStore;
  * Constructs an intent for connection to a MumlaService and executes it.
  * Created by andrew on 20/08/14.
  */
-public class ServerConnectTask extends AsyncTask<Server, Void, Intent> {
+public class ServerConnectTask extends BackgroundTask<Server, Intent> {
     private Context mContext;
     private MumlaDatabase mDatabase;
     private Settings mSettings;

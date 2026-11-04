@@ -175,8 +175,8 @@ public class UserMenu implements PermissionsPopupMenu.IOnMenuPrepareListener, Po
         args.putInt("session", mUser.getSession());
         args.putString("comment", mUser.getComment());
         args.putBoolean("editing", edit);
-        UserCommentFragment fragment = (UserCommentFragment) Fragment.instantiate(mContext,
-                UserCommentFragment.class.getName(), args);
+        UserCommentFragment fragment = new UserCommentFragment();
+        fragment.setArguments(args);
         fragment.show(mFragmentManager, UserCommentFragment.class.getName());
     }
 

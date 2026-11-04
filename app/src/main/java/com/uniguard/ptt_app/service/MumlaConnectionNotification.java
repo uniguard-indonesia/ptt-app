@@ -126,7 +126,7 @@ public class MumlaConnectionNotification {
             // Thrown if receiver is not registered.
             e.printStackTrace();
         }
-        mService.stopForeground(true);
+        mService.stopForeground(Service.STOP_FOREGROUND_REMOVE);
     }
 
     /**

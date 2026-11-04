@@ -199,7 +199,7 @@ public class MumlaActivity extends AppCompatActivity implements
                 loadDrawerFragment(DrawerAdapter.ITEM_SERVER);
              }
              mDrawerAdapter.refresh();
-             supportInvalidateOptionsMenu();
+             invalidateMenu();
 
              updateConnectionState(getService());
         }
@@ -216,7 +216,7 @@ public class MumlaActivity extends AppCompatActivity implements
                 loadDrawerFragment(DrawerAdapter.ITEM_FAVOURITES);
             }
             mDrawerAdapter.refresh();
-            supportInvalidateOptionsMenu();
+            invalidateMenu();
 
             updateConnectionState(getService());
         }
@@ -373,7 +373,7 @@ public class MumlaActivity extends AppCompatActivity implements
         mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout, toolbar, R.string.drawer_open, R.string.drawer_close) {
             @Override
             public void onDrawerClosed(View drawerView) {
-                supportInvalidateOptionsMenu();
+                invalidateMenu();
             }
 
             @Override
@@ -390,11 +390,11 @@ public class MumlaActivity extends AppCompatActivity implements
 
             @Override
             public void onDrawerOpened(View drawerView) {
-                supportInvalidateOptionsMenu();
+                invalidateMenu();
             }
         };
 
-        mDrawerLayout.setDrawerListener(mDrawerToggle);
+        mDrawerLayout.addDrawerListener(mDrawerToggle);
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         getSupportActionBar().setHomeButtonEnabled(true);
 
@@ -594,7 +594,9 @@ public class MumlaActivity extends AppCompatActivity implements
             default:
                 return;
         }
-        Fragment fragment = Fragment.instantiate(this, fragmentClass.getName(), args);
+        Fragment fragment = getSupportFragmentManager().getFragmentFactory()
+                .instantiate(getClassLoader(), fragmentClass.getName());
+        fragment.setArguments(args);
         getSupportFragmentManager().beginTransaction()
                 .replace(R.id.content_frame, fragment, fragmentClass.getName())
                 .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)

@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.drawable;
 
+import androidx.core.content.res.ResourcesCompat;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
@@ -58,7 +59,7 @@ public class CircleDrawable extends Drawable {
         mStrokePaint = new Paint();
         mStrokePaint.setDither(true);
         mStrokePaint.setAntiAlias(true);
-        mStrokePaint.setColor(resources.getColor(R.color.ripple_talk_state_disabled));
+        mStrokePaint.setColor(ResourcesCompat.getColor(resources, R.color.ripple_talk_state_disabled, null));
         float strokeWidth = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
                 STROKE_WIDTH_DP, resources.getDisplayMetrics());
         mStrokePaint.setStrokeWidth(strokeWidth);
@@ -110,6 +111,8 @@ public class CircleDrawable extends Drawable {
     }
 
     @Override
+
+    @SuppressWarnings("deprecation") // abstract in Drawable; still required below API 29
     public int getOpacity() {
         return PixelFormat.UNKNOWN;
     }

@@ -17,11 +17,14 @@
 
 package com.uniguard.ptt_app.servers;
 
+import androidx.annotation.Nullable;
+import androidx.lifecycle.Lifecycle;
+import androidx.core.view.MenuProvider;
+import androidx.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -53,6 +56,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.uniguard.ptt_app.util.BackgroundTask;
 import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.Settings;
@@ -81,26 +85,40 @@ public class PublicServerListFragment extends Fragment
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        setHasOptionsMenu(true);
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
 
         try {
-            mConnectHandler = (FavouriteServerListFragment.ServerConnectHandler) activity;
-            mDatabaseProvider = (DatabaseProvider) activity;
+            mConnectHandler = (FavouriteServerListFragment.ServerConnectHandler) context;
+            mDatabaseProvider = (DatabaseProvider) context;
         } catch (ClassCastException e) {
             throw new ClassCastException(
-                    activity.toString() + " must implement ServerConnectHandler and DatabaseProvider!");
+                    context.toString() + " must implement ServerConnectHandler and DatabaseProvider!");
         }
     }
 
     @Override
-    public void onActivityCreated(Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                PublicServerListFragment.this.onCreateMenu(menu, menuInflater);
+            }
+
+            @Override
+            public void onPrepareMenu(@NonNull Menu menu) {
+                PublicServerListFragment.this.onPrepareMenu(menu);
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
+                return PublicServerListFragment.this.onMenuItemSelected(menuItem);
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
         fillPublicList();
     }
 
@@ -117,20 +135,15 @@ public class PublicServerListFragment extends Fragment
         return view;
     }
 
-    @Override
-    public void onPrepareOptionsMenu(Menu menu) {
-        super.onPrepareOptionsMenu(menu);
+    private void onPrepareMenu(Menu menu) {
         menu.findItem(R.id.menu_match_server).setVisible(true);
     }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        super.onCreateOptionsMenu(menu, inflater);
+    private void onCreateMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.fragment_public_server_list, menu);
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    private boolean onMenuItemSelected(MenuItem item) {
         if (isFilled()) {
             int itemId = item.getItemId();
             if (itemId == R.id.menu_match_server) {
@@ -143,7 +156,7 @@ public class PublicServerListFragment extends Fragment
                 return true;
             }
         }
-        return super.onOptionsItemSelected(item);
+        return false;
     }
 
     @Override
@@ -310,7 +323,7 @@ public class PublicServerListFragment extends Fragment
      * By default, it will show a ProgressDialog while it performs this and an
      * AlertDialog allowing the user to connect.
      */
-    private class MatchServerTask extends AsyncTask<String, Void, ServerInfoResponse> {
+    private class MatchServerTask extends BackgroundTask<String, ServerInfoResponse> {
 
         /**
          * Query until we find up to SEARCH_RANGE empty servers that meet the zero user

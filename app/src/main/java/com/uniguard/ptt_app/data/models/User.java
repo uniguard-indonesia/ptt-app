@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.data.models;
 
+import androidx.core.os.ParcelCompat;
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -28,7 +29,7 @@ public class User implements Parcelable {
         this.name = parcel.readString();
         this.email = parcel.readString();
         this.code = parcel.readString();
-        this.position = (Position) parcel.readParcelable(Position.class.getClassLoader());
+        this.position = ParcelCompat.readParcelable(parcel, Position.class.getClassLoader(), Position.class);
     }
 
     public void writeToParcel(Parcel parcel, int i) {

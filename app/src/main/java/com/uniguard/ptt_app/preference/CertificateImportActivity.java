@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.preference;
 
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.result.ActivityResultLauncher;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -49,7 +51,9 @@ import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
  * Created by andrew on 11/01/16.
  */
 public class CertificateImportActivity extends AppCompatActivity {
-    public static final int REQUEST_FILE = 0;
+    private final ActivityResultLauncher<Intent> mFilePicker = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> onFileChosen(result.getResultCode(), result.getData()));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,17 +62,11 @@ public class CertificateImportActivity extends AppCompatActivity {
         Intent fileIntent = new Intent(Intent.ACTION_GET_CONTENT);
         fileIntent.setType("*/*");
         fileIntent.addCategory(Intent.CATEGORY_OPENABLE);
-        startActivityForResult(fileIntent, REQUEST_FILE);
+        mFilePicker.launch(fileIntent);
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-
-        if (requestCode != REQUEST_FILE)
-            return;
-
-        if (resultCode == RESULT_CANCELED) {
+    private void onFileChosen(int resultCode, Intent data) {
+        if (resultCode == RESULT_CANCELED || data == null) {
             finish();
             return;
         }

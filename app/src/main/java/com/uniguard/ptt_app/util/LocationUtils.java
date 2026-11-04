@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.util;
 
+import com.uniguard.ptt_app.location.LocationProvider;
 import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
@@ -22,6 +23,6 @@ public class LocationUtils {
     }
 
     public static boolean isMockLocation(Location location) {
-        return location != null && location.isFromMockProvider();
+        return LocationProvider.isMock(location);
     }
 }

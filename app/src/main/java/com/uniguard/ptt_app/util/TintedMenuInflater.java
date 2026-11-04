@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.util;
 
+import android.graphics.PorterDuffColorFilter;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.PorterDuff;
@@ -69,7 +70,7 @@ public class TintedMenuInflater {
     public void tintItem(MenuItem item) {
         if (item.getIcon() != null) {
             Drawable icon = item.getIcon().mutate();
-            icon.setColorFilter(mTintColour, PorterDuff.Mode.MULTIPLY);
+            icon.setColorFilter(new PorterDuffColorFilter(mTintColour, PorterDuff.Mode.MULTIPLY));
         }
     }
 }

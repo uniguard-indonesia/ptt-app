@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.service;
 
+import androidx.core.content.ContextCompat;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
@@ -62,7 +63,7 @@ public class MumlaHotCorner implements View.OnTouchListener {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
                 PixelFormat.TRANSLUCENT);
         mParams.gravity = gravity;
-        mHighlightColour = mContext.getResources().getColor(R.color.hot_corner_highlight);
+        mHighlightColour = ContextCompat.getColor(mContext, R.color.hot_corner_highlight);
     }
 
     /**

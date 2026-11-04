@@ -130,8 +130,8 @@ public class ChannelMenu implements PermissionsPopupMenu.IOnMenuPrepareListener,
             commentArgs.putInt("channel", mChannel.getId());
             commentArgs.putString("comment", mChannel.getDescription());
             commentArgs.putBoolean("editing", false);
-            DialogFragment commentFragment = (DialogFragment) Fragment.instantiate(mContext,
-                    ChannelDescriptionFragment.class.getName(), commentArgs);
+            DialogFragment commentFragment = new ChannelDescriptionFragment();
+            commentFragment.setArguments(commentArgs);
             commentFragment.show(mFragmentManager, ChannelDescriptionFragment.class.getName());
         } else if (itemId == R.id.context_channel_pin) {
             long serverId = mService.getTargetServer().getId();

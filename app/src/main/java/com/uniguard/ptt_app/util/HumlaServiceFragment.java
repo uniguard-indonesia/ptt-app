@@ -17,6 +17,9 @@
 
 package com.uniguard.ptt_app.util;
 
+import android.view.View;
+import androidx.annotation.NonNull;
+import android.content.Context;
 import android.app.Activity;
 import android.os.Bundle;
 
@@ -43,19 +46,19 @@ public abstract class HumlaServiceFragment extends Fragment {
     private boolean mBound;
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
 
         try {
-            mServiceProvider = (HumlaServiceProvider) activity;
+            mServiceProvider = (HumlaServiceProvider) context;
         } catch (ClassCastException e) {
-            throw new ClassCastException(activity.toString() + " must implement HumlaServiceProvider");
+            throw new ClassCastException(context.toString() + " must implement HumlaServiceProvider");
         }
     }
 
     @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         mServiceProvider.addServiceFragment(this);
         if (mServiceProvider.getService() != null && !mBound)
              onServiceAttached(mServiceProvider.getService());

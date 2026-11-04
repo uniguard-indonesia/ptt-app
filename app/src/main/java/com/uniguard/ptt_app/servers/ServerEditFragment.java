@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.servers;
 
+import androidx.core.os.BundleCompat;
+import androidx.annotation.NonNull;
 import com.google.android.material.textfield.TextInputLayout;
 import android.app.Activity;
 import android.app.Dialog;
@@ -69,16 +71,18 @@ public class ServerEditFragment extends DialogFragment {
         args.putParcelable(ARGUMENT_SERVER, server);
         args.putInt(ARGUMENT_ACTION, action.ordinal());
         args.putBoolean(ARGUMENT_IGNORE_TITLE, ignoreTitle);
-        return (DialogFragment) Fragment.instantiate(context, ServerEditFragment.class.getName(), args);
+        DialogFragment fragment = new ServerEditFragment();
+        fragment.setArguments(args);
+        return fragment;
     }
 
     @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
         try {
-            mListener = (ServerEditListener) activity;
+            mListener = (ServerEditListener) context;
         } catch (ClassCastException e) {
-            throw new ClassCastException(activity.toString() + " must implement ServerEditListener!");
+            throw new ClassCastException(context.toString() + " must implement ServerEditListener!");
         }
     }
 
@@ -210,7 +214,7 @@ public class ServerEditFragment extends DialogFragment {
     }
 
     private Server getServer() {
-        return getArguments().getParcelable(ARGUMENT_SERVER);
+        return BundleCompat.getParcelable(requireArguments(), ARGUMENT_SERVER, Server.class);
     }
 
     private Action getAction() {
