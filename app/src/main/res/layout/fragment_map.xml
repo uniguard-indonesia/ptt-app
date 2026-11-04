@@ -55,12 +55,21 @@
             app:srcCompat="@drawable/ic_my_location" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/map_refresh_button"
+            android:id="@+id/map_reload_button"
+            style="@style/Widget.Material3.FloatingActionButton.Small.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_8"
+            android:contentDescription="@string/maps_reload_positions"
+            app:srcCompat="@drawable/ic_refresh" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/map_upload_button"
             style="@style/Widget.Material3.FloatingActionButton.Primary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_12"
-            android:contentDescription="@string/refresh"
-            app:srcCompat="@drawable/ic_refresh" />
+            android:contentDescription="@string/maps_upload_location"
+            app:srcCompat="@drawable/ic_cloud_upload" />
     </LinearLayout>
 </FrameLayout>

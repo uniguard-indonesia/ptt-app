@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.channel;
 
+import com.uniguard.ptt_app.channel.viewmodel.MapsViewModel;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.format.DateUtils;

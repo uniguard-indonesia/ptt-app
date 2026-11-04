@@ -1,4 +1,4 @@
-package com.uniguard.ptt_app.login;
+package com.uniguard.ptt_app.login.viewmodel;
 
 import android.app.Application;
 import android.content.SharedPreferences;

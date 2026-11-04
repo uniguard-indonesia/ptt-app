@@ -1,4 +1,4 @@
-package com.uniguard.ptt_app.servers;
+package com.uniguard.ptt_app.servers.viewmodel;
 
 import android.app.Application;
 
@@ -17,6 +17,7 @@ import com.uniguard.ptt_app.network.ApiCallback;
 import com.uniguard.ptt_app.network.ApiError;
 import com.uniguard.ptt_app.repository.CertificateRepository;
 import com.uniguard.ptt_app.repository.ServerRepository;
+import com.uniguard.ptt_app.servers.ServerSyncer;
 import com.uniguard.ptt_app.util.AppExecutors;
 import com.uniguard.ptt_app.util.Event;
 

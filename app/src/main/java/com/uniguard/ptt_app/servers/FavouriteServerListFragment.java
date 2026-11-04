@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.servers;
 
+import com.uniguard.ptt_app.servers.viewmodel.ServerListViewModel;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;

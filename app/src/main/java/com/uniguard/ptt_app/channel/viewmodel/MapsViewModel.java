@@ -1,4 +1,4 @@
-package com.uniguard.ptt_app.channel;
+package com.uniguard.ptt_app.channel.viewmodel;
 
 import android.app.Application;
 import android.content.SharedPreferences;
@@ -110,8 +110,17 @@ public class MapsViewModel extends AndroidViewModel {
         });
     }
 
+    /** Reloads everyone's position from the server, without sending anything. */
+    public void reloadPositions() {
+        if (Boolean.TRUE.equals(loading.getValue())) {
+            return;
+        }
+        loading.setValue(true);
+        loadPositions();
+    }
+
     /** Takes a fresh fix, reports it (bypassing the distance gate) and reloads the positions. */
-    public void refresh() {
+    public void uploadLocation() {
         if (Boolean.TRUE.equals(loading.getValue())) {
             return;
         }

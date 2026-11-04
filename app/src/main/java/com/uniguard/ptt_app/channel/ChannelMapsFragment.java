@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.channel;
 
+import com.uniguard.ptt_app.channel.viewmodel.MapsViewModel;
 import android.content.res.Configuration;
 import android.location.Location;
 import android.os.Bundle;
@@ -11,6 +12,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -30,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.data.models.Position;
 import com.uniguard.ptt_app.data.models.User;
@@ -49,7 +52,7 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     /** Markers of the users currently on the map, by user id. */
     private final Map<Integer, Marker> markers = new HashMap<>();
 
-    /** The camera is only moved automatically for the first data set; after that the user is in control. */
+    /** The camera is only placed automatically for the first data set (on the signed-in user, else all users); after that the user is in control. */
     private boolean cameraPlaced;
 
     @Override
@@ -66,7 +69,8 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
 
         progress = view.findViewById(R.id.map_progress);
         mapTypeButton = view.findViewById(R.id.map_type_button);
-        FloatingActionButton refresh = view.findViewById(R.id.map_refresh_button);
+        FloatingActionButton reload = view.findViewById(R.id.map_reload_button);
+        FloatingActionButton upload = view.findViewById(R.id.map_upload_button);
         FloatingActionButton myLocation = view.findViewById(R.id.map_my_location_button);
         userCountChip = view.findViewById(R.id.map_user_count);
         userCountChip.setOnClickListener(v -> {
@@ -76,12 +80,14 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         });
 
         mapTypeButton.setOnClickListener(v -> viewModel.toggleMapType());
-        refresh.setOnClickListener(v -> viewModel.refresh());
+        reload.setOnClickListener(v -> viewModel.reloadPositions());
+        upload.setOnClickListener(v -> viewModel.uploadLocation());
         myLocation.setOnClickListener(v -> focusOnMe());
 
         viewModel.isLoading().observe(getViewLifecycleOwner(), loading -> {
             progress.setVisibility(loading ? View.VISIBLE : View.INVISIBLE);
-            refresh.setEnabled(!loading);
+            reload.setEnabled(!loading);
+            upload.setEnabled(!loading);
         });
         viewModel.getMapType().observe(getViewLifecycleOwner(), this::applyMapType);
         viewModel.getUsers().observe(getViewLifecycleOwner(), users -> {
@@ -162,7 +168,6 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     private void renderMarkers() {
         if (map == null) return;
         List<User> users = viewModel.getUsers().getValue();
-        Location me = viewModel.getMyLocation().getValue();
 
         map.clear();
         markers.clear();
@@ -194,27 +199,20 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
                 count++;
             }
         }
-        if (me != null) {
-            LatLng here = new LatLng(me.getLatitude(), me.getLongitude());
-            map.addMarker(new MarkerOptions()
-                    .position(here)
-                    .title(getString(R.string.maps_you))
-                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
-            bounds.include(here);
-            count++;
-        }
-
         if (!cameraPlaced && count > 0) {
             cameraPlaced = true;
-            if (count == 1) {
-                map.moveCamera(CameraUpdateFactory.newLatLngZoom(me != null
-                        ? new LatLng(me.getLatitude(), me.getLongitude()) : firstPoint(users), DEFAULT_ZOOM));
+            Marker own = findOwnMarker();
+            if (own != null) {
+                // Start on the signed-in user, not on the whole group.
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(own.getPosition(), DEFAULT_ZOOM));
+            } else if (count == 1) {
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(firstPoint(users), DEFAULT_ZOOM));
             } else {
                 try {
                     map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), FIT_PADDING_PX));
                 } catch (IllegalStateException e) {
-                    // The map has no size yet: fall back to a plain centre on our own position.
-                    LatLng target = me != null ? new LatLng(me.getLatitude(), me.getLongitude()) : firstPoint(users);
+                    // The map has no size yet: fall back to a plain centre on the first user.
+                    LatLng target = firstPoint(users);
                     if (target != null) map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, DEFAULT_ZOOM));
                 }
             }
@@ -234,13 +232,38 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         marker.showInfoWindow();
     }
 
+    /**
+     * Centres on the signed-in user's position as the server knows it (the same marker everyone
+     * else sees), or on the device location if the server has none yet.
+     */
     private void focusOnMe() {
+        if (map == null) return;
+        Marker own = findOwnMarker();
+        if (own != null) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(own.getPosition(), DEFAULT_ZOOM));
+            own.showInfoWindow();
+            return;
+        }
         Location me = viewModel.getMyLocation().getValue();
-        if (map == null || me == null) {
+        if (me == null) {
             Toast.makeText(requireContext(), R.string.maps_location_unavailable, Toast.LENGTH_SHORT).show();
             return;
         }
         map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(me.getLatitude(), me.getLongitude()), DEFAULT_ZOOM));
+    }
+
+    @Nullable
+    private Marker findOwnMarker() {
+        String email = PreferenceManager.getDefaultSharedPreferences(requireContext())
+                .getString(Constants.PREF_EMAIL, null);
+        if (email == null) return null;
+        for (Marker marker : markers.values()) {
+            Object tag = marker.getTag();
+            if (tag instanceof User && email.equalsIgnoreCase(((User) tag).getEmail())) {
+                return marker;
+            }
+        }
+        return null;
     }
 
     @Nullable

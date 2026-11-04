@@ -236,7 +236,6 @@
     <string name="maps_mock_location">Cannot update location with mocked location or fake GPS.</string>
     <string name="maps_location_unavailable">Unable to retrieve your location.</string>
     <string name="maps_my_location">My location</string>
-    <string name="maps_you">You</string>
     <string name="coordinates">Coordinates</string>
     <string name="copy_coordinates">Copy</string>
     <string name="coordinates_copied">Coordinates copied</string>
@@ -259,6 +258,8 @@
     <string name="maps_user_no_location_short">No location yet</string>
     <string name="maps_users_empty">No users to show</string>
     <string name="maps_position_send_failed">Failed to update your position: %1$s</string>
+    <string name="maps_reload_positions">Reload users from server</string>
+    <string name="maps_upload_location">Update my location now</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="login_email_required">Email is required</string>
     <string name="login_password_required">Password is required</string>
