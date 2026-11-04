@@ -135,15 +135,8 @@
             <meta-data
                 android:name="android.app.searchable"
                 android:resource="@xml/searchable" />
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="mumble" />
-            </intent-filter>
+            <!-- mumble:// deep link disabled: servers come from the backend only. The URL handling
+                 in MumlaActivity is kept; re-add an intent filter for scheme "mumble" to enable it. -->
         </activity>
 
         <activity
