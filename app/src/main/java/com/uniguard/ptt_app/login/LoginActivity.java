@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.login;
 
+import com.uniguard.ptt_app.app.AppUpdateController;
 import com.uniguard.ptt_app.login.viewmodel.LoginViewModel;
 import android.content.Intent;
 import android.os.Bundle;
@@ -23,6 +24,7 @@ import com.uniguard.ptt_app.util.PermissionHelper;
 
 public class LoginActivity extends AppCompatActivity {
     private LoginViewModel viewModel;
+    private AppUpdateController appUpdates;
     private TextInputLayout usernameLayout;
     private TextInputLayout passwordLayout;
     private TextInputEditText usernameEditText;
@@ -38,6 +40,10 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         viewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+
+        // Offer a Play update here too: signed-out users never reach the main screen.
+        appUpdates = new AppUpdateController(this);
+        appUpdates.check();
 
         usernameLayout = findViewById(R.id.login_username_layout);
         passwordLayout = findViewById(R.id.login_password_layout);
@@ -61,6 +67,18 @@ public class LoginActivity extends AppCompatActivity {
         // Ask early so tracking can start as soon as the user is signed in.
         permissions = new PermissionHelper.LocationRequester(this);
         permissions.request(granted -> { });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        appUpdates.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        appUpdates.onPause();
+        super.onPause();
     }
 
     private void submit() {
