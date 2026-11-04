@@ -119,6 +119,7 @@ import com.uniguard.ptt_app.servers.ServerEditFragment;
 import com.uniguard.ptt_app.service.IMumlaService;
 import com.uniguard.ptt_app.service.MumlaService;
 import com.uniguard.ptt_app.location.TrackingController;
+import com.uniguard.ptt_app.util.PermissionHelper;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
 import com.uniguard.ptt_app.util.HumlaServiceProvider;
 import com.uniguard.ptt_app.util.LocationUtils;
@@ -150,7 +151,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
     private static final int PERMISSIONS_REQUEST_RECORD_AUDIO = 1;
     private static final int PERMISSIONS_REQUEST_POST_NOTIFICATIONS = 2;
-    private static final int PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION = 3;
+    private PermissionHelper.LocationRequester mLocationPermissions;
     private Server mServerPendingPerm = null;
     private boolean mPermPostNotificationsAsked = false;
 
@@ -325,15 +326,14 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
 
     private void startLocationService() {
-
-        if (ContextCompat.checkSelfPermission(MumlaActivity.this,
-                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(MumlaActivity.this,
-                    new String[] { Manifest.permission.ACCESS_FINE_LOCATION },
-                    PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION);
-        } else  {
-            startServiceWithPermissionGranted();
-        }
+        mLocationPermissions.request(granted -> {
+            if (granted) {
+                startServiceWithPermissionGranted();
+            } else {
+                Toast.makeText(this, getString(R.string.permission_required_start_service),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void startServiceWithPermissionGranted() {
@@ -372,6 +372,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
 
         setStayAwake(mSettings.shouldStayAwake());
 
+        mLocationPermissions = new PermissionHelper.LocationRequester(this);
         startLocationService();
 
         progressDialog = new ProgressDialogUtil(this);
@@ -736,14 +737,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                     }
                 }
                 connectToServerWithPerm();
-                break;
-            case PERMISSIONS_REQUEST_ACCESS_FINE_LOCATION:
-                if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    startServiceWithPermissionGranted();
-                } else {
-                    Toast.makeText(MumlaActivity.this, getString(R.string.permission_required_start_service),
-                            Toast.LENGTH_LONG).show();
-                }
                 break;
         }
     }

@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.service;
 
+import androidx.core.content.ContextCompat;
 import com.uniguard.ptt_app.network.ApiCallback;
 import com.uniguard.ptt_app.network.ApiError;
 import androidx.annotation.NonNull;
@@ -423,11 +424,9 @@ public class MumlaService extends HumlaService implements
             setSelfMuteDeafState(mSettings.isMuted(), mSettings.isDeafened());
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            registerReceiver(mTalkReceiver, new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK), RECEIVER_EXPORTED);
-        } else {
-            registerReceiver(mTalkReceiver, new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK));
-        }
+        // Exported on purpose: other apps (e.g. Tasker) send the talk broadcast.
+        ContextCompat.registerReceiver(this, mTalkReceiver,
+                new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK), ContextCompat.RECEIVER_EXPORTED);
 
         if (mSettings.isHotCornerEnabled()) {
             mHotCorner.setShown(true);

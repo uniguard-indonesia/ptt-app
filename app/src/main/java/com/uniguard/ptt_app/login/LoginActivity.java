@@ -1,11 +1,7 @@
 package com.uniguard.ptt_app.login;
 
 import com.uniguard.ptt_app.login.viewmodel.LoginViewModel;
-import android.Manifest;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.location.Location;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
@@ -16,27 +12,17 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationCallback;
-import com.google.android.gms.location.LocationRequest;
-import com.google.android.gms.location.LocationResult;
-import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.location.Priority;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.app.MumlaActivity;
-import com.uniguard.ptt_app.util.PreferenceLocationHelper;
+import com.uniguard.ptt_app.util.PermissionHelper;
 
 public class LoginActivity extends AppCompatActivity {
-    private static final int REQUEST_CODE = 1000;
-
     private LoginViewModel viewModel;
     private TextInputLayout usernameLayout;
     private TextInputLayout passwordLayout;
@@ -45,7 +31,7 @@ public class LoginActivity extends AppCompatActivity {
     private MaterialButton loginButton;
     private LinearProgressIndicator progress;
     private TextView errorText;
-    private FusedLocationProviderClient fusedLocationClient;
+    private PermissionHelper.LocationRequester permissions;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -73,8 +59,9 @@ public class LoginActivity extends AppCompatActivity {
 
         viewModel.getState().observe(this, this::render);
 
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-        getDeviceLocation();
+        // Ask early so tracking can start as soon as the user is signed in.
+        permissions = new PermissionHelper.LocationRequester(this);
+        permissions.request(granted -> { });
     }
 
     private void submit() {
@@ -124,76 +111,4 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onDestroy() {
-        fusedLocationClient.removeLocationUpdates(locationCallback);
-        super.onDestroy();
-    }
-
-    private void getDeviceLocation() {
-        List<String> permissions = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                permissions.add(Manifest.permission.POST_NOTIFICATIONS);
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && checkSelfPermission(Manifest.permission.FOREGROUND_SERVICE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                permissions.add(Manifest.permission.FOREGROUND_SERVICE_LOCATION);
-            }
-        }
-
-        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            permissions.add(Manifest.permission.ACCESS_FINE_LOCATION);
-        }
-
-        if (!permissions.isEmpty()) {
-            requestPermissions(permissions.toArray(new String[0]), REQUEST_CODE);
-            return;
-        }
-
-        // If permissions are granted, request location updates
-        fusedLocationClient.requestLocationUpdates(createLocationRequest(), locationCallback, null);
-    }
-
-    private LocationRequest createLocationRequest() {
-        return new LocationRequest.Builder(
-                Priority.PRIORITY_HIGH_ACCURACY,
-                10_000L
-        )
-        .setMinUpdateIntervalMillis(5_000L)
-        .build();
-    }
-
-    private final LocationCallback locationCallback = new LocationCallback() {
-        @Override
-        public void onLocationResult(@NonNull LocationResult locationResult) {
-            Location location = locationResult.getLastLocation();
-            if (location != null) {
-                double latitude = location.getLatitude();
-                double longitude = location.getLongitude();
-                PreferenceLocationHelper.saveLocation(LoginActivity.this, latitude, longitude);
-            } else {
-                Toast.makeText(LoginActivity.this, getString(R.string.maps_location_unavailable), Toast.LENGTH_SHORT).show();
-            }
-        }
-    };
-
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_CODE) {
-            boolean allPermissionsGranted = true;
-            for (int grantResult : grantResults) {
-                if (grantResult != PackageManager.PERMISSION_GRANTED) {
-                    allPermissionsGranted = false;
-                    break;
-                }
-            }
-            if (allPermissionsGranted) {
-                getDeviceLocation();
-            } else {
-                Toast.makeText(this, getString(R.string.permission_denied), Toast.LENGTH_SHORT).show();
-            }
-        }
-    }
 }
