@@ -63,8 +63,7 @@
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/email"
-                    android:theme="@style/ThemeOverlay.App.TextField">
+                    android:hint="@string/email">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/login_username"
@@ -82,7 +81,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_16"
                     android:hint="@string/password"
-                    android:theme="@style/ThemeOverlay.App.TextField"
                     app:endIconMode="password_toggle">
 
                     <com.google.android.material.textfield.TextInputEditText

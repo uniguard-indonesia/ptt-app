@@ -17,6 +17,10 @@
 
 package com.uniguard.ptt_app.app;
 
+import com.google.android.material.color.MaterialColors;
+import androidx.core.view.MenuItemCompat;
+import android.graphics.Color;
+import android.content.res.ColorStateList;
 import androidx.lifecycle.ViewModelProvider;
 import com.uniguard.ptt_app.app.viewmodel.LogoutViewModel;
 import com.uniguard.ptt_app.network.ApiCallback;
@@ -486,7 +490,18 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         MenuItem disconnectButton = menu.findItem(R.id.action_disconnect);
         disconnectButton.setVisible(mService != null && mService.isConnected());
 
-        return super.onPrepareOptionsMenu(menu);
+        boolean result = super.onPrepareOptionsMenu(menu);
+        tintToolbarIcons(menu); // after super: fragments add and change their items there
+        return result;
+    }
+
+    /** Most toolbar icons are white bitmaps: tint them to the appbar's foreground (light or dark). */
+    private void tintToolbarIcons(Menu menu) {
+        ColorStateList tint = ColorStateList.valueOf(
+                MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface, Color.BLACK));
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItemCompat.setIconTintList(menu.getItem(i), tint);
+        }
     }
 
     @Override

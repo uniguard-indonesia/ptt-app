@@ -24,9 +24,6 @@
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.App.Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.App.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.App.Large</item>
-        <!-- Make it so appbar's popupmenu has light theme,
-             even though appbar has dark -->
-        <item name="popupOverlay">@style/ThemeOverlay.Material3.Light</item>
 
         <!-- Make the Chat Target "banner" ActionMode obscure the ActionBar,
              instead of pushing it (and the rest of the layout) down. -->
@@ -34,12 +31,6 @@
 
         <!-- ActionMode background/style -->
         <item name="actionModeStyle">@style/App.Widget.ActionMode</item>
-    </style>
-
-    <!-- Always have dark themed appbar, used in activity XMLs -->
-    <style name="TweakedAppBarLayout" parent="">
-        <item name="android:background">?attr/colorPrimary</item>
-        <item name="android:theme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
     </style>
 
     <style name="App.Widget.ActionMode" parent="Widget.AppCompat.ActionMode">
@@ -56,11 +47,6 @@
     <style name="ShapeAppearance.App.Large" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/radius_large</item>
-    </style>
-
-    <!-- Text fields on the custom screens: use a visible accent for the focused border, hint and cursor -->
-    <style name="ThemeOverlay.App.TextField" parent="">
-        <item name="colorPrimary">@color/field_accent</item>
     </style>
 
     <style name="Theme.Mumla" parent="Base.Theme.Mumla" />

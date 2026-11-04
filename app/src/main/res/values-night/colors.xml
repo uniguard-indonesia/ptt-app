@@ -2,5 +2,4 @@
 <resources>
     <!-- Splash / auth background -->
     <color name="auth_background">#121214</color>
-    <color name="field_accent">#9FA8DA</color>
 </resources>

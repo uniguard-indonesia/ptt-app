@@ -244,7 +244,7 @@ public class ChannelListFragment extends HumlaServiceFragment
             // Color the action bar icons to the primary text color of the theme, TODO move
             // this elsewhere
             int foregroundColor = getActivity().getTheme()
-                    .obtainStyledAttributes(new int[] { android.R.attr.textColorPrimaryInverse }).getColor(0, -1);
+                    .obtainStyledAttributes(new int[] { com.google.android.material.R.attr.colorOnSurface }).getColor(0, -1);
 
             IUser self = session.getSessionUser();
             if (self != null) {
