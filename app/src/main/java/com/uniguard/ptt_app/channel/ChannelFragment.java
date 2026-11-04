@@ -67,8 +67,7 @@ import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.Settings;
 import com.uniguard.ptt_app.repository.UserRepository;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
-import com.uniguard.ptt_app.util.LocationUtils;
-import com.uniguard.ptt_app.util.WavRecorder;
+import com.uniguard.ptt_app.location.MockLocationMonitor;
 
 
 /**
@@ -100,14 +99,10 @@ public class ChannelFragment extends HumlaServiceFragment
      */
     private boolean mTalkButtonHidden;
 
-    public boolean isMocked = false;
-    private LocationListener locationListener;
-    private LocationManager locationManager;
+    private MockLocationMonitor mMockMonitor;
     private View mMockedPanel;
 
     private SharedPreferences preferences;
-    private UserRepository userRepository;
-    private WavRecorder wavRecorder;
     private String filename;
     private AudioInput audioInput;
 
@@ -193,61 +188,31 @@ public class ChannelFragment extends HumlaServiceFragment
         }
 
         preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
-        userRepository = new UserRepository();
-        wavRecorder = new WavRecorder(getContext(), userRepository);
-
         mTalkView = view.findViewById(R.id.pushtotalk_view);
         mTalkButton = view.findViewById(R.id.pushtotalk);
 
         mMockedPanel = view.findViewById(R.id.mocked_panel_alert);
-        if(mMockedPanel != null){
-            if (isMocked) {
-                mMockedPanel.setVisibility(View.VISIBLE);
-            } else {
-                mMockedPanel.setVisibility(View.GONE);
+
+        mMockMonitor = new MockLocationMonitor(requireContext());
+        mMockMonitor.isMocked().observe(getViewLifecycleOwner(), mocked -> {
+            if (mMockedPanel != null) {
+                mMockedPanel.setVisibility(mocked ? View.VISIBLE : View.GONE);
             }
-        }
-
-        locationManager = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
-
-        locationListener = new LocationListener() {
-            @Override
-            public void onLocationChanged(@NonNull Location location) {
-                isMocked = LocationUtils.isMockLocation(location);
-                updateMockedPanelVisibility();
-            }
-
-            @Override
-            public void onStatusChanged(String provider, int status, Bundle extras) {
-            }
-
-            @Override
-            public void onProviderEnabled(@NonNull String provider) {
-            }
-
-            @Override
-            public void onProviderDisabled(@NonNull String provider) {
-            }
-        };
-
-        // Cek izin lokasi
-        if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            Log.e(TAG, "onCreateView: turn on location service");
-        } else {
-            startListening();
-        }
+            mTalkButton.setEnabled(!mocked);
+        });
+        mMockMonitor.start();
 
         mTalkButton.setOnTouchListener(new View.OnTouchListener() {
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
-                        if (getService() != null && !isMocked) {
+                        if (getService() != null && !isMocked()) {
                             getService().onTalkKeyDown();
                         }
                         break;
                     case MotionEvent.ACTION_UP:
-                        if (getService() != null && !isMocked) {
+                        if (getService() != null && !isMocked()) {
                             getService().onTalkKeyUp();
                         }
                         break;
@@ -327,11 +292,16 @@ public class ChannelFragment extends HumlaServiceFragment
         return super.onOptionsItemSelected(item);
     }
 
+    private boolean isMocked() {
+        return mMockMonitor != null && Boolean.TRUE.equals(mMockMonitor.isMocked().getValue());
+    }
+
     @Override
     public void onDestroyView() {
-        // The GPS listener captures this fragment; without this it leaks and keeps the GPS on.
-        if (locationManager != null && locationListener != null) {
-            locationManager.removeUpdates(locationListener);
+        // Stop watching GPS: the monitor would otherwise keep the GPS on.
+        if (mMockMonitor != null) {
+            mMockMonitor.stop();
+            mMockMonitor = null;
         }
         super.onDestroyView();
     }
@@ -423,23 +393,6 @@ public class ChannelFragment extends HumlaServiceFragment
     private void setTalkButtonHidden(final boolean hidden) {
         mTalkView.setVisibility(hidden ? View.GONE : View.VISIBLE);
         mTalkButtonHidden = hidden;
-    }
-
-    private void startListening() {
-        if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, locationListener);
-            mTalkButton.setEnabled(!isMocked);
-        }
-    }
-
-    private void updateMockedPanelVisibility() {
-        if (mMockedPanel != null) {
-            if (isMocked) {
-                mMockedPanel.setVisibility(View.VISIBLE);
-            } else {
-                mMockedPanel.setVisibility(View.GONE);
-            }
-        }
     }
 
     @Override
