@@ -226,6 +226,8 @@
     <string name="login">Login</string>
     <string name="maps">Maps</string>
     <string name="refresh">Refresh</string>
+    <string name="redownload_certificate">Re-download certificate</string>
+    <string name="redownload_certificate_confirm">Download the certificate again and replace the current one?</string>
 
     <string name="authorization_certificate">Authorization Certificate</string>
     <string name="user_details">User Details</string>

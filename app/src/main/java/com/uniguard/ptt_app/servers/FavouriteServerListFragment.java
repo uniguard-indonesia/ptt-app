@@ -42,12 +42,15 @@ import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.data.models.ServerApi;
+import com.uniguard.ptt_app.db.DatabaseCertificate;
 import com.uniguard.ptt_app.db.DatabaseProvider;
 import com.uniguard.ptt_app.db.MumlaDatabase;
 import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 import com.uniguard.ptt_app.db.PublicServer;
 import com.uniguard.ptt_app.repository.ServerRepository;
+import com.uniguard.ptt_app.util.DownloadCertificateTask;
 import com.uniguard.ptt_app.util.ProgressDialogUtil;
+import com.uniguard.ptt_app.util.SaveCertificateDownload;
 
 /**
  * Displays a list of servers, and allows the user to connect and edit them.
@@ -126,6 +129,14 @@ public class FavouriteServerListFragment extends Fragment
         } else if (itemId == R.id.menu_refresh_servers) {
             refreshServers();
             return true;
+        } else if (itemId == R.id.menu_redownload_certificate) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.redownload_certificate)
+                    .setMessage(R.string.redownload_certificate_confirm)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> redownloadCertificate())
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+            return true;
         }
 //        else if (itemId == R.id.menu_quick_connect) {
 //            ServerEditFragment
@@ -134,6 +145,48 @@ public class FavouriteServerListFragment extends Fragment
 //            return true;
 //        }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void redownloadCertificate() {
+        final Activity activity = getActivity();
+        if (activity == null) return;
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(activity);
+        final String token = preferences.getString(Constants.PREF_TOKEN, null);
+        String name = preferences.getString(Constants.PREF_NAME, "certificate");
+        if (token == null) {
+            Toast.makeText(activity, "Unauthorized: Token is missing", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final String fileName = name.replace(" ", "-") + ".p12";
+        final String url = Constants.API_URL + "auth/certificate/download";
+
+        final ProgressDialogUtil progressDialog = new ProgressDialogUtil(activity);
+        progressDialog.show();
+
+        // The download and save tasks block until finished, so keep them off the main thread.
+        new Thread(() -> new DownloadCertificateTask(activity, fileName,
+                new DownloadCertificateTask.DownloadListener() {
+                    @Override
+                    public void onDownloadComplete(String filePath) {
+                        // Only replace the old certificate once the new one is downloaded.
+                        for (DatabaseCertificate certificate : mDatabase.getCertificates()) {
+                            mDatabase.removeCertificate(certificate.getId());
+                        }
+                        new SaveCertificateDownload(activity, filePath).save();
+                        activity.runOnUiThread(() -> {
+                            progressDialog.dismiss();
+                            Toast.makeText(activity, "Certificate downloaded successfully", Toast.LENGTH_SHORT).show();
+                        });
+                    }
+
+                    @Override
+                    public void onDownloadFailed() {
+                        activity.runOnUiThread(() -> {
+                            progressDialog.dismiss();
+                            Toast.makeText(activity, "Failed to download certificate", Toast.LENGTH_LONG).show();
+                        });
+                    }
+                }).execute(url, token)).start();
     }
 
     private void refreshServers() {
