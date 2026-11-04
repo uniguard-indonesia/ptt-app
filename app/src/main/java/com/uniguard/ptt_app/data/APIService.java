@@ -16,7 +16,6 @@ import com.uniguard.ptt_app.data.models.ServerApi;
 import com.uniguard.ptt_app.data.models.User;
 import com.uniguard.ptt_app.data.models.request.LoginRequest;
 import com.uniguard.ptt_app.data.models.response.ActivityResponse;
-import com.uniguard.ptt_app.data.models.response.DefaultListResponse;
 import com.uniguard.ptt_app.data.models.response.DefaultResponse;
 import com.uniguard.ptt_app.data.models.response.LoginResponse;
 import com.uniguard.ptt_app.data.models.response.LogoutResponse;
@@ -27,7 +26,7 @@ import com.uniguard.ptt_app.data.models.response.PositionResponse;
  */
 public interface APIService {
     @GET("position")
-    Call<DefaultListResponse<User>> getPositions();
+    Call<DefaultResponse<List<User>>> getPositions();
 
     @GET("servers")
     Call<DefaultResponse<List<ServerApi>>> getServers();

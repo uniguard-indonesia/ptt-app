@@ -20,7 +20,7 @@ import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.data.models.User;
 import com.uniguard.ptt_app.data.models.request.PositionRequest;
-import com.uniguard.ptt_app.data.models.response.DefaultListResponse;
+import com.uniguard.ptt_app.data.models.response.DefaultResponse;
 import com.uniguard.ptt_app.data.models.response.PositionResponse;
 import com.uniguard.ptt_app.location.LocationProvider;
 import com.uniguard.ptt_app.network.ApiCallback;
@@ -95,9 +95,9 @@ public class MapsViewModel extends AndroidViewModel {
 
     /** Reloads the other users' positions. */
     public void loadPositions() {
-        repository.getPositions(new ApiCallback<DefaultListResponse<User>>() {
+        repository.getPositions(new ApiCallback<DefaultResponse<List<User>>>() {
             @Override
-            public void onSuccess(@NonNull DefaultListResponse<User> response) {
+            public void onSuccess(@NonNull DefaultResponse<List<User>> response) {
                 List<User> data = response.getData();
                 users.setValue(data != null ? data : new ArrayList<>());
                 loading.setValue(false);
