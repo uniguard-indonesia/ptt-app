@@ -1,5 +1,8 @@
 package com.uniguard.ptt_app.login;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -161,9 +164,9 @@ public class LoginActivity extends AppCompatActivity {
 
 
     private void doLogin(LoginRequest request) {
-        userRepository.login(request, new UserRepository.LoginCallBack() {
+        userRepository.login(request, new ApiCallback<DefaultResponse<LoginResponse>>() {
             @Override
-            public void onSuccess(DefaultResponse<LoginResponse> response) {
+            public void onSuccess(@NonNull DefaultResponse<LoginResponse> response) {
                 progressDialogUtil.dismiss();
                 Toast.makeText(getApplicationContext(), response.getMessage(), Toast.LENGTH_LONG).show();
                 getDeviceLocation();
@@ -201,7 +204,7 @@ public class LoginActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onError(Throwable r) {
+            public void onError(@NonNull ApiError r) {
                 progressDialogUtil.dismiss();
                 Toast.makeText(getApplicationContext(), r.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -231,9 +234,9 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void fetchServersAndNavigate(String token, String email) {
-        serverRepository.getServers(token, new ServerRepository.GetServerCallback() {
+        serverRepository.getServers(new ApiCallback<List<ServerApi>>() {
             @Override
-            public void onSuccess(List<ServerApi> apiServers) {
+            public void onSuccess(@NonNull List<ServerApi> apiServers) {
                 if (apiServers == null) {
                     apiServers = new ArrayList<>();
                 }
@@ -260,7 +263,7 @@ public class LoginActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onError(Throwable t) {
+            public void onError(@NonNull ApiError t) {
                 Toast.makeText(LoginActivity.this, "Failed to fetch servers: " + t.getMessage(), Toast.LENGTH_LONG).show();
                 Intent intent = new Intent(LoginActivity.this, MumlaActivity.class);
                 startActivity(intent);

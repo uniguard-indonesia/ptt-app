@@ -36,7 +36,7 @@ public class LoginRequest implements Parcelable {
     }
 
     public String toString() {
-        return "LoginRequest{email='" + this.email + "', password='" + this.password + "'}";
+        return "LoginRequest{email='" + this.email + "', password='***'}";
     }
 
     public String getEmail() {

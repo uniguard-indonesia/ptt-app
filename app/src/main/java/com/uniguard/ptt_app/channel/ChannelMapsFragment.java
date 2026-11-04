@@ -1,5 +1,8 @@
 package com.uniguard.ptt_app.channel;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+
 import android.Manifest;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -196,26 +199,24 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     }
 
     private void updatePositionApiCall(PositionRequest request) {
-        String token = preferences.getString(Constants.PREF_TOKEN, null);
-        positionRepository.updatePosition(token, request, new PositionRepository.UpdatePositionCallback() {
+        positionRepository.updatePosition(request, new ApiCallback<PositionResponse>() {
             @Override
-            public void onSuccess(PositionResponse response) {
+            public void onSuccess(@NonNull PositionResponse response) {
                 getPositions();
                 Toast.makeText(getContext(), response.getMessage(), Toast.LENGTH_SHORT).show();
             }
 
             @Override
-            public void onError(Throwable t) {
+            public void onError(@NonNull ApiError t) {
                 Log.e("updatePositionApiCall", "onError: " + t.getMessage());
             }
         });
     }
 
     private void getPositions() {
-        String token = preferences.getString(Constants.PREF_TOKEN, null);
-        positionRepository.getPositions(token, new PositionRepository.GetPositionsCallback() {
+        positionRepository.getPositions(new ApiCallback<DefaultListResponse<User>>() {
             @Override
-            public void onSuccess(DefaultListResponse<User> response) {
+            public void onSuccess(@NonNull DefaultListResponse<User> response) {
                 SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.maps);
                 if (mapFragment != null) {
                     mapFragment.getMapAsync(googleMap -> {
@@ -265,7 +266,7 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
             }
 
             @Override
-            public void onError(Throwable t) {
+            public void onError(@NonNull ApiError t) {
                 Log.e("GetPositions", "onError: " + t.getMessage());
 
             }

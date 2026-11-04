@@ -75,8 +75,9 @@ android {
 
         setProperty("archivesBaseName", "ptt")
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
+        buildConfigField "String", "API_URL", '"https://ptt.uniguard.co.id/api/"'
 
-        testInstrumentationRunner "android.test.InstrumentationTestRunner"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     flavorDimensions "release"
@@ -149,4 +150,7 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.14.0'
 
     implementation 'com.google.android.play:app-update:2.1.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:5.5.0'
 }

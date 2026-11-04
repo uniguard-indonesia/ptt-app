@@ -1,5 +1,9 @@
 package com.uniguard.ptt_app;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+import androidx.annotation.NonNull;
+
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -71,10 +75,10 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void getServers(String token) {
-        serverRepository.getServers(token, new ServerRepository.GetServerCallback() {
+        serverRepository.getServers(new ApiCallback<List<ServerApi>>() {
 
             @Override
-            public void onSuccess(List<ServerApi> response) {
+            public void onSuccess(@NonNull List<ServerApi> response) {
                 intent = new Intent(
                         SplashActivity.this,
                         MumlaActivity.class
@@ -83,8 +87,8 @@ public class SplashActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onError(Throwable t) {
-                if (t instanceof ServerRepository.UnauthorizedException) {
+            public void onError(@NonNull ApiError error) {
+                if (error.isUnauthorized()) {
                     if (!isFinishing()) {
                         finish();
                     }

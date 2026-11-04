@@ -17,6 +17,10 @@
 
 package com.uniguard.ptt_app.app;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+import com.uniguard.ptt_app.session.SessionManager;
+
 import static java.util.Objects.requireNonNull;
 
 import android.Manifest;
@@ -992,19 +996,16 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     private void logoutApiCall(){
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String token = preferences.getString(Constants.PREF_TOKEN, null);
-
-        userRepository.logout(token, new UserRepository.LogoutCallback() {
+        userRepository.logout(new ApiCallback<LogoutResponse>() {
             @Override
-            public void onSuccess(LogoutResponse response) {
+            public void onSuccess(@NonNull LogoutResponse response) {
                 progressDialog.dismiss();
                 Toast.makeText(getApplicationContext(), "Successfully logged out", Toast.LENGTH_LONG).show();
                 clearDataAndLogout();
             }
 
             @Override
-            public void onError(Throwable r) {
+            public void onError(@NonNull ApiError error) {
                 progressDialog.dismiss();
                 clearDataAndLogout();
             }
@@ -1012,28 +1013,12 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     private void clearDataAndLogout() {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        preferences.edit()
-                .putBoolean(Constants.PREF_IS_LOGIN, false)
-                .remove(Constants.PREF_TOKEN)
-                .remove(Constants.PREF_REFRESH_TOKEN)
-                .apply();
-
-        for (Server server : mDatabase.getServers()) {
-            mDatabase.removeServer(server);
-        }
-
-        for(DatabaseCertificate certificate : mDatabase.getCertificates()){
-            mDatabase.removeCertificate(certificate.getId());
-        }
-
         if (mService != null) {
             mService.disconnect();
         }
-        stopService(new Intent(MumlaActivity.this, MumlaService.class));
+        SessionManager.clearSession(this);
 
-        Intent intent = new Intent(MumlaActivity.this, LoginActivity.class);
-        startActivity(intent);
+        startActivity(new Intent(MumlaActivity.this, LoginActivity.class));
         finish();
     }
 

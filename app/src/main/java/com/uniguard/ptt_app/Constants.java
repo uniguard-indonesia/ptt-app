@@ -1,7 +1,7 @@
 package com.uniguard.ptt_app;
 
 public class Constants {
-    public static final String API_URL = "https://ptt.uniguard.co.id/api/";
+    public static final String API_URL = BuildConfig.API_URL;
     public static final String BASE_URL = "https://ptt.uniguard.co.id";
     public static final String DEFAULT_HOST = "ptt.uniguard.co.id";
     public static final String MAP_TYPE_PREF = "mapType";

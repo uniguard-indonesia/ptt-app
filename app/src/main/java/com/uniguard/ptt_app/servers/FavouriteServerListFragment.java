@@ -17,6 +17,10 @@
 
 package com.uniguard.ptt_app.servers;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+import androidx.annotation.NonNull;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -202,9 +206,9 @@ public class FavouriteServerListFragment extends Fragment
         final ProgressDialogUtil progressDialog = new ProgressDialogUtil(getActivity());
         progressDialog.show();
 
-        serverRepository.getServers(token, new ServerRepository.GetServerCallback() {
+        serverRepository.getServers(new ApiCallback<List<ServerApi>>() {
             @Override
-            public void onSuccess(List<ServerApi> apiServers) {
+            public void onSuccess(@NonNull List<ServerApi> apiServers) {
                 progressDialog.dismiss();
                 if (apiServers == null) {
                     apiServers = new java.util.ArrayList<>();
@@ -237,7 +241,7 @@ public class FavouriteServerListFragment extends Fragment
             }
 
             @Override
-            public void onError(Throwable t) {
+            public void onError(@NonNull ApiError t) {
                 progressDialog.dismiss();
                 Toast.makeText(getActivity(), "Failed to refresh servers: " + t.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -306,18 +310,15 @@ public class FavouriteServerListFragment extends Fragment
 
     @Override
     public void onItemClick(AdapterView<?> arg0, View arg1, int arg2, long arg3) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-        String token = preferences.getString(Constants.PREF_TOKEN, null);
-
-        serverRepository.getServers(token, new ServerRepository.GetServerCallback() {
+        serverRepository.getServers(new ApiCallback<List<ServerApi>>() {
             @Override
-            public void onSuccess(List<ServerApi> response) {
+            public void onSuccess(@NonNull List<ServerApi> response) {
                 mConnectHandler.connectToServer(mServerAdapter.getItem(arg2));
             }
 
             @Override
-            public void onError(Throwable t) {
-                if (t instanceof ServerRepository.UnauthorizedException) {
+            public void onError(@NonNull ApiError t) {
+                if (t.isUnauthorized()) {
                     // Handled globally by AuthInterceptor.
                 } else {
                     android.util.Log.e("FavouriteServerList", "Failed to refresh servers on item click (network/timeout): " + t.getMessage());

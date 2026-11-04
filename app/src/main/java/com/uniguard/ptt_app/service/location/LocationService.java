@@ -1,5 +1,9 @@
 package com.uniguard.ptt_app.service.location;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+import androidx.annotation.NonNull;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -265,15 +269,14 @@ public class LocationService extends Service {
     }
 
     private void updatePositionApiCall(PositionRequest request) {
-        String token = preferences.getString(Constants.PREF_TOKEN, null);
-        positionRepository.updatePosition(token, request, new PositionRepository.UpdatePositionCallback() {
+        positionRepository.updatePosition(request, new ApiCallback<PositionResponse>() {
             @Override
-            public void onSuccess(PositionResponse response) {
+            public void onSuccess(@NonNull PositionResponse response) {
                 Log.d("updatePositionApiCall", "message: " + response.getMessage());
             }
 
             @Override
-            public void onError(Throwable t) {
+            public void onError(@NonNull ApiError t) {
                 Log.e("updatePositionApiCall", "onError: " + t.getMessage());
             }
         });

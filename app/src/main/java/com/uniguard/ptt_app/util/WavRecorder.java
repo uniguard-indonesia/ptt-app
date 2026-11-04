@@ -187,6 +187,10 @@
 //
 package com.uniguard.ptt_app.util;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+import androidx.annotation.NonNull;
+
 import android.annotation.SuppressLint;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -406,9 +410,9 @@ public class WavRecorder implements Runnable {
 
                     File file = new File(getRealPathFromURI(fileUri));
                     if (file.exists()) {
-                        userRepository.postActivity(token, activityName, file, new UserRepository.ActivityCallback() {
+                        userRepository.postActivity(activityName, file, new ApiCallback<ActivityResponse>() {
                             @Override
-                            public void onSuccess(ActivityResponse response) {
+                            public void onSuccess(@NonNull ActivityResponse response) {
                                 System.out.println("Voice record posted successfully.");
                                 if (file.delete()) {
                                     System.out.println("Voice record file deleted successfully.");
@@ -418,7 +422,7 @@ public class WavRecorder implements Runnable {
                             }
 
                             @Override
-                            public void onError(Throwable t) {
+                            public void onError(@NonNull ApiError t) {
                                 System.out.println("Failed to post activity: " + t.getMessage());
                             }
                         });

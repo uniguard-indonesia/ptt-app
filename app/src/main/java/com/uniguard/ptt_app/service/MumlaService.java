@@ -17,6 +17,10 @@
 
 package com.uniguard.ptt_app.service;
 
+import com.uniguard.ptt_app.network.ApiCallback;
+import com.uniguard.ptt_app.network.ApiError;
+import androidx.annotation.NonNull;
+
 import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -842,12 +846,11 @@ public class MumlaService extends HumlaService implements
                         return;
                     }
                     mUserRepository.postActivity(
-                            token,
                             "Saving voice note",
                             file,
-                            new UserRepository.ActivityCallback() {
+                            new ApiCallback<ActivityResponse>() {
                                 @Override
-                                public void onSuccess(ActivityResponse response) {
+                                public void onSuccess(@NonNull ActivityResponse response) {
                                     Log.d(TAG, "File uploaded successfully");
                                     if (file.delete()) {
                                         Log.d(TAG, "Voice record file deleted successfully");
@@ -857,7 +860,7 @@ public class MumlaService extends HumlaService implements
                                 }
 
                                 @Override
-                                public void onError(Throwable t) {
+                                public void onError(@NonNull ApiError t) {
                                     Log.e(TAG, "Failed to post activity: " + t.getMessage(), t);
                                 }
                             }
