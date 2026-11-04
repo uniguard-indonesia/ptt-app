@@ -1,332 +1,211 @@
 package com.uniguard.ptt_app.channel;
 
-import com.uniguard.ptt_app.network.ApiCallback;
-import com.uniguard.ptt_app.network.ApiError;
-
-import android.Manifest;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.location.Location;
-import android.location.LocationManager;
 import android.os.Bundle;
-import androidx.preference.PreferenceManager;
-import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.app.ActivityCompat;
+import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.gms.location.FusedLocationProviderClient;
-import com.google.android.gms.location.LocationServices;
-import com.google.android.gms.location.Priority;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.TimeZone;
+import java.util.List;
 
-import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
+import com.uniguard.ptt_app.data.models.Position;
 import com.uniguard.ptt_app.data.models.User;
-import com.uniguard.ptt_app.data.models.request.PositionRequest;
-import com.uniguard.ptt_app.data.models.response.DefaultListResponse;
-import com.uniguard.ptt_app.data.models.response.PositionResponse;
-import com.uniguard.ptt_app.repository.PositionRepository;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
-import com.uniguard.ptt_app.util.LocationUtils;
-import com.uniguard.ptt_app.util.PreferenceLocationHelper;
 
+/** Map of all users. Renders {@link MapsViewModel}; all loading and location logic lives there. */
 public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapReadyCallback {
-    private int currentMapType = 1;
-    private GoogleMap gMap;
-    private PositionRepository positionRepository;
-    private SharedPreferences preferences;
+    private static final float DEFAULT_ZOOM = 14f;
+    private static final int FIT_PADDING_PX = 120;
+
+    private MapsViewModel viewModel;
+    private GoogleMap map;
+    private FloatingActionButton mapTypeButton;
+    private LinearProgressIndicator progress;
+
+    /** The camera is only moved automatically for the first data set; after that the user is in control. */
+    private boolean cameraPlaced;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        positionRepository = new PositionRepository();
-        preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
-        setHasOptionsMenu(true);
+        viewModel = new ViewModelProvider(this).get(MapsViewModel.class);
     }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_map, container, false);
+        cameraPlaced = false;
+
+        progress = view.findViewById(R.id.map_progress);
+        mapTypeButton = view.findViewById(R.id.map_type_button);
+        FloatingActionButton refresh = view.findViewById(R.id.map_refresh_button);
+        FloatingActionButton myLocation = view.findViewById(R.id.map_my_location_button);
+
+        mapTypeButton.setOnClickListener(v -> viewModel.toggleMapType());
+        refresh.setOnClickListener(v -> viewModel.refresh());
+        myLocation.setOnClickListener(v -> focusOnMe());
+
+        viewModel.isLoading().observe(getViewLifecycleOwner(), loading -> {
+            progress.setVisibility(loading ? View.VISIBLE : View.INVISIBLE);
+            refresh.setEnabled(!loading);
+        });
+        viewModel.getMapType().observe(getViewLifecycleOwner(), this::applyMapType);
+        viewModel.getUsers().observe(getViewLifecycleOwner(), users -> renderMarkers());
+        viewModel.getMyLocation().observe(getViewLifecycleOwner(), location -> renderMarkers());
+        viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
+            String text = event == null ? null : event.consume();
+            if (text != null) {
+                Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
+            }
+        });
 
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.maps);
         if (mapFragment != null) {
             mapFragment.getMapAsync(this);
         }
-
         return view;
     }
 
     @Override
-    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
-        inflater.inflate(R.menu.fragment_map, menu);
+    public void onDestroyView() {
+        map = null; // do not touch the map after the view is gone
+        super.onDestroyView();
     }
 
     @Override
-    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.menu_map_type) {
-            toggleMapType();
-            updateMapTypeIcon(item);
-            return true;
-        } else if (item.getItemId() == R.id.menu_refresh_map) {
-            refreshLocation();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
-    }
-
-    @Override
-    public void onMapReady(GoogleMap googleMap) {
-        this.gMap = googleMap;
-        googleMap.setMapType(this.currentMapType);
+    public void onMapReady(@NonNull GoogleMap googleMap) {
+        map = googleMap;
+        googleMap.getUiSettings().setMapToolbarEnabled(false);
         googleMap.setOnMarkerClickListener(marker -> {
             Object tag = marker.getTag();
             if (tag instanceof User) {
                 googleMap.animateCamera(CameraUpdateFactory.newLatLng(marker.getPosition()));
-                showUserDetailDialog((User) tag);
+                UserDetailBottomSheet.newInstance((User) tag)
+                        .show(getChildFragmentManager(), "user_detail");
                 return true;
             }
             return false;
         });
-        getPositions();
+        applyMapType(viewModel.getMapType().getValue());
+        renderMarkers();
+        viewModel.loadPositions();
     }
 
-    private void refreshLocation() {
-        if (getContext() != null) {
-            FusedLocationProviderClient fusedLocationClient = LocationServices.getFusedLocationProviderClient(getContext());
+    private void applyMapType(@Nullable Integer type) {
+        if (type == null) return;
+        if (map != null) {
+            map.setMapType(type);
+        }
+        if (mapTypeButton != null) {
+            mapTypeButton.setImageResource(type == GoogleMap.MAP_TYPE_HYBRID
+                    ? R.drawable.ic_map_fill : R.drawable.ic_map_outlined);
+        }
+    }
 
-            // Check permissions (you may need to handle permission requests separately)
-            if (ActivityCompat.checkSelfPermission(getContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-                // Handle the case where permissions are not granted
-                return;
+    private void renderMarkers() {
+        if (map == null) return;
+        List<User> users = viewModel.getUsers().getValue();
+        Location me = viewModel.getMyLocation().getValue();
+
+        map.clear();
+        LatLngBounds.Builder bounds = new LatLngBounds.Builder();
+        int count = 0;
+
+        if (users != null) {
+            for (User user : users) {
+                LatLng point = pointOf(user);
+                if (point == null) continue;
+                Marker marker = map.addMarker(new MarkerOptions()
+                        .position(point)
+                        .title(displayName(user)));
+                if (marker != null) {
+                    marker.setTag(user);
+                }
+                bounds.include(point);
+                count++;
             }
-
-            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-                .addOnSuccessListener(location -> {
-                    if (location != null) {
-                        if (LocationUtils.isMockLocation(location)) {
-                            Log.d("ChannelMapsFragment", "Unable to get location.");
-                            Toast.makeText(getContext(), "Cannot update location with mocked location or fake GPS.", Toast.LENGTH_LONG).show();
-                        } else {
-                            double latitude = location.getLatitude();
-                            double longitude = location.getLongitude();
-
-                            // Save the location to SharedPreferences
-                            PreferenceLocationHelper.saveLocation(getContext(), latitude, longitude);
-                            updateMap(latitude, longitude);
-
-                            Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
-                            PositionRequest request = new PositionRequest(String.valueOf(lastLocation.getLatitude()), String.valueOf(lastLocation.getLongitude()));
-                            updatePositionApiCall(request);
-                        }
-                    } else {
-                        Log.d("ChannelMapsFragment", "Current location is null, trying fallback to last saved location.");
-                        Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
-                        if (lastLocation != null && lastLocation.getLatitude() != 0.0 && lastLocation.getLongitude() != 0.0) {
-                            PositionRequest request = new PositionRequest(String.valueOf(lastLocation.getLatitude()), String.valueOf(lastLocation.getLongitude()));
-                            updatePositionApiCall(request);
-                        } else {
-                            Toast.makeText(getContext(), "Unable to retrieve location.", Toast.LENGTH_SHORT).show();
-                            getPositions();
-                        }
-                    }
-                })
-                .addOnFailureListener(e -> {
-                    Log.e("ChannelMapsFragment", "Error getting current location: " + e.getMessage());
-                    Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
-                    if (lastLocation != null && lastLocation.getLatitude() != 0.0 && lastLocation.getLongitude() != 0.0) {
-                        PositionRequest request = new PositionRequest(String.valueOf(lastLocation.getLatitude()), String.valueOf(lastLocation.getLongitude()));
-                        updatePositionApiCall(request);
-                    } else {
-                        Toast.makeText(getContext(), "Error getting location: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-                        getPositions();
-                    }
-                });
         }
-    }
-
-
-    private void toggleMapType() {
-        if (this.currentMapType == 1) {
-            this.currentMapType = GoogleMap.MAP_TYPE_HYBRID;
-        } else {
-            this.currentMapType = GoogleMap.MAP_TYPE_NORMAL;
+        if (me != null) {
+            LatLng here = new LatLng(me.getLatitude(), me.getLongitude());
+            map.addMarker(new MarkerOptions()
+                    .position(here)
+                    .title(getString(R.string.maps_you))
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
+            bounds.include(here);
+            count++;
         }
-        this.gMap.setMapType(this.currentMapType);
-        this.preferences.edit().putInt(Constants.MAP_TYPE_PREF, this.currentMapType).apply();
-    }
 
-    private void updateMapTypeIcon(MenuItem menuItem) {
-        if (currentMapType == GoogleMap.MAP_TYPE_HYBRID) {
-            menuItem.setIcon(R.drawable.ic_map_fill);
-        } else if (currentMapType == GoogleMap.MAP_TYPE_NORMAL) {
-            menuItem.setIcon(R.drawable.ic_map_outlined);
-        }
-    }
-
-    private void updateMap(double latitude, double longitude) {
-        SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.maps);
-        if (mapFragment != null) {
-            mapFragment.getMapAsync(googleMap -> {
-                LatLng location = new LatLng(latitude, longitude);
-                googleMap.clear();
-                googleMap.addMarker(new MarkerOptions().position(location).title("Uniguard ID"));
-                googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 14));
-            });
-        }
-    }
-
-    private void updatePositionApiCall(PositionRequest request) {
-        positionRepository.updatePosition(request, new ApiCallback<PositionResponse>() {
-            @Override
-            public void onSuccess(@NonNull PositionResponse response) {
-                getPositions();
-                Toast.makeText(getContext(), response.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onError(@NonNull ApiError t) {
-                Log.e("updatePositionApiCall", "onError: " + t.getMessage());
-            }
-        });
-    }
-
-    private void getPositions() {
-        positionRepository.getPositions(new ApiCallback<DefaultListResponse<User>>() {
-            @Override
-            public void onSuccess(@NonNull DefaultListResponse<User> response) {
-                SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.maps);
-                if (mapFragment != null) {
-                    mapFragment.getMapAsync(googleMap -> {
-                        googleMap.clear();
-                        for (User user : response.getData()) {
-                            if (user == null || user.getPosition() == null || 
-                                    user.getPosition().getLatitude() == null || user.getPosition().getLongitude() == null) {
-                                continue;
-                            }
-                            String latitudeStr = user.getPosition().getLatitude();
-                            String longitudeStr = user.getPosition().getLongitude();
-
-                            double latitude = Double.parseDouble(latitudeStr);
-                            double longitude = Double.parseDouble(longitudeStr);
-
-                            LatLng location = new LatLng(latitude, longitude);
-                            Marker marker = googleMap.addMarker(new MarkerOptions().position(location)
-                                    .title(user.getName() != null && !user.getName().isEmpty() ? user.getName() : user.getEmail())
-                                    .snippet(convertDateFormat(user.getPosition().getCreatedAt(), user.getCode()))
-                            );
-                            if (marker != null) {
-                                marker.setTag(user);
-                            }
-                        }
-                        LatLng targetLocation = null;
-                        if (isGpsEnabled()) {
-                            Location lastLocation = PreferenceLocationHelper.getLocation(getContext());
-                            targetLocation = new LatLng(lastLocation.getLatitude(), lastLocation.getLongitude());
-                        }
-
-                        if (targetLocation == null && !response.getData().isEmpty()) {
-                            User firstUser = response.getData().get(0);
-                            try {
-                                double lat = Double.parseDouble(firstUser.getPosition().getLatitude());
-                                double lon = Double.parseDouble(firstUser.getPosition().getLongitude());
-                                targetLocation = new LatLng(lat, lon);
-                            } catch (Exception e) {
-                                e.printStackTrace();
-                            }
-                        }
-
-                        if (targetLocation != null) {
-                            googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(targetLocation, 14));
-                        }
-                    });
+        if (!cameraPlaced && count > 0) {
+            cameraPlaced = true;
+            if (count == 1) {
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(me != null
+                        ? new LatLng(me.getLatitude(), me.getLongitude()) : firstPoint(users), DEFAULT_ZOOM));
+            } else {
+                try {
+                    map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), FIT_PADDING_PX));
+                } catch (IllegalStateException e) {
+                    // The map has no size yet: fall back to a plain centre on our own position.
+                    LatLng target = me != null ? new LatLng(me.getLatitude(), me.getLongitude()) : firstPoint(users);
+                    if (target != null) map.moveCamera(CameraUpdateFactory.newLatLngZoom(target, DEFAULT_ZOOM));
                 }
             }
-
-            @Override
-            public void onError(@NonNull ApiError t) {
-                Log.e("GetPositions", "onError: " + t.getMessage());
-
-            }
-        });
+        }
     }
 
-    public String convertDateFormat(String time, String code) {
-        if (time == null || time.isEmpty()) {
-            return "";
+    private void focusOnMe() {
+        Location me = viewModel.getMyLocation().getValue();
+        if (map == null || me == null) {
+            Toast.makeText(requireContext(), R.string.maps_location_unavailable, Toast.LENGTH_SHORT).show();
+            return;
         }
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'", Locale.US);
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-        SimpleDateFormat simpleDateFormat2 = new SimpleDateFormat("dd MMMM yyyy, HH:mm", Locale.US);
-        if (code != null && !code.isEmpty()) {
-            simpleDateFormat2.setTimeZone(TimeZone.getTimeZone(code));
-        } else {
-            simpleDateFormat2.setTimeZone(TimeZone.getDefault());
+        map.animateCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(me.getLatitude(), me.getLongitude()), DEFAULT_ZOOM));
+    }
+
+    @Nullable
+    private static LatLng firstPoint(@Nullable List<User> users) {
+        if (users == null) return null;
+        for (User user : users) {
+            LatLng point = pointOf(user);
+            if (point != null) return point;
+        }
+        return null;
+    }
+
+    /** A user's coordinates, or null if missing or malformed. */
+    @Nullable
+    static LatLng pointOf(@Nullable User user) {
+        if (user == null) return null;
+        Position position = user.getPosition();
+        if (position == null || position.getLatitude() == null || position.getLongitude() == null) {
+            return null;
         }
         try {
-            java.util.Date parsedDate = simpleDateFormat.parse(time);
-            if (parsedDate != null) {
-                return simpleDateFormat2.format(parsedDate);
-            }
-            return "";
-        } catch (ParseException e) {
-            e.printStackTrace();
-            return "";
+            return new LatLng(Double.parseDouble(position.getLatitude()), Double.parseDouble(position.getLongitude()));
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 
-    private void showUserDetailDialog(User user) {
-        if (getContext() == null || user == null) return;
-
-        String formattedTime = "";
-        String latitude = "-";
-        String longitude = "-";
-        if (user.getPosition() != null) {
-            formattedTime = convertDateFormat(user.getPosition().getCreatedAt(), user.getCode());
-            latitude = user.getPosition().getLatitude() != null ? user.getPosition().getLatitude() : "-";
-            longitude = user.getPosition().getLongitude() != null ? user.getPosition().getLongitude() : "-";
-        }
-
-        String message = getString(R.string.name) + ": " + (user.getName() != null && !user.getName().isEmpty() ? user.getName() : "-") + "\n" +
-                getString(R.string.email) + ": " + user.getEmail() + "\n" +
-                getString(R.string.timezone_code) + ": " + (user.getCode() != null ? user.getCode() : "-") + "\n" +
-                getString(R.string.latitude) + ": " + latitude + "\n" +
-                getString(R.string.longitude) + ": " + longitude + "\n" +
-                getString(R.string.last_seen) + ": " + formattedTime;
-
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(getString(R.string.user_details))
-                .setMessage(message)
-                .setPositiveButton(getString(R.string.close), null)
-                .show();
+    private static String displayName(User user) {
+        return user.getName() != null && !user.getName().isEmpty() ? user.getName() : user.getEmail();
     }
-
-    private boolean isGpsEnabled() {
-        if (getContext() == null) return false;
-        LocationManager locationManager = (android.location.LocationManager) getContext().getSystemService(android.content.Context.LOCATION_SERVICE);
-        return locationManager != null && locationManager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER);
-    }
-
 }

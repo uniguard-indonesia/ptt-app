@@ -328,6 +328,15 @@ public class ChannelFragment extends HumlaServiceFragment
     }
 
     @Override
+    public void onDestroyView() {
+        // The GPS listener captures this fragment; without this it leaks and keeps the GPS on.
+        if (locationManager != null && locationListener != null) {
+            locationManager.removeUpdates(locationListener);
+        }
+        super.onDestroyView();
+    }
+
+    @Override
     public void onPause() {
         super.onPause();
         if (getService() != null && getService().isConnected() &&

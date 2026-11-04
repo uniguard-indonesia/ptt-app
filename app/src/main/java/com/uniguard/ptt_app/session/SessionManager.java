@@ -17,7 +17,7 @@ import com.uniguard.ptt_app.db.DatabaseCertificate;
 import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 import com.uniguard.ptt_app.login.LoginActivity;
 import com.uniguard.ptt_app.service.MumlaService;
-import com.uniguard.ptt_app.service.location.LocationService;
+import com.uniguard.ptt_app.location.TrackingController;
 
 /**
  * The one place that knows how to end a session: used by an explicit logout and when the
@@ -53,7 +53,7 @@ public final class SessionManager {
         }
 
         app.stopService(new Intent(app, MumlaService.class));
-        app.stopService(new Intent(app, LocationService.class));
+        TrackingController.stop(app);
     }
 
     /** Opens the login screen on a clean back stack. */

@@ -28,6 +28,15 @@ public class PreferenceLocationHelper {
         return Double.longBitsToDouble(preferences.getLong(PREF_LOCATION_LON, Double.doubleToLongBits(0.0)));
     }
 
+    /** The last stored location, or null if none was ever stored. */
+    public static Location getLocationOrNull(Context context) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (!preferences.contains(PREF_LOCATION_LAT) || !preferences.contains(PREF_LOCATION_LON)) {
+            return null;
+        }
+        return getLocation(context);
+    }
+
     public static Location getLocation(Context context) {
         double latitude = getLatitude(context);
         double longitude = getLongitude(context);

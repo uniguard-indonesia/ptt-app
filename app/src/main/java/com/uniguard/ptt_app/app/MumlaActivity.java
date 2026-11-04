@@ -118,7 +118,7 @@ import com.uniguard.ptt_app.servers.PublicServerListFragment;
 import com.uniguard.ptt_app.servers.ServerEditFragment;
 import com.uniguard.ptt_app.service.IMumlaService;
 import com.uniguard.ptt_app.service.MumlaService;
-import com.uniguard.ptt_app.service.location.LocationService;
+import com.uniguard.ptt_app.location.TrackingController;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
 import com.uniguard.ptt_app.util.HumlaServiceProvider;
 import com.uniguard.ptt_app.util.LocationUtils;
@@ -337,15 +337,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     private void startServiceWithPermissionGranted() {
-        Intent serviceIntent = new Intent(this, LocationService.class);
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(serviceIntent);
-            } else {
-                startService(serviceIntent);
-            }
-        } catch (SecurityException e) {
-            Log.e("LocationService", "Failed to start location service", e);
+        if (!TrackingController.start(this)) {
             Toast.makeText(this, "Location permissions are required to use this app.", Toast.LENGTH_LONG).show();
         }
     }
@@ -637,7 +629,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
     }
 
     public void connectToServer(final Server server) {
-        if(!LocationUtils.checkLocationManually(this, locationManager)){
+        if(!LocationUtils.isMockedOrUnverifiable(this, locationManager)){
             mServerPendingPerm = server;
             connectToServerWithPerm();
         }else{

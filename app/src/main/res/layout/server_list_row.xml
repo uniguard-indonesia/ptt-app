@@ -153,6 +153,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
             android:padding="@dimen/space_8"
+            android:contentDescription="@string/more_options"
             android:visibility="invisible"
             app:srcCompat="@drawable/ic_card_overflow" />
     </FrameLayout>
