@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="drawer_favorites">Favoritter</string>
-    <string name="drawer_public">Offentlige servere</string>
-    <string name="drawer_logout">Log ud</string>
     <string name="chat_message_to">%1$s → %2$s</string>
     <string name="chat_message_tts_short_link">(Link til %1$s)</string>
     <string name="user_menu_ignore_messages">Ignorér beskeder</string>
@@ -18,7 +16,6 @@
     <string name="server_match_not_found">Kunne ikke finde server</string>
     <string name="server_password">Adgangskode</string>
     <string name="server_username">Brugernavn</string>
-    <string name="connecting">Forbinder</string>
     <string name="ptt">Tryk-for-snak</string>
     <string name="perm_denied">Tilladelse nægtet.</string>
     <string name="connectionRefused">Forbindelse nægtet</string>
@@ -37,7 +34,6 @@
     <string name="offline">Offline</string>
     <string name="clearChat">Ryd chat</string>
     <string name="connected">Forbundet</string>
-    <string name="mumlaConnected">Mumla forbundet</string>
     <string name="mumlaConnecting">Mumla forbinder…</string>
     <string name="user">Bruger</string>
     <string name="sort">Sortér</string>
@@ -54,8 +50,6 @@
     <string name="temporary">Midlertidigt</string>
     <string name="position">Position</string>
     <string name="channel_edit">Redigér kanal</string>
-    <string name="first_run_generate_certificate_title">Velkommen til Mumla.</string>
-    <string name="generate">Generér</string>
     <string name="invalid_password">Forkert adgangskode.</string>
     <string name="send_message">Send besked</string>
     <string name="allow">Tillad</string>
@@ -68,7 +62,6 @@
         <item quantity="other">%d nye beskeder</item>
     </plurals>
     <string name="default_">Standard</string>
-    <string name="donation_thanks">Tak for donationen.</string>
     <plurals name="search_channel_users">
         <item quantity="one">%d bruger</item>
         <item quantity="other">%d brugere</item>
@@ -106,7 +99,6 @@
     <string name="reconnect_dialog_message">Du er allerede forbundet til en server. Forbind til denne server i stedet\?</string>
     <string name="channel_menu_view_description">Se beskrivelse</string>
     <string name="no_certificate">Intet certifikat</string>
-    <string name="certificates">Certifikater</string>
     <string name="certificate_import_success">Importérede certifikat %s.</string>
     <string name="comment_view">Se</string>
     <string name="logout_title">Bekræftelse af logout</string>

@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
@@ -242,6 +243,8 @@ public class Settings {
      * 
      * @return A {@link android.view.Gravity} value, or 0 if disabled.
      */
+    // The hot corner is a physical screen corner: left/right must not flip in RTL layouts.
+    @SuppressLint("RtlHardcoded")
     public int getHotCornerGravity() {
         String hc = getHotCorner();
         if (ARRAY_HOT_CORNER_BOTTOM_LEFT.equals(hc)) {

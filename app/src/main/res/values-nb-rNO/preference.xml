@@ -3,12 +3,10 @@
     <string name="inputMethodContinuous">Kontinuerlig</string>
     <string name="hot_corner_none">Av</string>
     <string name="hot_corner_top_left">↖ øverst til venstre</string>
-    <string name="licenses">Lisenser</string>
     <string name="authentication">Identitetsbekreftelse</string>
     <string name="audioInputVolume">Mikrofonlydstyrke</string>
     <string name="audioInputMethodSum">Lydinngangsmetode.</string>
     <string name="audioInputMethod">Overføringsmodus</string>
-    <string name="themeSum">Utseende for programmet.</string>
     <string name="forceTcp">Kun TCP</string>
     <string name="forceTcpSum">Skrur av UDP for kommunikasjon.</string>
     <string name="audioSampleRate">Samplingsrate for inngang</string>
@@ -53,8 +51,6 @@
     <string name="defaultUsernameDefault">Mumla_bruker</string>
     <string name="theme_dark">Mørk</string>
     <string name="hot_corner_top_right">Øverst til høyre ↗</string>
-    <string name="acknowledgements">Bidragsytere</string>
-    <string name="acknowledgementsSum">Sjekk hvem som har bidratt til Mumla</string>
     <string name="detectionThreshold">Oppdagelsesterskel</string>
     <string name="general">Generelt</string>
     <string name="theme">Drakt</string>

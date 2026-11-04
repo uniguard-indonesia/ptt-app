@@ -613,7 +613,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
                         targetMessage = textMessage.getActorName();
                     }
 
-                    int gravity = selfAuthored ? Gravity.RIGHT : Gravity.LEFT;
+                    int gravity = selfAuthored ? Gravity.END : Gravity.START;
                     chatBox.setGravity(gravity);
                     messageText.setGravity(gravity);
                     targetText.setText(targetMessage);
@@ -623,8 +623,8 @@ public class ChannelChatFragment extends HumlaServiceFragment
                 @Override
                 public void visit(IChatMessage.InfoMessage message) {
                     targetText.setVisibility(View.GONE);
-                    chatBox.setGravity(Gravity.LEFT);
-                    messageText.setGravity(Gravity.LEFT);
+                    chatBox.setGravity(Gravity.START);
+                    messageText.setGravity(Gravity.START);
                 }
             });
             timeText.setText(mDateFormat.format(new Date(message.getReceivedTime())));

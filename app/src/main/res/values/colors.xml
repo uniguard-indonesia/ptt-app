@@ -7,7 +7,7 @@
 
     <color name="md_theme_dark_primary">#BAC3FF</color>
     <color name="md_theme_dark_primary_lighter">#8F9BEA</color> <!-- for pttPressed -->
-    <color name="md_theme_dark_primary_lighter_more">#0093eb</color> <!-- for higher-contrast buttons in dark mode -->
+<!-- for higher-contrast buttons in dark mode -->
     <color name="md_theme_dark_onPrimary">#08218A</color>
 
     <!-- Material 3 roles for custom screens (login, server list, maps) -->
@@ -43,7 +43,6 @@
     <color name="hot_corner_highlight">#ffffffff</color>
 
     <color name="ripple_talk_state_on">#ffcc0000</color>
-    <color name="ripple_talk_state_off">#ffffffff</color>
     <color name="ripple_talk_state_disabled">#ff666666</color>
     <color name="ripple_talk_state_suppressed">#ff669900</color>
     <color name="ripple_talk_state_server_muted">#ff0099cc</color>
@@ -51,7 +50,6 @@
 
 
 
-    <color name="blue_deeper">#FF496CE5</color>
 
     <!-- Splash / auth background -->
     <color name="auth_background">#FAF9F5</color>

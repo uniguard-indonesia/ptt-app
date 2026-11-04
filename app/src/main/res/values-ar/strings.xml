@@ -14,13 +14,10 @@
     <string name="user_menu_mute">اكتم</string>
     <string name="user_menu_ban">احظر</string>
     <string name="user_menu_kick">اطرد</string>
-    <string name="drawer_logout">تسجيل الخروج</string>
     <string name="chat_message_to">%1$s ← %2$s</string>
-    <string name="drawer_public">الخوادم العامة</string>
     <string name="drawer_favorites">المفضلة</string>
     <string name="drawer_header_servers">الخوادم</string>
     <string name="drawer_pinned">القنوات المثبتة</string>
-    <string name="drawer_tokens">رمز الوصول</string>
     <string name="drawer_server">كل القنوات</string>
     <string name="drawer_not_connected">لست متصلا</string>
     <string name="drawer_close">أغلق الدرج</string>
@@ -37,13 +34,11 @@
     <string name="mute">أكتم</string>
     <string name="ptt">اضغط للتحدث</string>
     <string name="connecting_to_server">يتصل ب %s…</string>
-    <string name="connecting">يتصل</string>
     <string name="server_label">التسمية</string>
     <string name="server_host">العنوان</string>
     <string name="server_port">منفذ</string>
     <string name="server_username">اسم المستخدم</string>
     <string name="server_password">كلمة المرور</string>
-    <string name="no_servers">أولا أضف خادما عن طريق \'أضف\' من شريط الإجراءات.</string>
     <string name="server_match_info">الاسم: %1$s
 \nالمضيف: %2$s:%3$d
 \nالمستخدمون: %4$d \\ %5$d
@@ -107,13 +102,9 @@
     <string name="expand">وسّع</string>
     <string name="temporary">مؤقت</string>
     <string name="channel_edit">عدّل القناة</string>
-    <string name="first_run_generate_certificate_title">مرحبًا غي موملا.</string>
-    <string name="first_run_generate_certificate">يُنصح بتوليد شهادة، فهي إلزامية في بعض الخوادم.</string>
-    <string name="generate">ولّد</string>
     <string name="invalid_password">كلمة السر خاطئة.</string>
     <string name="send_message">أرسل رسالة</string>
     <string name="channel_menu_view_description">اعرض الوصف</string>
-    <string name="untrusted_certificate">شهادة غير موثوقة</string>
     <string name="allow">اسمح</string>
     <string name="cancelled">أُلغي</string>
     <string name="channel_join">انضم</string>
@@ -139,14 +130,12 @@
 \nيعيد الاتصال…</string>
     <string name="change_requires_reconnect">أعد الاتصال لتطبيق الاعدادات الجديدة.</string>
     <string name="no_certificate">بدون شهادة</string>
-    <string name="certificates">الشهادات</string>
     <string name="decrypt_certificate">فك تشفير الشهادة</string>
     <string name="password">كلمة السر</string>
     <string name="invalid_certificate">شهادة غير صالة، تعذر التحميل.</string>
     <string name="context_channel_link">اربط</string>
     <string name="context_channel_unlink_all">فك الربط</string>
     <string name="default_">الافتراضي</string>
-    <string name="donation_thanks">شكرًا على التبرع.</string>
     <plurals name="search_channel_users">
         <item quantity="zero">لا مستخدمين</item>
         <item quantity="one">مستخدم واحد</item>
@@ -155,7 +144,6 @@
         <item quantity="many">%d مستخدمًا</item>
         <item quantity="other">%d مستخدم</item>
     </plurals>
-    <string name="mumlaConnected">موملا متصلة</string>
     <string name="connect">اتصل</string>
     <string name="search_name">الاسم</string>
     <string name="bluetooth">بلوتوث</string>

@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.service;
 
+import android.annotation.SuppressLint;
 import androidx.core.content.ContextCompat;
 import android.content.Context;
 import android.content.Intent;
@@ -52,7 +53,10 @@ public class MumlaHotCorner implements View.OnTouchListener {
         LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         mWindowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         mContext = context;
-        mView = inflater.inflate(R.layout.ptt_corner, null, false);
+        // A window overlay has no parent view to take layout params from.
+        @SuppressLint("InflateParams")
+        View corner = inflater.inflate(R.layout.ptt_corner, null, false);
+        mView = corner;
         mView.setOnTouchListener(this);
         mListener = listener;
         mParams = new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,
@@ -99,15 +103,13 @@ public class MumlaHotCorner implements View.OnTouchListener {
             return;
         }
         if (shown) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (!android.provider.Settings.canDrawOverlays(mContext)) {
-                    Intent showSetting = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + mContext.getPackageName()));
-                    showSetting.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    mContext.startActivity(showSetting);
-                    Toast.makeText(mContext, R.string.grant_perm_draw_over_apps, Toast.LENGTH_LONG).show();
-                    return;
-                }
+            if (!android.provider.Settings.canDrawOverlays(mContext)) {
+                Intent showSetting = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + mContext.getPackageName()));
+                showSetting.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                mContext.startActivity(showSetting);
+                Toast.makeText(mContext, R.string.grant_perm_draw_over_apps, Toast.LENGTH_LONG).show();
+                return;
             }
             mWindowManager.addView(mView, mParams);
         } else {

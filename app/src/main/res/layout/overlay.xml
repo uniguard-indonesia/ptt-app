@@ -44,8 +44,8 @@
                 android:text="@string/app_name"
                 android:textColor="#777"
                 android:textAllCaps="true"
-                android:gravity="left|center_vertical"
-                android:layout_marginLeft="16dp"/>
+                android:gravity="start|center_vertical"
+                android:layout_marginStart="16dp"/>
 
             <View
                 android:layout_width="1dp"
@@ -53,6 +53,7 @@
                 android:background="#DDD"/>
 
             <ImageView
+                android:contentDescription="@string/ptt"
                 android:id="@+id/overlay_talk"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
@@ -69,6 +70,7 @@
                 android:background="#DDD"/>
 
             <ImageView
+                android:contentDescription="@string/close"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:padding="11dp"
@@ -104,11 +106,12 @@
     </LinearLayout>
 
     <ImageView
+        android:contentDescription="@string/resize_overlay"
         android:id="@+id/overlay_drag"
         android:layout_width="32dp"
         android:layout_height="32dp"
         android:padding="8dp"
-        android:layout_gravity="right|bottom"
+        android:layout_gravity="end|bottom"
         android:src="@drawable/ic_action_drag_handle"
         android:tint="@color/overlay_icon"
         tools:ignore="UseAppTint"

@@ -96,7 +96,7 @@ public class MumlaOverlay {
 
     // The title bar and the resize handle are drag handles, not click targets: there is no click to
     // report to accessibility services (the PTT button below does call performClick).
-    @SuppressLint("ClickableViewAccessibility")
+    @SuppressLint({"ClickableViewAccessibility", "RtlHardcoded"})
     public MumlaOverlay(MumlaService service) {
         mService = service;
         mOverlayView = View.inflate(service, R.layout.overlay, null);
@@ -204,6 +204,7 @@ public class MumlaOverlay {
                         | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
+        // x/y are measured from the physical top-left corner (see the drag handlers), also in RTL.
         mOverlayParams.gravity = Gravity.TOP | Gravity.LEFT;
         mOverlayParams.windowAnimations = android.R.style.Animation_Dialog;
     }

@@ -39,9 +39,6 @@
 
     <!-- About -->
     <string name="about">About</string>
-    <string name="acknowledgements">Contributors</string>
-    <string name="acknowledgementsSum">See who contributed to Apps (web link)</string>
-    <string name="licenses">Licenses</string>
 
     <string name="authentication">Authentication</string>
     <string name="audioInputMethodSum">How audio transmission is activated.</string>
@@ -56,7 +53,6 @@
     <string name="hotCornerSum">Press a screen corner to transmit audio throughout Android.</string>
     <string name="general">General</string>
     <string name="appearance">Appearance</string>
-    <string name="themeSum">Change the look of the app.</string>
     <string name="theme">Theme</string>
     <string name="language">Language</string>
     <string name="advancedAudio">Advanced</string>

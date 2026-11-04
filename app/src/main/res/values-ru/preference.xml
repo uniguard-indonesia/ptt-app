@@ -14,9 +14,6 @@
     <string name="hot_corner_bottom_right">Справа снизу ↘</string>
     <!--About-->
     <string name="about">О программе</string>
-    <string name="acknowledgements">Разработчики</string>
-    <string name="acknowledgementsSum">Посмотреть, кто внес вклад в развитие Mumla (ссылка)</string>
-    <string name="licenses">Лицензии</string>
     <string name="authentication">Аутентификация</string>
     <string name="audioInputMethodSum">Условие для начала вещания.</string>
     <string name="audioInputMethod">Режим передачи</string>
@@ -30,7 +27,6 @@
     <string name="hotCornerSum">Нажмите на угол экрана из любого приложения Android, чтобы начать вещать.</string>
     <string name="general">Основные</string>
     <string name="appearance">Внешний вид</string>
-    <string name="themeSum">Изменить внешний вид программы.</string>
     <string name="theme">Тема</string>
     <string name="advancedAudio">Расширенные</string>
     <string name="forceTcp">Только TCP</string>

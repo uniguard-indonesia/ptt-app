@@ -31,6 +31,6 @@
             android:padding="8dp"
             android:textAllCaps="true"
             android:textStyle="bold"
-            android:layout_gravity="left|center_vertical"
+            android:layout_gravity="start|center_vertical"
             android:textAppearance="?attr/textAppearanceLabelMedium"/>
 </LinearLayout>

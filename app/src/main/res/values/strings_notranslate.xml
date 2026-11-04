@@ -21,4 +21,5 @@
     <string name="login_screen_title">Uniguard PTT</string>
     <string name="notification_message">%1$s: %2$s</string>
     <string name="certificate_export_format">PTT UNIGUARD_%s.p12</string>
+    <string name="default_channel_position" translatable="false">0</string>
 </resources>

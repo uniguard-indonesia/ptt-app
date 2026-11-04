@@ -12,7 +12,4 @@
     <string name="hot_corner_bottom_left">↙ Vlevo dole</string>
     <string name="hot_corner_top_right">Vpravo nahoře ↗</string>
     <string name="hot_corner_bottom_right">Vpravo dole ↘</string>
-    <string name="acknowledgements">Přispěvatelé</string>
-    <string name="licenses">Licence</string>
-    <string name="acknowledgementsSum">Podívejte se, kdo přispěl do Mumly (webový odkaz)</string>
 </resources>

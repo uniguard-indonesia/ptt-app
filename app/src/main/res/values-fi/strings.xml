@@ -2,7 +2,6 @@
 <resources>
     <string name="sortBy">Järjestä…</string>
     <string name="connecting_to_server">Yhdistetään %s…</string>
-    <string name="connecting">Yhdistetään</string>
     <plurals name="notification_unread_many">
         <item quantity="one">%d uusi viesti</item>
         <item quantity="other">%d uusia viestejä</item>
@@ -11,7 +10,6 @@
         <item quantity="one">%d käyttäjä</item>
         <item quantity="other">%d käyttäjät</item>
     </plurals>
-    <string name="donation_thanks">Kiitos lahjoituksesta.</string>
     <string name="default_">Oletus</string>
     <string name="orbot_tor_failed">Yhteyttä paikalliseen Tor-välityspalvelimeen portissa %d (SOCKS) ei voitu muodostaa.
 \n
@@ -35,7 +33,6 @@
     <string name="invalid_certificate">Virheellinen sertifikaatti, lataaminen epäonnistui.</string>
     <string name="password">Salasana</string>
     <string name="decrypt_certificate">Pura Sertifikaatti</string>
-    <string name="certificates">Sertifikaatit</string>
     <string name="no_certificate">Ei sertifikaattia</string>
     <string name="change_requires_reconnect">Muodosta yhteys uudelleen käyttääksesi uusia asetuksia.</string>
     <string name="attempting_reconnect">Virhe: %s.
@@ -65,13 +62,9 @@
     <string name="trust_add_failed">Sertifikaattia ei voitu lisätä luottamussäilöön.</string>
     <string name="trust_added">Lisätty sertifikaatti luottamussäilöön</string>
     <string name="allow">Salli</string>
-    <string name="untrusted_certificate">Epäluotettava sertifikaatti</string>
     <string name="channel_menu_view_description">Näytä kuvaus</string>
     <string name="send_message">Lähetä viesti</string>
     <string name="invalid_password">Väärä salasana.</string>
-    <string name="generate">Luo</string>
-    <string name="first_run_generate_certificate">Sertifikaatin luominen on erittäin suositeltavaa ja välttämätöntä yhteyden muodostamiseksi joihinkin palvelimiin.</string>
-    <string name="first_run_generate_certificate_title">Tervetuloa Mumlaan.</string>
     <string name="mumble_url_parse_failed">Mumblen URL-osoite ei kelpaa.</string>
     <string name="tts_failed">TTS: n käynnistäminen epäonnistui</string>
     <string name="channel_add">Lisää kanava</string>
@@ -105,7 +98,6 @@
     <string name="channel">Kanava</string>
     <string name="mumlaDisconnected">Mumla katkaisi yhteyden</string>
     <string name="mumlaConnecting">Mumla-yhteyden muodostaminen…</string>
-    <string name="mumlaConnected">Mumla yhdistetty</string>
     <string name="connected">Yhdistetty</string>
     <string name="clearChat">Tyhjennä chat</string>
     <string name="offline">Offline-tilassa</string>
@@ -146,7 +138,6 @@
     <string name="server_port">Portti</string>
     <string name="server_username">Käyttäjänimi</string>
     <string name="server_password">Salasana</string>
-    <string name="no_servers">Lisää palvelin ensin painamalla toimintopalkista Lisää.</string>
     <string name="server_match_description">Mumla löytää automaattisesti tyhjän palvelimen, joka optimoi sijainnin, version ja viiveen.</string>
     <string name="server_match_info">Nimi: %1$s
 \nIsäntä: %2$s: %3$d
@@ -188,13 +179,10 @@
     <string name="user_menu_ban">Aseta porttikielto</string>
     <string name="user_menu_kick">Potki</string>
     <string name="chat_message_tts_short_link">(Linkki %1$s)</string>
-    <string name="drawer_logout">Kirjaudu ulos</string>
     <string name="chat_message_to">%1$s → %2$s</string>
-    <string name="drawer_public">Julkiset palvelimet</string>
     <string name="drawer_favorites">Suosikit</string>
     <string name="drawer_header_servers">Palvelimet</string>
     <string name="drawer_pinned">Kiinnitetyt kanavat</string>
-    <string name="drawer_tokens">Pääsyavaimet</string>
     <string name="drawer_server">Kaikki kanavat</string>
     <string name="drawer_not_connected">Ei yhdistetty</string>
     <string name="drawer_close">Sulje alasvetovalikko</string>

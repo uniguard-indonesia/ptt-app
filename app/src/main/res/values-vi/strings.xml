@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="drawer_logout">Logout</string>
     <string name="perm_denied">Không có quyền.</string>
     <string name="logout_title">Xác nhận đăng xuất</string>
     <string name="logout_message">Bạn có chắc chắn muốn đăng xuất không?</string>

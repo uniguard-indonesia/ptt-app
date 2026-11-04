@@ -3,10 +3,8 @@
     <string name="drawer_close">Закрити меню</string>
     <string name="drawer_not_connected">Не підключено</string>
     <string name="drawer_server">Всі канали</string>
-    <string name="drawer_tokens">Токени доступу</string>
     <string name="drawer_header_servers">Сервери</string>
     <string name="drawer_favorites">Вибрані</string>
-    <string name="drawer_public">Публічні сервери</string>
     <string name="drawer_open">Відкрити меню</string>
     <string name="drawer_pinned">Закріплені канали</string>
     <string name="user_menu_local_mute">Заглушити локально</string>
@@ -16,7 +14,6 @@
     <string name="user_menu_view_comment">Переглянути коментар</string>
     <string name="user_menu_reset_comment">Очистити коментар</string>
     <string name="user_menu_register">Зареєструватися</string>
-    <string name="drawer_logout">Вийти з системи</string>
     <string name="chat_message_to">%1$s → %2$s</string>
     <string name="chat_message_tts_short_link">(Посилання на %1$s)</string>
     <string name="user_menu_kick">Вигнати</string>
@@ -55,10 +52,8 @@
 \nВерсія: %6$s
 \nКраїна: %7$s
 \nЗатримка: %8$d мс</string>
-    <string name="no_servers">Спочатку додайте сервер, натиснувши \'Додати\' в панелі керування.</string>
     <string name="server_host">Адреса</string>
     <string name="server_label">Позначка</string>
-    <string name="connecting">Підключення</string>
     <string name="connecting_to_server">Підключення до %s…</string>
     <string name="ptt">Натисни-щоб-говорити</string>
     <string name="mute">Приглушити</string>
@@ -107,12 +102,8 @@
     <string name="channel_add">Додати канал</string>
     <string name="tts_failed">Не вдалося запустити TTS</string>
     <string name="mumble_url_parse_failed">Невірне Mumble-посилання.</string>
-    <string name="first_run_generate_certificate_title">Ласкаво просимо до Mumla.</string>
-    <string name="first_run_generate_certificate">Наполягаємо на створенні сертифіката, так як він необхідний для підключення до деяких серверів.</string>
-    <string name="generate">Згенерувати</string>
     <string name="invalid_password">Невірний пароль.</string>
     <string name="send_message">Надіслати повідомлення</string>
-    <string name="untrusted_certificate">Ненадійний сертифікат</string>
     <string name="allow">Дозволити</string>
     <string name="trust_added">Сертифікат додано до довіреного сховища</string>
     <string name="trust_add_failed">Не вдалося додати сертифікат до довіреного сховища.</string>
@@ -137,7 +128,6 @@
     <string name="cancel_reconnect">Скасувати повторне підключення</string>
     <string name="change_requires_reconnect">Повторно підключіться, щоб використовувати нові налаштування.</string>
     <string name="no_certificate">Без сертифіката</string>
-    <string name="certificates">Сертифікати</string>
     <string name="decrypt_certificate">Розшифрувати сертифікат</string>
     <string name="error_writing_to_storage">Не вдалося записати на зовнішнє сховище.</string>
     <string name="export_success">Сертифікат експортовано в %s.</string>
@@ -158,7 +148,6 @@
 \n
 \nПереконайтеся, що програма Orbot запущена.</string>
     <string name="default_">За замовчуванням</string>
-    <string name="donation_thanks">Дякуємо за пожертвування.</string>
     <string name="image_confirm_send">Надіслати це зображення?</string>
     <plurals name="search_channel_users">
         <item quantity="one">%d користувач</item>
@@ -190,7 +179,6 @@
     <string name="offline">Не в мережі</string>
     <string name="clearChat">Очистити чат</string>
     <string name="connected">Підключено</string>
-    <string name="mumlaConnected">Mumla підключена</string>
     <string name="mumlaConnecting">Mumla підключається…</string>
     <string name="mumlaDisconnected">Mumla відключена</string>
     <string name="channel">Канал</string>

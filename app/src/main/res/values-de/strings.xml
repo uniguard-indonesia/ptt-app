@@ -5,13 +5,10 @@
     <string name="drawer_close">Drawer schließen</string>
     <string name="drawer_not_connected">Nicht verbunden</string>
     <string name="drawer_server">Alle Kanäle</string>
-    <string name="drawer_tokens">Zugriffscodes</string>
     <string name="drawer_pinned">Gepinnte Kanäle</string>
     <string name="drawer_header_servers">Server</string>
     <string name="drawer_favorites">Favoriten</string>
-    <string name="drawer_public">Öffentliche Server</string>
     <!--Chat formatting-->
-    <string name="drawer_logout">Abmeldung</string>
     <string name="chat_message_to">%1$s → %2$s</string>
     <!--User menu-->
     <string name="user_menu_kick">Kicken</string>
@@ -54,13 +51,11 @@
     <string name="server_match_info">Name: %1$s\nHost: %2$s:%3$d\nBenutzer: %4$d / %5$d\nVersion: %6$s \nLand: %7$s \nLatenz: %8$d ms</string>
     <string name="server_match_description">Mumla kann automatisch nach einem leeren Server suchen, optimiert nach Serverstandort, Version und Latenz.</string>
     <!--Common-->
-    <string name="no_servers">Drücken Sie den „Hinzufüg en“-Knopf in der Aktionsleiste, um zu beginnen.</string>
     <string name="server_password">Passwort</string>
     <string name="server_username">Benutzername</string>
     <string name="server_port">Port</string>
     <string name="server_host">Adresse</string>
     <string name="server_label">Beschriftung</string>
-    <string name="connecting">Verbinden</string>
     <string name="connecting_to_server">Zu Server %s verbinden …</string>
     <string name="ptt">Zum Sprechen drücken</string>
     <string name="mute">Stumm stellen</string>
@@ -97,7 +92,6 @@
     <string name="offline">Offline</string>
     <string name="clearChat">Chatverlauf löschen</string>
     <string name="connected">Verbunden</string>
-    <string name="mumlaConnected">Mumla ist verbunden</string>
     <string name="mumlaConnecting">Mumla verbindet …</string>
     <string name="mumlaDisconnected">Mumla wurde getrennt</string>
     <string name="channel">Kanal</string>
@@ -132,13 +126,9 @@
     <string name="channel_add">Kanal hinzufügen</string>
     <string name="tts_failed">TTS konnte nicht gestartet werden</string>
     <string name="mumble_url_parse_failed">Konnte Mumble URL nicht verarbeiten.</string>
-    <string name="first_run_generate_certificate_title">Willkommen in Mumla.</string>
-    <string name="first_run_generate_certificate">Es wird sehr empfohlen ein Zertifikat zu generieren. Manche Server setzen ein Zertifikat voraus.</string>
-    <string name="generate">Generieren</string>
     <string name="invalid_password">Ungültiges Passwort.</string>
     <string name="send_message">Nachricht senden</string>
     <string name="channel_menu_view_description">Beschreibung anzeigen</string>
-    <string name="untrusted_certificate">Nicht vertrauenswürdiges Zertifikat</string>
     <string name="allow">Erlauben</string>
     <string name="trust_added">Zertifikat zur Vertrauensdatenbank hinzugefügt</string>
     <string name="trust_add_failed">Fehler beim Hinzufügen des Zertifikats zur Vertrauensdatenbank.</string>
@@ -167,7 +157,6 @@
     <string name="change_requires_reconnect">Stellen Sie die Verbindung wieder her, um neue Einstellungen zu verwenden.</string>
     <string name="chat_message_tts_short_link">(Link zu %1$s)</string>
     <string name="error_writing_to_storage">Konnte nicht auf externen Speicher schreiben.</string>
-    <string name="donation_thanks">Danke für die Spende.</string>
     <string name="orbot_tor_failed">Konnte mit lokalem Tor-Proxy auf SOCKS-Port %d nicht verbinden.
 \n
 \nBitte stelle sicher, dass die Orbot-app läuft.</string>
@@ -181,7 +170,6 @@
     <string name="invalid_certificate">Ungültiges Zertifikat, konnte nicht geladen werden.</string>
     <string name="password">Passwort</string>
     <string name="decrypt_certificate">Zertifikate entschlüsseln</string>
-    <string name="certificates">Zertifikate</string>
     <string name="no_certificate">Kein Zertifikat</string>
     <string name="shout_include_linked">Stimme zu verknüpften Kanälen</string>
     <string name="shout_configure">Sprachziel konfigurieren</string>

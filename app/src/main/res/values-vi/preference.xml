@@ -13,8 +13,6 @@
     <string name="hot_corner_top_right">phải trên cùng ↗</string>
     <string name="hot_corner_bottom_right">phải dưới cùng ↘</string>
     <string name="about">Thông tin</string>
-    <string name="acknowledgements">Người đóng góp</string>
-    <string name="licenses">Giấy phép</string>
     <string name="authentication">Xác thực</string>
     <string name="audioInputMethodSum">Cách đường truyền âm thanh được kích hoạt.</string>
     <string name="audioInputVolume">Âm lượng Micro</string>
@@ -25,7 +23,6 @@
     <string name="hotCorner">Góc nhấn để nói</string>
     <string name="hotCornerSum">Bấm một góc màn hình để nói.</string>
     <string name="appearance">Giao diện</string>
-    <string name="themeSum">Thay đổi giao diện của phần mềm.</string>
     <string name="theme">Chủ đề</string>
     <string name="advancedAudio">Nâng cao</string>
     <string name="forceTcp">Chỉ sử dụng TCP</string>
@@ -66,7 +63,6 @@
     <string name="theme_dark">Tối</string>
     <string name="hot_corner_top_left">↖ trái trên cùng</string>
     <string name="hot_corner_bottom_left">↙ trái dưới cùng</string>
-    <string name="acknowledgementsSum">Xem ai đã đóng góp cho Mumla</string>
     <string name="pttKey">Phím bấm để nói</string>
     <string name="general">Chung</string>
     <string name="chatNotificationsSum">Hiển thị đối với tin nhắn mới.</string>

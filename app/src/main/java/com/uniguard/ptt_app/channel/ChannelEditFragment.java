@@ -59,7 +59,7 @@ public class ChannelEditFragment extends DialogFragment {
 
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        LayoutInflater inflater = LayoutInflater.from(getActivity());
+        LayoutInflater inflater = getLayoutInflater();
         View view = inflater.inflate(R.layout.fragment_channel_edit, null, false);
         mNameField = view.findViewById(R.id.channel_edit_name);
         mDescriptionField = view.findViewById(R.id.channel_edit_description);

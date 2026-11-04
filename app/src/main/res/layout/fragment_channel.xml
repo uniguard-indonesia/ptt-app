@@ -47,15 +47,16 @@
                 android:id="@+id/target_panel_warning"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:text="Shouting to Channel"
+                tools:text="Shouting to Channel"
                 android:textColor="?attr/colorOnPrimaryContainer"
                 android:singleLine="true"
-                android:gravity="left|center_vertical"
+                android:gravity="start|center_vertical"
                 android:textStyle="italic"
                 android:padding="8dp"
                 android:textAppearance="?attr/textAppearanceLabelMedium"/>
 
         <ImageView
+                android:contentDescription="@android:string/cancel"
                 android:id="@+id/target_panel_cancel"
                 android:layout_width="24dp"
                 android:layout_height="match_parent"

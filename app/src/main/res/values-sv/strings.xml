@@ -4,10 +4,8 @@
     <string name="drawer_open">Öppna byrålåda</string>
     <string name="drawer_server">Alla kanaler</string>
     <string name="drawer_close">Stäng byrålåda</string>
-    <string name="drawer_logout">Logga ut</string>
     <string name="chat_message_to">%1$s→ %2$s</string>
     <string name="user_menu_kick">Sparka ut</string>
-    <string name="drawer_public">Publika servrar</string>
     <string name="server_info_codec">Kodek: %s</string>
     <string name="server_match_progress">Hittar en server…</string>
     <string name="server_match_info">Namn: %1$s
@@ -33,7 +31,6 @@
     <string name="orbot_tor_failed">Kunde inte ansluta till en lokal Tor-proxy på port %d (SOCKS).
 \n
 \nVänligen försäkra dig om att Orbot-appen körs.</string>
-    <string name="donation_thanks">Tack för donationen.</string>
     <string name="image_confirm_send">Skicka den här bilden?</string>
     <string name="drawer_favorites">Favoriter</string>
     <string name="drawer_header_servers">Servrar</string>
@@ -59,12 +56,10 @@
     <string name="server_info_max_bandwidth">Max %.1f kbit/s</string>
     <string name="server_match_found">Servern hittades</string>
     <string name="server_match_expand_country">Kunde inte hitta några optimala servrar i ditt land. Sök över hela världen?</string>
-    <string name="no_servers">Tryck på \"Lägg till\" från åtgärdsfältet för att lägga till en server först.</string>
     <string name="server_password">Lösenord</string>
     <string name="server_port">Port</string>
     <string name="server_host">Adress</string>
     <string name="server_label">Etikett</string>
-    <string name="connecting">Ansluter</string>
     <string name="connecting_to_server">Ansluter till %s…</string>
     <string name="ptt">Push-to-talk</string>
     <string name="disconnect">Koppla ner</string>
@@ -78,10 +73,7 @@
     <string name="position">Position</string>
     <string name="channel_add">Lägg till kanal</string>
     <string name="tts_failed">Kunde inte starta TTS</string>
-    <string name="first_run_generate_certificate_title">Välkommen till Mumla.</string>
-    <string name="generate">Generera</string>
     <string name="channel_menu_view_description">Visa beskrivning</string>
-    <string name="untrusted_certificate">Ej betrott certifikat</string>
     <string name="allow">Tillåt</string>
     <string name="attempting_reconnect">Fel: %s.
 \n
@@ -102,7 +94,6 @@
     <string name="connectToServer">Anslut till server</string>
     <string name="online">Online</string>
     <string name="clearChat">Rensa chatt</string>
-    <string name="mumlaConnected">Mumla ansluten</string>
     <string name="channel">Kanal</string>
     <string name="user">Användare</string>
     <string name="unknown">Okänt</string>
@@ -113,7 +104,6 @@
     <string name="share">Dela</string>
     <string name="description">Beskrivning</string>
     <string name="trust_added">Certifikatet lades till i \"trust store\"</string>
-    <string name="drawer_tokens">Åtkomsttoken</string>
     <string name="user_menu_deafen">Döva</string>
     <string name="user_menu_local_mute">Tysta lokalt</string>
     <string name="user_menu_register">Registrera användare</string>
@@ -163,7 +153,6 @@
     <string name="confirm_reset_comment">Är du säker på att du vill återställa kommentaren för användaren %s?</string>
     <string name="channel_edit">Redigera kanal</string>
     <string name="mumble_url_parse_failed">Mumble-URL:en är inte giltig.</string>
-    <string name="first_run_generate_certificate">Generering av certifikat rekommenderas starkt, och krävs för att ansluta till vissa servrar.</string>
     <string name="trust_add_failed">Kunde ej lägga till certifikatet i \"trust store\".</string>
     <string name="trust_cleared">Tillitsdatabasen har tömts</string>
     <string name="current_chat_target">Nuvarande chattmål</string>
@@ -183,7 +172,6 @@
 \nDigest (SHA-256):
 \n%5$s</string>
     <string name="cancel_reconnect">Avbryt återanslutning</string>
-    <string name="certificates">Certifikat</string>
     <string name="decrypt_certificate">Avkryptera certifikat</string>
     <string name="invalid_certificate">Ogiltigt certifikat kunde inte laddas.</string>
     <string name="error_writing_to_storage">Kan inte skriva till extern lagring.</string>

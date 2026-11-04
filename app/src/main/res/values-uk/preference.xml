@@ -28,9 +28,6 @@
     <string name="hot_corner_top_right">Справа зверху ↗</string>
     <string name="hot_corner_bottom_right">Справа знизу ↘</string>
     <string name="about">Про додаток</string>
-    <string name="acknowledgements">Розробники</string>
-    <string name="acknowledgementsSum">Переглянути, хто вніс вклад в розвиток Mumla (посилання)</string>
-    <string name="licenses">Ліцензії</string>
     <string name="authentication">Автентифікація</string>
     <string name="detectionThreshold">Рівень виявлення</string>
     <string name="pttKey">Кнопка Push-to-talk</string>
@@ -51,7 +48,6 @@
     <string name="pttButtonHeight">Висота кнопки Натисни-щоб-говорити</string>
     <string name="general">Загальні</string>
     <string name="appearance">Вигляд</string>
-    <string name="themeSum">Змінити зовнішній вигляд додатку.</string>
     <string name="theme">Тема</string>
     <string name="forceTcpSum">Вимикає передачу через протокол UDP.</string>
     <string name="audio">Аудіо</string>

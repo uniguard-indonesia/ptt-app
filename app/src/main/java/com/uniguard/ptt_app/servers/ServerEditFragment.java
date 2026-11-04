@@ -116,7 +116,7 @@ public class ServerEditFragment extends DialogFragment {
                 throw new RuntimeException("Unknown action " + getAction());
         }
 
-        LayoutInflater inflater = LayoutInflater.from(getActivity());
+        LayoutInflater inflater = getLayoutInflater();
         View view = inflater.inflate(R.layout.dialog_server_edit, null, false);
 
         mNameEdit = view.findViewById(R.id.server_edit_name);

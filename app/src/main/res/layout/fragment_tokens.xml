@@ -56,6 +56,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <ImageButton
+                android:contentDescription="@string/add"
                 android:id="@+id/tokenAddButton"
                 android:layout_width="64dp"
                 android:layout_height="48dp"

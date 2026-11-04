@@ -14,9 +14,6 @@
     <string name="hot_corner_bottom_right">inferior derecha ↘</string>
     <!--About-->
     <string name="about">Acerca de</string>
-    <string name="acknowledgements">Contribuidores</string>
-    <string name="acknowledgementsSum">Mira quién ha contribuido a Mumla (enlace web)</string>
-    <string name="licenses">Licencias</string>
     <string name="authentication">Autenticación</string>
     <string name="audioInputMethodSum">¿Cómo se activa la transmisión del audio?</string>
     <string name="audioInputMethod">Modo de transmisión</string>
@@ -30,7 +27,6 @@
     <string name="hotCornerSum">Pulsa una esquina de la pantalla para transmitir sonido en cualquier parte de Android.</string>
     <string name="general">General</string>
     <string name="appearance">Apariencia</string>
-    <string name="themeSum">Cambia la apariencia de la aplicación.</string>
     <string name="theme">Tema</string>
     <string name="advancedAudio">Avanzado</string>
     <string name="forceTcp">Sólo usar TCP</string>

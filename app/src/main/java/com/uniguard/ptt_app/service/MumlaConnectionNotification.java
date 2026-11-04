@@ -144,10 +144,7 @@ public class MumlaConnectionNotification {
         }
         NotificationCompat.Builder builder = new NotificationCompat.Builder(mService, channelId);
 
-        // app name is always displayed in notification on >= O
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.M) {
-            builder.setContentTitle(mService.getString(R.string.app_name));
-        }
+        // The app name is always shown in the notification header (minSdk 24).
         builder.setContentText(mCustomContentText);
         builder.setSmallIcon(R.drawable.ic_stat_notify);
         builder.setPriority(NotificationCompat.PRIORITY_DEFAULT);

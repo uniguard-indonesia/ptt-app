@@ -5,13 +5,10 @@
     <string name="drawer_close">Fermer Drawer</string>
     <string name="drawer_not_connected">Pas connecté</string>
     <string name="drawer_server">Tous les canaux</string>
-    <string name="drawer_tokens">Jetons d\'accès</string>
     <string name="drawer_pinned">Salons épinglés</string>
     <string name="drawer_header_servers">Serveurs</string>
     <string name="drawer_favorites">Favoris</string>
-    <string name="drawer_public">Serveurs publiques</string>
     <!--Chat formatting-->
-    <string name="drawer_logout">Déconnexion</string>
     <string name="chat_message_to">%1$s → %2$s</string>
     <!--User menu-->
     <string name="user_menu_kick">Expulser</string>
@@ -59,13 +56,11 @@
 \nLatence : %8$d ms</string>
     <string name="server_match_description">Mumla peut vous trouver automatiquement un serveur vide, en optimisant en se basant sur la position du serveur, sa version, et sa latence.</string>
     <!--Common-->
-    <string name="no_servers">Appuyez sur le bouton « Ajouter » dans la barre d\'action pour commencer.</string>
     <string name="server_password">Mot de passe</string>
     <string name="server_username">Nom d\'utilisateur</string>
     <string name="server_port">Port</string>
     <string name="server_host">Adresse</string>
     <string name="server_label">Libellé</string>
-    <string name="connecting">Connexion</string>
     <string name="connecting_to_server">Connexion à %s…</string>
     <string name="ptt">Appuyer pour parler</string>
     <string name="mute">Muet</string>
@@ -102,7 +97,6 @@
     <string name="offline">Hors ligne</string>
     <string name="clearChat">Effacer la discussion</string>
     <string name="connected">Connecté</string>
-    <string name="mumlaConnected">Mumla connecté</string>
     <string name="mumlaConnecting">Mumla en connexion…</string>
     <string name="mumlaDisconnected">Mumla déconnecté</string>
     <string name="channel">Salon</string>
@@ -137,13 +131,9 @@
     <string name="channel_add">Ajouter un salon</string>
     <string name="tts_failed">Erreur de l\'initialisation de TTS</string>
     <string name="mumble_url_parse_failed">L\'URL Mumble n\'est pas valide.</string>
-    <string name="first_run_generate_certificate_title">Bienvenue dans Mumla.</string>
-    <string name="first_run_generate_certificate">Générer un certificat est très recommandé, et nécessaire pour la connexion à certains serveurs.</string>
-    <string name="generate">Générer</string>
     <string name="invalid_password">Mot de passe invalide.</string>
     <string name="send_message">Envoyer un message</string>
     <string name="channel_menu_view_description">Voir la description</string>
-    <string name="untrusted_certificate">Certificat non autorisé</string>
     <string name="allow">Autoriser</string>
     <string name="trust_added">Certificat ajouté dans la base de confiance</string>
     <string name="trust_add_failed">Échec de l\'ajout du certificat à la base de confiance.</string>
@@ -184,7 +174,6 @@
     </plurals>
     <string name="shout_include_linked">Voix vers les salons liés</string>
     <string name="shout_include_subchannels">Voix vers les sous-salons</string>
-    <string name="donation_thanks">Merci pour le don.</string>
     <string name="orbot_tor_failed">Impossible de se connecter au mandataire Tor local sur le port %d (SOCKS).
 \n
 \nVeuillez vous assurer que l\'application Orbot est en cours d\'exécution.</string>
@@ -205,7 +194,6 @@
     <string name="invalid_certificate">Un certificat invalide n\'a pas pu être chargé.</string>
     <string name="password">Mot de passe</string>
     <string name="decrypt_certificate">Déchiffrer le certificat</string>
-    <string name="certificates">Certificats</string>
     <string name="no_certificate">Aucun certificat</string>
     <string name="change_requires_reconnect">Reconnectez-vous pour utiliser les nouveaux paramètres.</string>
     <string name="chat_message_tts_short_link">(Lien vers %1$s)</string>

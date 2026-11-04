@@ -5,13 +5,10 @@
     <string name="drawer_close">Sluit Luik</string>
     <string name="drawer_not_connected">Niet Verbonden</string>
     <string name="drawer_server">Server</string>
-    <string name="drawer_tokens">Toegangssleutels</string>
     <string name="drawer_pinned">Opgeprikte Kanalen</string>
     <string name="drawer_header_servers">Servers</string>
     <string name="drawer_favorites">Favorieten</string>
-    <string name="drawer_public">Openbare Servers</string>
     <!--Chat formatting-->
-    <string name="drawer_logout">Afmelden</string>
     <string name="chat_message_to">%1$s → %2$s</string>
     <!--User menu-->
     <string name="user_menu_kick">Schoppen</string>
@@ -54,13 +51,11 @@
     <string name="server_match_info">Naam: %1$s\nHost: %2$s:%3$d\nGebruikers: %4$d / %5$d\nVersie: %6$s \nLand: %7$s \nLatency: %8$d ms</string>
     <string name="server_match_description">Mumla kan automatisch een lege server zoeken, geoptimaliseerd aan de hand van locatie, versie en latency.</string>
     <!--Common-->
-    <string name="no_servers">Geen servers toegevoegd. Druk op \'toevoegen\' in the taakbalk om te beginnen.</string>
     <string name="server_password">Wachtwoord</string>
     <string name="server_username">Gebruikersnaam</string>
     <string name="server_port">Poort</string>
     <string name="server_host">Adres</string>
     <string name="server_label">Label</string>
-    <string name="connecting">Verbinden</string>
     <string name="connecting_to_server">Verbinden met %s…</string>
     <string name="ptt">Push-To-talk</string>
     <string name="mute">Dempen</string>
@@ -97,7 +92,6 @@
     <string name="offline">Offline</string>
     <string name="clearChat">Chat Legen</string>
     <string name="connected">Verbonden</string>
-    <string name="mumlaConnected">Mumla Verbonden</string>
     <string name="mumlaConnecting">Mumla verbindt…</string>
     <string name="mumlaDisconnected">Mumla Verbinding Verbroken</string>
     <string name="channel">Kanaal</string>
@@ -132,13 +126,9 @@
     <string name="channel_add">Kanaal Toevoegen</string>
     <string name="tts_failed">TTS initialiseren mislukt</string>
     <string name="mumble_url_parse_failed">Mumble URL kon niet worden ontleed.</string>
-    <string name="first_run_generate_certificate_title">Welkom bij Mumla.</string>
-    <string name="first_run_generate_certificate">Certificaat generen is ten zeerste aangeraden en nodig voor verbinden met bepaalde servers.</string>
-    <string name="generate">Genereer</string>
     <string name="invalid_password">Ongeldig wachtwoord.</string>
     <string name="send_message">Verstuur bericht</string>
     <string name="channel_menu_view_description">Bekijk Beschrijving</string>
-    <string name="untrusted_certificate">Onvertrouwd Certificaat</string>
     <string name="allow">Toestaan</string>
     <string name="trust_added">Certificaat toegevoegd aan vertrouwde opslag</string>
     <string name="trust_add_failed">Certificaat kon niet toegevoegd worden aan vertrouwde opslag.</string>
@@ -159,7 +149,6 @@
         <item quantity="one">%d nieuw bericht</item>
         <item quantity="other">%d nieuwe berichten</item>
     </plurals>
-    <string name="donation_thanks">Bedankt voor de donatie.</string>
     <string name="orbot_tor_failed">Kon geen verbinding maken met lokale Tor proxy op SOCKS-poort %d.
 \n
 \nZorg ervoor dat de Orbot-app actief is.</string>
@@ -182,7 +171,6 @@
     <string name="invalid_certificate">Ongeldig certificaat kon niet worden geladen.</string>
     <string name="password">Wachtwoord</string>
     <string name="decrypt_certificate">Decodeer certificaat</string>
-    <string name="certificates">Certificaten</string>
     <string name="no_certificate">Geen certificaat</string>
     <string name="change_requires_reconnect">Maak opnieuw verbinding om de nieuwe instellingen te gebruiken.</string>
     <string name="attempting_reconnect">Fout: %s.

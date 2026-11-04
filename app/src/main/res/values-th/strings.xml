@@ -6,7 +6,6 @@
     <plurals name="search_channel_users">
         <item quantity="other">%d ชื่อผู้ใช้</item>
     </plurals>
-    <string name="donation_thanks">ขอบคุณที่บริจาค.</string>
     <string name="default_">ค่าปกติ</string>
     <string name="orbot_tor_failed">ไม่สามารถเชื่อมต่อ local Tor proxy on port %d (SOCKS).
 \n
@@ -30,7 +29,6 @@
     <string name="invalid_certificate">ใบรับรองไม่ถูกต้องไม่สามารถใช้งานได้</string>
     <string name="password">รหัสผ่าน</string>
     <string name="decrypt_certificate">ถอดรหัสใบรับรอง</string>
-    <string name="certificates">ใบรับรอง</string>
     <string name="no_certificate">ไม่มีใบรับรอง</string>
     <string name="change_requires_reconnect">กำลังเชื่อมต่อจากการตั้งค่าใหม่</string>
     <string name="attempting_reconnect">Error: %s.
@@ -60,13 +58,9 @@
     <string name="trust_add_failed">ไม่สามารถเพิ่มใบรับรองไปยังที่เก็บที่เชื่อถือได้</string>
     <string name="trust_added">เพิ่มใบรับรองไปยังที่เก็บที่เชื่อถือได้</string>
     <string name="allow">อนุญาต</string>
-    <string name="untrusted_certificate">ใบรับรองไม่น่าเชื่อถือ</string>
     <string name="channel_menu_view_description">ดูรายละเอียด</string>
     <string name="send_message">ส่งข้อความ</string>
     <string name="invalid_password">รหัสผ่านผิด</string>
-    <string name="generate">สร้าง</string>
-    <string name="first_run_generate_certificate">ขอแนะนำให้สร้างใบรับรอง และมันจำเป็นสำหรับการเชื่อมต่อกับบางเซิร์ฟเวอร์</string>
-    <string name="first_run_generate_certificate_title">ยินดีต้อนรับสู่ Mumla</string>
     <string name="mumble_url_parse_failed">Mumble URL ไม่ถูกต้อง.</string>
     <string name="tts_failed">ไม่สามารถเริ่ม TTS</string>
     <string name="channel_add">เพิ่มแชนเนล</string>
@@ -101,7 +95,6 @@
     <string name="channel">แชทเนล</string>
     <string name="mumlaDisconnected">Mumla ออกจากระบบ</string>
     <string name="mumlaConnecting">Mumla กำลังเชื่อมต่อ…</string>
-    <string name="mumlaConnected">Mumla เชื่อมต่อแล้ว</string>
     <string name="connected">เชื่อมต่อแล้ว</string>
     <string name="clearChat">ล้างแชท</string>
     <string name="offline">ออฟไลน์</string>
@@ -138,13 +131,11 @@
     <string name="mute">เงียบ</string>
     <string name="ptt">กดพูด</string>
     <string name="connecting_to_server">กำลังเชื่อมต่อ %s…</string>
-    <string name="connecting">กำลังเชื่อมต่อ</string>
     <string name="server_label">ชื่อเซิฟเวอร์</string>
     <string name="server_host">ไอพีแอดเดรส</string>
     <string name="server_port">พอร์ต</string>
     <string name="server_username">ชื่อผู้ใช้</string>
     <string name="server_password">รหัสผ่าน</string>
-    <string name="no_servers">กด \"Add\" จาก action bar เพื่อเพิ่มเซิฟเวอร์ก่อน</string>
     <string name="server_match_description">Mumla สามารถค้นหาเซิร์ฟเวอร์ที่ว่างให้คุณโดยอัตโนมัติ, ปรับแต่งตำแหน่ง, เวอร์ชัน, และเวลาในการตอบสนอง</string>
     <string name="server_match_info">ชื่อ: %1$s
 \nที่อยู่: %2$s:%3$d
@@ -187,11 +178,9 @@
     <string name="user_menu_kick">เตะ</string>
     <string name="chat_message_tts_short_link">(ลิงค์ถึง %1$s)</string>
     <string name="chat_message_to">%1$s → %2$s</string>
-    <string name="drawer_public">เซิฟเวอร์สาธารณะ</string>
     <string name="drawer_favorites">เซิฟเวอร์ที่ชอบ</string>
     <string name="drawer_header_servers">เซิฟเวอร์</string>
     <string name="drawer_pinned">แชนเนลที่ปักไว้</string>
-    <string name="drawer_tokens">เข้าถึงโทเคน</string>
     <string name="drawer_server">ทุกแชนเนล</string>
     <string name="drawer_not_connected">เชื่อมต่อไม่ได้</string>
     <string name="drawer_close">ปิดดรอเวอร์</string>

@@ -5,9 +5,6 @@
     <string name="hot_corner_bottom_left">↙ κάτω αριστερά</string>
     <string name="hot_corner_bottom_right">κάτω δεξιά ↘</string>
     <string name="about">Σχετικά με</string>
-    <string name="acknowledgements">Συνεισφέροντες</string>
-    <string name="acknowledgementsSum">Δείτε ποιοι συνέβαλαν στο Mumla (σύνδεσμος ιστού)</string>
-    <string name="licenses">Άδειες</string>
     <string name="authentication">Ταυτοποίηση</string>
     <string name="audioInputMethodSum">Πώς ενεργοποιείται η μετάδοση ήχου.</string>
     <string name="detectionThreshold">Όριο ανίχνευσης</string>
@@ -17,7 +14,6 @@
     <string name="hotCornerSum">Πατήστε μια γωνία της οθόνης για να μεταδώσετε ήχο σε όλο το Android.</string>
     <string name="general">Γενικά</string>
     <string name="appearance">Εμφάνιση</string>
-    <string name="themeSum">Αλλάξτε την εμφάνιση της εφαρμογής.</string>
     <string name="theme">Θέμα</string>
     <string name="advancedAudio">Επιλογές για προχωρημένος</string>
     <string name="forceTcp">Μόνο TCP</string>

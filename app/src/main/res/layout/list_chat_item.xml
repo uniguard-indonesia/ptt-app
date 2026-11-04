@@ -39,7 +39,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="example username → channel"
+            tools:text="example username → channel"
             android:id="@+id/list_chat_item_target"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="4dp"
@@ -48,7 +48,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="example message"
+            tools:text="example message"
             android:id="@+id/list_chat_item_text"
             android:layout_marginBottom="4dp"
             android:textIsSelectable="true"/>
@@ -56,7 +56,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="23:23:23"
+            tools:text="23:23:23"
             android:id="@+id/list_chat_item_time"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textAppearance="?attr/textAppearanceLabelSmall"/>

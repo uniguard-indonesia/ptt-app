@@ -24,6 +24,7 @@ import androidx.core.view.MenuItemCompat;
 import android.graphics.Color;
 import android.content.res.ColorStateList;
 import androidx.lifecycle.ViewModelProvider;
+import com.uniguard.ptt_app.util.NetworkUtils;
 import com.uniguard.ptt_app.app.viewmodel.LogoutViewModel;
 import com.uniguard.ptt_app.session.SessionManager;
 
@@ -43,7 +44,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import androidx.preference.PreferenceManager;
-import android.text.InputType;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.Menu;
@@ -59,7 +59,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBarDrawerToggle;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
@@ -71,9 +70,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 import org.spongycastle.util.encoders.Hex;
 
-import java.net.InetSocketAddress;
 import java.net.MalformedURLException;
-import java.net.Socket;
 import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -81,12 +78,10 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import info.guardianproject.netcipher.proxy.OrbotHelper;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.uniguard.humla.IHumlaService;
 import com.uniguard.humla.IHumlaSession;
 import com.uniguard.humla.model.Server;
 import com.uniguard.humla.net.HumlaConnection;
@@ -147,8 +142,7 @@ public class MumlaActivity extends AppCompatActivity implements
     private Server mServerPendingPerm = null;
     private boolean mPermPostNotificationsAsked = false;
 
-    private AlertDialog mConnectingDialog;
-    private AlertDialog mErrorDialog;
+    private ConnectionStateDialogs mConnectionDialogs;
     private MaterialAlertDialogBuilder mDisconnectPromptBuilder;
 
     /** List of fragments to be notified about service state changes. */
@@ -174,7 +168,7 @@ public class MumlaActivity extends AppCompatActivity implements
                     !mService.isConnected()) {
                 loadDrawerFragment(DrawerAdapter.ITEM_FAVOURITES);
             }
-            updateConnectionState(getService());
+            mConnectionDialogs.update(getService());
         }
 
         @Override
@@ -194,12 +188,12 @@ public class MumlaActivity extends AppCompatActivity implements
              mDrawerAdapter.refresh();
              invalidateMenu();
 
-             updateConnectionState(getService());
+             mConnectionDialogs.update(getService());
         }
 
         @Override
         public void onConnecting() {
-            updateConnectionState(getService());
+            mConnectionDialogs.update(getService());
         }
 
         @Override
@@ -211,7 +205,7 @@ public class MumlaActivity extends AppCompatActivity implements
             mDrawerAdapter.refresh();
             invalidateMenu();
 
-            updateConnectionState(getService());
+            mConnectionDialogs.update(getService());
         }
 
         @Override
@@ -299,6 +293,7 @@ public class MumlaActivity extends AppCompatActivity implements
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         mSettings = Settings.getInstance(this);
+        mConnectionDialogs = new ConnectionStateDialogs(this, mSettings);
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
@@ -450,10 +445,7 @@ public class MumlaActivity extends AppCompatActivity implements
 
         mAppUpdates.onPause();
 
-        if (mErrorDialog != null)
-            mErrorDialog.dismiss();
-        if (mConnectingDialog != null)
-            mConnectingDialog.dismiss();
+        mConnectionDialogs.dismiss();
 
         if (mService != null) {
             for (HumlaServiceFragment fragment : mServiceFragments) {
@@ -662,7 +654,7 @@ public class MumlaActivity extends AppCompatActivity implements
                         .show();
                 return;
             } else {
-                if (!isPortOpen(HumlaConnection.TOR_HOST, HumlaConnection.TOR_PORT, 2000)) {
+                if (!NetworkUtils.isPortOpen(HumlaConnection.TOR_HOST, HumlaConnection.TOR_PORT, 2000)) {
                     new MaterialAlertDialogBuilder(MumlaActivity.this)
                             .setMessage(getString(R.string.orbot_tor_failed, HumlaConnection.TOR_PORT))
                             .setPositiveButton(android.R.string.ok, null)
@@ -709,28 +701,6 @@ public class MumlaActivity extends AppCompatActivity implements
         }
     }
 
-    private boolean isPortOpen(final String host, final int port, final int timeout) {
-        final AtomicBoolean open = new AtomicBoolean(false);
-        try {
-            Thread thread = new Thread(() -> {
-                try {
-                    Socket socket = new Socket();
-                    socket.connect(new InetSocketAddress(host, port), timeout);
-                    socket.close();
-                    open.set(true);
-                } catch (Exception e) {
-                    Log.d(TAG, "isPortOpen() run()" + e);
-                }
-            });
-            thread.start();
-            thread.join();
-            return open.get();
-        } catch (Exception e) {
-            Log.d(TAG, "isPortOpen() " + e);
-        }
-        return false;
-    }
-
     public void connectToPublicServer(final PublicServer server) {
         final Settings settings = Settings.getInstance(this);
 
@@ -762,102 +732,6 @@ public class MumlaActivity extends AppCompatActivity implements
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        }
-    }
-
-    /**
-     * Updates the activity to represent the connection state of the given service.
-     * Will show reconnecting dialog if reconnecting, dismiss otherwise, etc.
-     * Basically, this service will do catch-up if the activity wasn't bound to
-     * receive
-     * connection state updates.
-     *
-     * @param service A bound IHumlaService.
-     */
-    private void updateConnectionState(IHumlaService service) {
-        if (mConnectingDialog != null)
-            mConnectingDialog.dismiss();
-        if (mErrorDialog != null)
-            mErrorDialog.dismiss();
-
-        switch (mService.getConnectionState()) {
-            case CONNECTING:
-                Server server = service.getTargetServer();
-                // SRV lookup is done later, so we no longer show the port in the connection
-                // progress dialog (and only the configured hostname)
-                mConnectingDialog = new MaterialAlertDialogBuilder(this)
-                        .setTitle(getString(R.string.connecting_to_server, server.getHost()) + (mSettings.isTorEnabled() ? " (Tor)" : ""))
-                        .setView(R.layout.dialog_progress)
-                        .setCancelable(true)
-                        .setOnCancelListener(dialog -> {
-                            mService.disconnect();
-                            Toast.makeText(MumlaActivity.this, R.string.cancelled,
-                                    Toast.LENGTH_SHORT).show();
-                        })
-                        .create();
-                mConnectingDialog.show();
-                break;
-            case CONNECTION_LOST:
-                // Only bother the user if the error hasn't already been shown.
-                if (getService() != null && !getService().isErrorShown()) {
-                    // TODO? bail out if service gone -- it is happening!
-                    if (getService() == null) {
-                        break;
-                    }
-                    MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(MumlaActivity.this);
-                    builder.setTitle(getString(R.string.connectionRefused) + (mSettings.isTorEnabled() ? " (Tor)" : ""));
-                    HumlaException error = getService().getConnectionError();
-                    if (error != null && mService.isReconnecting()) {
-                        builder.setMessage(error.getMessage() + "\n\n"
-                                + getString(R.string.attempting_reconnect,
-                                error.getCause() != null ? error.getCause().getMessage() : "unknown"));
-                        builder.setPositiveButton(R.string.cancel_reconnect, (dialog, which) -> {
-                            if (getService() != null) {
-                                getService().cancelReconnect();
-                                getService().markErrorShown();
-                            }
-                        });
-                    } else if (error != null &&
-                            error.getReason() == HumlaException.HumlaDisconnectReason.REJECT &&
-                            (error.getReject().getType() == Mumble.Reject.RejectType.WrongUserPW ||
-                                    error.getReject().getType() == Mumble.Reject.RejectType.WrongServerPW)) {
-                        final EditText passwordField = new EditText(this);
-                        passwordField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-                        passwordField.setHint(R.string.password);
-                        builder.setTitle(R.string.invalid_password);
-                        builder.setMessage(error.getMessage());
-                        builder.setView(passwordField);
-                        builder.setPositiveButton(R.string.reconnect, (dialog, which) -> {
-                            Server server1 = getService().getTargetServer();
-                            if (server1 == null) {
-                                return;
-                            }
-                            String password = passwordField.getText().toString();
-                            server1.setPassword(password);
-                            if (server1.isSaved()) {
-                                mDatabase.updateServer(server1);
-                            }
-                            connectToServer(server1);
-                        });
-                        builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> {
-                            if (getService() != null) {
-                                getService().markErrorShown();
-                            }
-                        });
-                    } else {
-                        String msg = error != null ? error.getMessage() : getString(R.string.unknown);
-                        builder.setMessage(msg);
-                        builder.setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                            if (getService() != null) {
-                                getService().markErrorShown();
-                            }
-                        });
-                    }
-                    builder.setCancelable(false);
-                    mErrorDialog = builder.show();
-                }
-                break;
-
         }
     }
 

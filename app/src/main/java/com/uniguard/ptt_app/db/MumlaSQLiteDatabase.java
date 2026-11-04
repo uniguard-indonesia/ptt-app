@@ -287,8 +287,11 @@ public class MumlaSQLiteDatabase extends SQLiteOpenHelper implements MumlaDataba
                 null,
                 null,
                 null);
-        c.moveToFirst();
-        return !c.isAfterLast();
+        try {
+            return c.moveToFirst();
+        } finally {
+            c.close();
+        }
     }
 
     public void removePinnedChannel(long serverId, int channelId) {
@@ -331,11 +334,13 @@ public class MumlaSQLiteDatabase extends SQLiteOpenHelper implements MumlaDataba
                 LOCAL_MUTE_SERVER + "=?",
                 new String[] { String.valueOf(serverId) },
                 null, null, null);
-        cursor.moveToNext();
         List<Integer> users = new ArrayList<Integer>();
-        while (!cursor.isAfterLast()) {
-            users.add(cursor.getInt(0));
-            cursor.moveToNext();
+        try {
+            while (cursor.moveToNext()) {
+                users.add(cursor.getInt(0));
+            }
+        } finally {
+            cursor.close();
         }
         return users;
     }
@@ -362,11 +367,13 @@ public class MumlaSQLiteDatabase extends SQLiteOpenHelper implements MumlaDataba
                 LOCAL_IGNORE_SERVER + "=?",
                 new String[] { String.valueOf(serverId) },
                 null, null, null);
-        cursor.moveToFirst();
         List<Integer> users = new ArrayList<Integer>();
-        while (!cursor.isAfterLast()) {
-            users.add(cursor.getInt(0));
-            cursor.moveToNext();
+        try {
+            while (cursor.moveToNext()) {
+                users.add(cursor.getInt(0));
+            }
+        } finally {
+            cursor.close();
         }
         return users;
     }

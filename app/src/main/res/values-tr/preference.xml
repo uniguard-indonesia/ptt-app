@@ -31,7 +31,6 @@
     <string name="hot_corner_none">Kapalı</string>
     <string name="inputMethodPtt">Bas konuş</string>
     <string name="hot_corner_bottom_right">sağ alt ↘</string>
-    <string name="acknowledgements">Katkıda bulunanlar</string>
     <string name="audioInputMethod">İletim modu</string>
     <string name="detectionThreshold">Algılama eşiği</string>
     <string name="pttKey">Bas konuş tuşu</string>
@@ -71,15 +70,12 @@
     <string name="pref_export_certificate_summary">Harici depolama alanına dışa aktarın.</string>
     <string name="pref_show_user_count">Kanal kullanıcı sayısını göster</string>
     <string name="pref_show_user_count_summary">Kanal alt ağaçlarındaki kullanıcı sayısını gösterir.</string>
-    <string name="acknowledgementsSum">Mumla\'ya kimin katkıda bulunduğunu görün (web bağlantısı)</string>
-    <string name="licenses">Lisanslar</string>
     <string name="audioInputMethodSum">Ses iletimi nasıl etkinleştirilir.</string>
     <string name="audioInputVolumeSum">Sesi normalleştirmek için seviye.</string>
     <string name="detectionThresholdSum">Sesi algılamak için en düşük ses seviyesi (iletim modu \"Ses etkinliği\" olduğunda).</string>
     <string name="pttKeySum">Sesi iletmek için fiziksel bir düğme kullanın.</string>
     <string name="hotCorner">Bas konuş köşesi</string>
     <string name="hotCornerSum">Android genelinde sesi iletmek için bir ekran köşesine basın.</string>
-    <string name="themeSum">Uygulamanın görünümünü değiştirin.</string>
     <string name="audio">Ses</string>
     <string name="audioSampleRate">Giriş örnekleme hızı</string>
     <string name="audioSampleRateSum">Tercih edilen ses örnekleme hızı. Bazı aygıtlar daha az hızı destekler.</string>

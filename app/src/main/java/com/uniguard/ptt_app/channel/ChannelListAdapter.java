@@ -172,7 +172,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             if (mShowChannelUserCount) {
                 cvh.mChannelUserCount.setVisibility(View.VISIBLE);
                 int userCount = channel.getSubchannelUserCount();
-                cvh.mChannelUserCount.setText(String.format("%d", userCount));
+                cvh.mChannelUserCount.setText(String.valueOf(userCount));
             } else {
                 cvh.mChannelUserCount.setVisibility(View.GONE);
             }

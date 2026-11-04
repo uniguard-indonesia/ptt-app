@@ -43,6 +43,7 @@
         android:showDividers="middle">
 
         <ImageButton
+            android:contentDescription="@string/send_image"
             android:id="@+id/chatImageSend"
             android:layout_width="48dp"
             android:layout_height="match_parent"
@@ -71,6 +72,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <ImageButton
+            android:contentDescription="@string/send"
             android:id="@+id/chatTextSend"
             android:layout_width="48dp"
             android:layout_height="match_parent"

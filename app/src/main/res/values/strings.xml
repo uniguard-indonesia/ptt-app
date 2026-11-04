@@ -23,12 +23,9 @@
     <string name="drawer_close">Close Drawer</string>
     <string name="drawer_not_connected">Not Connected</string>
     <string name="drawer_server">All Channels</string>
-    <string name="drawer_tokens">Access Tokens</string>
     <string name="drawer_pinned">Pinned Channels</string>
     <string name="drawer_header_servers">Servers</string>
     <string name="drawer_favorites">Favorites</string>
-    <string name="drawer_public">Public Servers</string>
-    <string name="drawer_logout">Logout</string>
 
     <!-- Chat formatting -->
     <string name="chat_message_to">%1$s → %2$s</string>
@@ -80,13 +77,11 @@
     <string name="server_match_description">PTT UNIGUARD can automatically find you an empty server, optimizing for location, version, and latency.</string>
 
     <!-- Common -->
-    <string name="no_servers">Press \'Add\' from the action bar to add a server first.</string>
     <string name="server_password">Password</string>
     <string name="server_username">Username</string>
     <string name="server_port">Port</string>
     <string name="server_host">Address</string>
     <string name="server_label">Label</string>
-    <string name="connecting">Connecting</string>
     <string name="connecting_to_server">Connecting to %s…</string>
     <string name="ptt">Push-to-talk</string>
     <string name="mute">Mute</string>
@@ -125,7 +120,6 @@
     <string name="offline">Offline</string>
     <string name="clearChat">Clear Chat</string>
     <string name="connected">Connected</string>
-    <string name="mumlaConnected">PTT UNIGUARD connected</string>
     <string name="mumlaConnecting">PTT UNIGUARD connecting…</string>
     <string name="mumlaDisconnected">PTT UNIGUARD disconnected</string>
     <string name="channel">Channel</string>
@@ -159,13 +153,9 @@
     <string name="channel_add">Add Channel</string>
     <string name="tts_failed">Could not start TTS</string>
     <string name="mumble_url_parse_failed">Mumble URL is not valid.</string>
-    <string name="first_run_generate_certificate_title">Welcome to PTT UNIGUARD.</string>
-    <string name="first_run_generate_certificate">Generating a certificate is highly recommended, and necessary for connection to some servers.</string>
-    <string name="generate">Generate</string>
     <string name="invalid_password">Wrong password.</string>
     <string name="send_message">Send message</string>
     <string name="channel_menu_view_description">View Description</string>
-    <string name="untrusted_certificate">Untrusted Certificate</string>
     <string name="allow">Allow</string>
     <string name="trust_added">Added certificate to trust store</string>
     <string name="trust_add_failed">Could not add certificate to trust store.</string>
@@ -180,7 +170,6 @@
     <string name="attempting_reconnect">Error: %s.\n\nReconnecting…</string>
     <string name="change_requires_reconnect">Reconnect to use new settings.</string>
     <string name="no_certificate">No Certificate</string>
-    <string name="certificates">Certificates</string>
     <string name="decrypt_certificate">Decrypt Certificate</string>
     <string name="password">Password</string>
     <string name="invalid_certificate">Invalid certificate could not be loaded.</string>
@@ -203,7 +192,6 @@
     <string name="orbot_not_installed">The Orbot app is not installed. Not using Tor.</string>
     <string name="orbot_tor_failed">Could not connect to local Tor proxy on port %d (SOCKS).\n\nPlease ensure the Orbot app is running.</string>
     <string name="default_">Default</string>
-    <string name="donation_thanks">Thank you for the donation.</string>
     <string name="image_confirm_send">Send this image?</string>
 
     <plurals name="search_channel_users">
@@ -221,7 +209,6 @@
     <string name="logout_no">Cancel</string>
     <string name="map_type">Map Type</string>
 
-    <string name="username">Username</string>
     <string name="email">Email</string>
     <string name="login">Login</string>
     <string name="maps">Maps</string>
@@ -247,7 +234,6 @@
     <string name="permission_required_start_service">Please grant permission to start the service</string>
     <string name="logout_success">Successfully logged out</string>
     <string name="storage_permission_denied">Permission denied to read storage</string>
-    <string name="permission_denied">Permission denied</string>
     <string name="mock_location_panel_message">Please turn off your mock location or fake GPS</string>
     <plurals name="maps_user_count">
         <item quantity="one">%d user</item>
@@ -265,6 +251,9 @@
     <string name="permission_location_settings">Location access is turned off. You can enable it in the app settings to share your position.</string>
     <string name="permission_open_settings">Open settings</string>
     <string name="update_downloaded">Update downloaded. Restarting app…</string>
+    <string name="send_image">Send image</string>
+    <string name="send">Send</string>
+    <string name="resize_overlay">Resize overlay</string>
     <string name="join_channel">Join channel</string>
     <string name="login_subtitle">Sign in to continue</string>
     <string name="login_email_required">Email is required</string>
@@ -281,9 +270,5 @@
     <string name="redownload_certificate_confirm">Download the certificate again and replace the current one?</string>
 
     <string name="authorization_certificate">Authorization Certificate</string>
-    <string name="user_details">User Details</string>
-    <string name="timezone_code">Timezone Code</string>
-    <string name="latitude">Latitude</string>
-    <string name="longitude">Longitude</string>
     <string name="last_seen">Last Seen</string>
 </resources>

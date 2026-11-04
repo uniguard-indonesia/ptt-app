@@ -30,13 +30,11 @@
     <string name="mute">Forstum</string>
     <string name="ptt">Trykk for å snakke</string>
     <string name="connecting_to_server">Kobler til %s …</string>
-    <string name="connecting">Kobler til</string>
     <string name="server_label">Etikett</string>
     <string name="server_host">Adresse</string>
     <string name="server_port">Port</string>
     <string name="server_username">Brukernavn</string>
     <string name="server_password">Passord</string>
-    <string name="no_servers">Trykk «Legg til» fra handlingsfeltet for å legge til en tjener først.</string>
     <string name="server_match_description">Mumla kan automatisk finne deg en tom tjener, optimalisere for plassering, versjon, og latens.</string>
     <string name="server_match_info">Navn: %1$s
 \nVert: %2$s:%3$d
@@ -62,7 +60,6 @@
         <item quantity="one">%d bruker</item>
         <item quantity="other">%d brukere</item>
     </plurals>
-    <string name="donation_thanks">Takk for din donasjon.</string>
     <string name="default_">Forvalg</string>
     <string name="orbot_tor_failed">Kunne ikke koble til lokal Tor-mellomtjener på port %d (SOCKS).
 \n
@@ -86,7 +83,6 @@
     <string name="invalid_certificate">Ugyldig sertifikat, kunne ikke laste det inn.</string>
     <string name="password">Passord</string>
     <string name="decrypt_certificate">Dekrypter sertifikat</string>
-    <string name="certificates">Sertifikater</string>
     <string name="no_certificate">Inget sertifikat</string>
     <string name="change_requires_reconnect">Koble til igjen for at endringene skal tre i effekt.</string>
     <string name="attempting_reconnect">Feil: %s
@@ -116,13 +112,9 @@
     <string name="trust_add_failed">Kunne ikke legge til sertifikat i tillitsbunken.</string>
     <string name="trust_added">Sertifikat lagt til i tillitsbunken</string>
     <string name="allow">Tillat</string>
-    <string name="untrusted_certificate">Ubetrodd sertifikat</string>
     <string name="channel_menu_view_description">Vis beskrivelse</string>
     <string name="send_message">Send melding</string>
     <string name="invalid_password">Feil passord.</string>
-    <string name="generate">Generer</string>
-    <string name="first_run_generate_certificate">Generering av sertifikat anbefales sterkt, og er påkrevd for tilkobling til noen tjenere.</string>
-    <string name="first_run_generate_certificate_title">Velkommen</string>
     <string name="mumble_url_parse_failed">Mumble-nettadressen er ugyldig.</string>
     <string name="tts_failed">Kunne ikke start knapp for snakking</string>
     <string name="channel_add">Legg til kanal</string>
@@ -157,7 +149,6 @@
     <string name="channel">Kanal</string>
     <string name="mumlaDisconnected">Mumla er frakoblet</string>
     <string name="mumlaConnecting">Mumla kobler til …</string>
-    <string name="mumlaConnected">Mumla er tilkoblet</string>
     <string name="connected">Tilkoblet</string>
     <string name="clearChat">Tøm sludring</string>
     <string name="offline">Frakoblet</string>
@@ -188,13 +179,10 @@
     <string name="user_menu_ban">Bannlys</string>
     <string name="user_menu_kick">Kast ut</string>
     <string name="chat_message_tts_short_link">(Lenke til %1$s)</string>
-    <string name="drawer_logout">Logg ut</string>
     <string name="chat_message_to">%1$s → %2$s</string>
-    <string name="drawer_public">Offentlige tjenere</string>
     <string name="drawer_favorites">Favoritter</string>
     <string name="drawer_header_servers">Tjenere</string>
     <string name="drawer_pinned">Festede kanaler</string>
-    <string name="drawer_tokens">Tilgangssymboler</string>
     <string name="drawer_server">Alle kanaler</string>
     <string name="drawer_not_connected">Ikke tilkoblet</string>
     <string name="drawer_close">Lukk skuff</string>

@@ -12,7 +12,6 @@
         <item quantity="few">%d uživatelé</item>
         <item quantity="other">%d uživatelů</item>
     </plurals>
-    <string name="donation_thanks">Děkujeme vám za váš dar.</string>
     <string name="default_">Výchozí</string>
     <string name="orbot_tor_failed">Nepodařilo se připojit k místnímu Tor proxy serveru na portu %d (SOCKS).
 \n
@@ -36,7 +35,6 @@
     <string name="invalid_certificate">Neplatný certifikát nelze načíst.</string>
     <string name="password">Heslo</string>
     <string name="decrypt_certificate">Dešifrovat certifikát</string>
-    <string name="certificates">Certifikáty</string>
     <string name="no_certificate">Žádný certifikát</string>
     <string name="change_requires_reconnect">Pro použití nových nastavení se znovu připojte.</string>
     <string name="attempting_reconnect">Chyba: %s.
@@ -66,13 +64,9 @@
     <string name="trust_add_failed">Nepodařilo se přidat certifikát do úložiště důvěryhodných certifikátů.</string>
     <string name="trust_added">Certifikát přidán do úložiště důvěryhodných certifikátů</string>
     <string name="allow">Povolit</string>
-    <string name="untrusted_certificate">Nedůvěryhodný certifikát</string>
     <string name="channel_menu_view_description">Zobrazit popis</string>
     <string name="send_message">Odeslat zprávu</string>
     <string name="invalid_password">Nesprávné heslo.</string>
-    <string name="generate">Vygenerovat</string>
-    <string name="first_run_generate_certificate">Generování certifikátu se důrazně doporučuje a je nezbytné pro připojení k některým serverům.</string>
-    <string name="first_run_generate_certificate_title">Vítejte v Mumla.</string>
     <string name="mumble_url_parse_failed">Adresa URL služby Mumble není platná.</string>
     <string name="tts_failed">Nelze spustit převodník textu na řeč</string>
     <string name="channel_add">Přidat kanál</string>
@@ -107,7 +101,6 @@
     <string name="channel">Kanál</string>
     <string name="mumlaDisconnected">Mumla odpojen</string>
     <string name="mumlaConnecting">Mumla se připojuje…</string>
-    <string name="mumlaConnected">Mumla připojen</string>
     <string name="connected">Připojeno</string>
     <string name="clearChat">Vyčistit chat</string>
     <string name="offline">Offline</string>
@@ -144,13 +137,11 @@
     <string name="mute">Ztlumit</string>
     <string name="ptt">Mluvení při stisku tlačítka</string>
     <string name="connecting_to_server">Připojování na %s…</string>
-    <string name="connecting">Připojování</string>
     <string name="server_label">Popisek</string>
     <string name="server_host">Adresa</string>
     <string name="server_port">Port</string>
     <string name="server_username">Uživatelské jméno</string>
     <string name="server_password">Heslo</string>
-    <string name="no_servers">Stiskněte „Přidat“ v horním panelu pro přidání serveru.</string>
     <string name="server_match_description">Mumla pro vás automaticky může najít prázdný server s optimální lokací, verzí a latencí.</string>
     <string name="server_match_info">Jméno: %1$s
 \nHost: %2$s:%3$d
@@ -184,7 +175,6 @@
     <string name="drawer_favorites">Oblíbené</string>
     <string name="drawer_header_servers">Servery</string>
     <string name="drawer_pinned">Připnuté kanály</string>
-    <string name="drawer_tokens">Přístupové tokeny</string>
     <string name="drawer_server">Všechny kanály</string>
     <string name="drawer_not_connected">Nepřipojeno</string>
     <string name="drawer_close">Zavřít nabídku</string>
@@ -198,9 +188,7 @@
     <string name="user_menu_ban">Zabanovat</string>
     <string name="user_menu_kick">Vyhodit</string>
     <string name="chat_message_tts_short_link">(Odkaz na %1$s)</string>
-    <string name="drawer_logout">Odhlášení</string>
     <string name="chat_message_to">%1$s → %2$s</string>
-    <string name="drawer_public">Veřejné servery</string>
     <string name="image_confirm_send">Poslat obrázek\?</string>
     <string name="logout_title">Potvrzení odhlášení</string>
     <string name="logout_message">Opravdu se chcete odhlásit?</string>

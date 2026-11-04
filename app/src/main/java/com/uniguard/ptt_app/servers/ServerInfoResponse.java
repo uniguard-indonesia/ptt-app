@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.servers;
 
+import java.util.Locale;
 import java.nio.ByteBuffer;
 
 import com.uniguard.humla.model.Server;
@@ -78,7 +79,7 @@ public class ServerInfoResponse {
 
     public String getVersionString() {
         byte[] versionBytes = ByteBuffer.allocate(4).putInt(mVersion).array();
-        return String.format("%d.%d.%d", (int) versionBytes[1], (int) versionBytes[2], (int) versionBytes[3]);
+        return String.format(Locale.ROOT, "%d.%d.%d", (int) versionBytes[1], (int) versionBytes[2], (int) versionBytes[3]);
     }
 
     public int getCurrentUsers() {

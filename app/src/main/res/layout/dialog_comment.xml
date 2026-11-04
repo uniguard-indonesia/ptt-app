@@ -52,7 +52,9 @@
                 android:id="@+id/comment_edit"
                 android:layout_width="320dp"
                 android:layout_height="300dp"
-                android:gravity="top|left"
+                android:gravity="top|start"
+                android:importantForAutofill="no"
+                android:contentDescription="@string/comment_edit_source"
                 android:inputType="textMultiLine|textNoSuggestions" />
         </LinearLayout>
     </FrameLayout>

@@ -2,8 +2,6 @@
 <resources>
     <string name="hot_corner_none">Av</string>
     <string name="about">Om</string>
-    <string name="acknowledgementsSum">Se vem som har bidragit till Mumla (webblänk)</string>
-    <string name="acknowledgements">Medverkande</string>
     <string name="voiceActivitySettings">Inställningar för röstaktivering</string>
     <string name="certificateGenerate">Generera certifikat</string>
     <string name="pttSettings">Inställningar för Push-to-talk</string>
@@ -11,13 +9,11 @@
     <string name="hidePtt">Dölj Push-to-talk-knappen</string>
     <string name="useTts">Text-till-tal</string>
     <string name="inputMethodPtt">Push-to-talk</string>
-    <string name="licenses">Licenser</string>
     <string name="authentication">Autentisering</string>
     <string name="audioInputVolume">Mikrofonvolym</string>
     <string name="audioInputVolumeSum">Nivå att normalisera ljudet till.</string>
     <string name="pttKeySum">Ställer in en fysisk knapp för initiering av ljudöverföring.</string>
     <string name="appearance">Utseende</string>
-    <string name="themeSum">Ändra appens utseende.</string>
     <string name="theme">Tema</string>
     <string name="forceTcp">Endast TCP</string>
     <string name="audio">Ljud</string>

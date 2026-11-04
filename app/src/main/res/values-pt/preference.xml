@@ -12,11 +12,8 @@
     <string name="certificateGenerate">Gerar certificado</string>
     <string name="audioSampleRateSum">Define a taxa preferencial de amostragem de áudio. Alguns dispositivos suportam menos taxas.</string>
     <string name="audioInputVolumeSum">Nível para normalizar o áudio.</string>
-    <string name="licenses">Licenças</string>
-    <string name="themeSum">Muda o visual do aplicativo.</string>
     <string name="pttSettings">Configurações do Pressione para falar</string>
     <string name="theme_dark">Escuro</string>
-    <string name="acknowledgements">Contribuidores</string>
     <string name="loadImages">Imagens externas</string>
     <string name="forceTcp">Usar apenas TCP</string>
     <string name="pref_show_user_count">Mostrar contador de usuários no canal</string>
@@ -63,7 +60,6 @@
     <string name="hidePttSum">Útil apenas se você utiliza um botão físico ou o recurso Canto do Pressione para falar.</string>
     <string name="shortTtsMessagesSum">Reduz o tamanho das mensagens lendo apenas os nomes de domínio dos links.</string>
     <string name="forceTcpSum">Desativa o protocolo UDP para comunicação.</string>
-    <string name="acknowledgementsSum">Veja quem contribuiu para o Mumla (link da web)</string>
     <string name="general">Geral</string>
     <string name="pttKey">Botão do Pressione para falar</string>
     <string name="pttSound">Som do Pressione para falar</string>

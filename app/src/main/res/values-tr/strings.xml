@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="drawer_public">Genel Sunucular</string>
     <string name="drawer_favorites">Sık Kullanılanlar</string>
     <string name="drawer_header_servers">Sunucular</string>
     <string name="drawer_server">Tüm Kanallar</string>
@@ -16,7 +15,6 @@
         <item quantity="one">%d kullanıcı</item>
         <item quantity="other">%d kullanıcı</item>
     </plurals>
-    <string name="donation_thanks">Bağış için teşekkürler.</string>
     <string name="default_">Öntanımlı</string>
     <string name="orbot_tor_failed">%d bağlantı noktasındaki yerel Tor vekil sunucusuna (SOCKS) bağlanılamadı.
 \n
@@ -40,7 +38,6 @@
     <string name="invalid_certificate">Geçersiz sertifika yüklenemedi.</string>
     <string name="password">Parola</string>
     <string name="decrypt_certificate">Sertifikanın Şifresini Çöz</string>
-    <string name="certificates">Sertifikalar</string>
     <string name="no_certificate">Sertifika Yok</string>
     <string name="change_requires_reconnect">Yeni ayarları kullanmak için yeniden bağlanın.</string>
     <string name="attempting_reconnect">Hata: %s.
@@ -70,13 +67,9 @@
     <string name="trust_add_failed">Sertifika güven deposuna eklenemedi.</string>
     <string name="trust_added">Sertifika güven deposuna eklendi</string>
     <string name="allow">İzin Ver</string>
-    <string name="untrusted_certificate">Güvenilmeyen Sertifika</string>
     <string name="channel_menu_view_description">Açıklamayı Görüntüle</string>
     <string name="send_message">Mesaj gönder</string>
     <string name="invalid_password">Yanlış parola.</string>
-    <string name="generate">Oluştur</string>
-    <string name="first_run_generate_certificate">Sertifika oluşturulması şiddetle tavsiye edilir ve bazı sunuculara bağlanmak için gereklidir.</string>
-    <string name="first_run_generate_certificate_title">Mumla\'ya hoş geldiniz.</string>
     <string name="mumble_url_parse_failed">Mumble URL\'si geçerli değil.</string>
     <string name="tts_failed">TTS başlatılamadı</string>
     <string name="channel_add">Kanal Ekle</string>
@@ -110,7 +103,6 @@
     <string name="channel">Kanal</string>
     <string name="mumlaDisconnected">Mumla bağlantısı kesildi</string>
     <string name="mumlaConnecting">Mumla bağlanıyor…</string>
-    <string name="mumlaConnected">Mumla bağlandı</string>
     <string name="connected">Bağlandı</string>
     <string name="clearChat">Sohbeti Temizle</string>
     <string name="offline">Çevrim dışı</string>
@@ -146,13 +138,11 @@
     <string name="mute">Sesini Kapat</string>
     <string name="ptt">Bas konuş</string>
     <string name="connecting_to_server">%s ile bağlantı kuruluyor…</string>
-    <string name="connecting">Bağlanıyor</string>
     <string name="server_label">Etiket</string>
     <string name="server_host">Adres</string>
     <string name="server_port">Bağlantı Noktası</string>
     <string name="server_username">Kullanıcı Adı</string>
     <string name="server_password">Parola</string>
-    <string name="no_servers">Önce bir sunucu eklemek için eylem çubuğundan \'Ekle\' düğmesine basın.</string>
     <string name="server_match_description">Mumla konuma, sürüme ve gecikmeye göre sizin için en iyi boş sunucuyu otomatik olarak bulabilir.</string>
     <string name="chat_message_tts_short_link">(%1$s için bağlantı)</string>
     <string name="perm_denied">İzin reddedildi.</string>
@@ -195,10 +185,8 @@
     <string name="user_menu_mute">Sesini Kapat</string>
     <string name="user_menu_ban">Yasakla</string>
     <string name="user_menu_kick">At</string>
-    <string name="drawer_logout">Oturumu Kapat</string>
     <string name="chat_message_to">%1$s → %2$s</string>
     <string name="drawer_pinned">Sabitlenen Kanallar</string>
-    <string name="drawer_tokens">Erişim Belirteçleri</string>
     <string name="image_confirm_send">Bu resim gönderilsin mi\?</string>
     <string name="grant_perm_notifications">Lütfen bildirim gönderme izni verin.</string>
     <string name="no_ptt_key">Tuş Yok</string>

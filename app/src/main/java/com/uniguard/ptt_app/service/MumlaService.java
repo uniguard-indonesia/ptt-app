@@ -19,9 +19,6 @@ package com.uniguard.ptt_app.service;
 
 import android.annotation.SuppressLint;
 import androidx.core.content.ContextCompat;
-import com.uniguard.ptt_app.network.ApiCallback;
-import com.uniguard.ptt_app.network.ApiError;
-import androidx.annotation.NonNull;
 
 import android.content.BroadcastReceiver;
 import android.content.Intent;
@@ -46,17 +43,9 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 import com.uniguard.humla.Constants;
 import com.uniguard.humla.HumlaService;
@@ -71,10 +60,8 @@ import com.uniguard.humla.util.HumlaException;
 import com.uniguard.humla.util.HumlaObserver;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.Settings;
-import com.uniguard.ptt_app.data.models.response.ActivityResponse;
 import com.uniguard.ptt_app.service.ipc.TalkBroadcastReceiver;
 import com.uniguard.ptt_app.util.HtmlUtils;
-import com.uniguard.ptt_app.repository.UserRepository;
 
 /**
  * An extension of the Humla service with some added Mumla-exclusive
@@ -147,11 +134,8 @@ public class MumlaService extends HumlaService implements
 
     private BroadcastReceiver mTalkReceiver;
 
-    private FileOutputStream mRecordOutputStream;
-    private String mRecordFilename;
-    private AudioHandler mAudioHandler;
+    private VoiceNoteRecorder mVoiceNotes;
     private SharedPreferences mPreferences;
-    private UserRepository mUserRepository;
 
     private final HumlaObserver mObserver = new HumlaObserver() {
         @Override
@@ -347,8 +331,8 @@ public class MumlaService extends HumlaService implements
         mPTTSoundEnabled = mSettings.isPttSoundEnabled();
         mShortTtsMessagesEnabled = mSettings.isShortTextToSpeechMessagesEnabled();
         mPreferences = PreferenceManager.getDefaultSharedPreferences(this);
+        mVoiceNotes = new VoiceNoteRecorder(this); // needs the base context, so not a field initializer
         mPreferences.registerOnSharedPreferenceChangeListener(this);
-        mUserRepository = new UserRepository();
 
         // Manually set theme to style overlay views
         // XML <application> theme does NOT do this!
@@ -547,11 +531,14 @@ public class MumlaService extends HumlaService implements
         }
     }
 
+    /** Safety net so a missed release cannot keep the screen off forever. */
+    private static final long PROXIMITY_LOCK_TIMEOUT_MS = 12 * 60 * 60 * 1000L;
+
     private void setProximitySensorOn(boolean on) {
         if (on) {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             mProximityLock = pm.newWakeLock(PROXIMITY_SCREEN_OFF_WAKE_LOCK, "Mumla:Proximity");
-            mProximityLock.acquire();
+            mProximityLock.acquire(PROXIMITY_LOCK_TIMEOUT_MS);
         } else {
             if (mProximityLock != null)
                 mProximityLock.release();
@@ -591,15 +578,13 @@ public class MumlaService extends HumlaService implements
         }
 
         if (!mChannelOverlay.isShown()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (!android.provider.Settings.canDrawOverlays(getApplicationContext())) {
-                    Intent showSetting = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            Uri.parse("package:" + getPackageName()));
-                    showSetting.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(showSetting);
-                    Toast.makeText(this, R.string.grant_perm_draw_over_apps, Toast.LENGTH_LONG).show();
-                    return;
-                }
+            if (!android.provider.Settings.canDrawOverlays(getApplicationContext())) {
+                Intent showSetting = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName()));
+                showSetting.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(showSetting);
+                Toast.makeText(this, R.string.grant_perm_draw_over_apps, Toast.LENGTH_LONG).show();
+                return;
             }
             mChannelOverlay.show();
         } else {
@@ -670,7 +655,7 @@ public class MumlaService extends HumlaService implements
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
             if (!mSettings.isPushToTalkToggle() && !isTalking()) {
                 setTalkingState(true); // Start talking
-                startRecording(); // Start recording
+                mVoiceNotes.start(getAudioHandler());
             }
         }
     }
@@ -694,7 +679,7 @@ public class MumlaService extends HumlaService implements
                 playPttSound(R.raw.ptt_sound); // 🔇 MIC OFF
 
                 setTalkingState(false);
-                stopRecording();
+                mVoiceNotes.stopAndUpload();
             }
         }
     }
@@ -777,136 +762,4 @@ public class MumlaService extends HumlaService implements
             mp.start();
         }
     }
-
-    private void startRecording() {
-        String name = mPreferences.getString(com.uniguard.ptt_app.Constants.PREF_NAME, null);
-        String timestamp = new SimpleDateFormat(
-                "yyyyMMdd_HHmmss",
-                Locale.US
-        ).format(new Date());
-
-        mRecordFilename = name + "_" + timestamp + ".wav";
-
-        try {
-            File file = new File(getExternalFilesDir(null), mRecordFilename);
-            Log.d(TAG, "Creating file at: " + file.getAbsolutePath());
-            mRecordOutputStream = new FileOutputStream(file);
-
-            // Write WAV header
-            writeWavHeader(mRecordOutputStream, 0, 0, 48000 * 2 * 16 / 8);
-
-            mAudioHandler = getAudioHandler();
-            if (mAudioHandler != null) {
-                mAudioHandler.setRecordListener((frame, frameSize) -> {
-                    try {
-                        if (mRecordOutputStream != null) {
-                            byte[] bytes = new byte[frame.length * 2];
-                            ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(frame);
-                            mRecordOutputStream.write(bytes);
-                        }
-                    } catch (IOException e) {
-                        Log.e(TAG, "Error writing audio data", e);
-                    }
-                });
-                mAudioHandler.startFileRecording();
-                Log.d(TAG, "Started file recording");
-            } else {
-                Log.e(TAG, "AudioHandler is null");
-            }
-        } catch (IOException e) {
-            Log.e(TAG, "Error starting recording", e);
-        }
-    }
-
-    private void stopRecording() {
-        if (mAudioHandler != null) {
-            mAudioHandler.stopFileRecording();
-            mAudioHandler.setRecordListener(null);
-            Log.d(TAG, "Stopped file recording");
-        }
-
-        try {
-            if (mRecordOutputStream != null) {
-                // Get final file size
-                long totalAudioLen = mRecordOutputStream.getChannel().size() - 44;
-                long totalDataLen = totalAudioLen + 36;
-                long byteRate = 16 * 48000 / 8;
-
-                // Rewrite WAV header with correct values
-                mRecordOutputStream.getChannel().position(0);
-                writeWavHeader(mRecordOutputStream, totalAudioLen, totalDataLen, byteRate);
-
-                mRecordOutputStream.close();
-                mRecordOutputStream = null;
-
-                // Send file to server
-                File file = new File(getExternalFilesDir(null), mRecordFilename);
-                if (file.exists()) {
-                    Log.d(TAG, "File exists, size: " + file.length() + " bytes");
-                    String token = mPreferences.getString(com.uniguard.ptt_app.Constants.PREF_TOKEN, null);
-                    if (token == null) {
-                        Log.e(TAG, "Token is null, cannot upload file");
-                        return;
-                    }
-                    mUserRepository.postActivity(
-                            "Saving voice note",
-                            file,
-                            new ApiCallback<ActivityResponse>() {
-                                @Override
-                                public void onSuccess(@NonNull ActivityResponse response) {
-                                    Log.d(TAG, "File uploaded successfully");
-                                    if (file.delete()) {
-                                        Log.d(TAG, "Voice record file deleted successfully");
-                                    } else {
-                                        Log.e(TAG, "Failed to delete voice record file");
-                                    }
-                                }
-
-                                @Override
-                                public void onError(@NonNull ApiError t) {
-                                    Log.e(TAG, "Failed to post activity: " + t.getMessage(), t);
-                                }
-                            }
-                    );
-                } else {
-                    Log.e(TAG, "File does not exist: " + file.getAbsolutePath());
-                }
-            }
-        } catch (IOException e) {
-            Log.e(TAG, "Error stopping recording", e);
-        }
-    }
-
-    private void writeWavHeader(FileOutputStream out, long totalAudioLen, long totalDataLen, long byteRate) throws IOException {
-        byte[] header = new byte[44];
-        // RIFF/WAVE header
-        header[0] = 'R'; header[1] = 'I'; header[2] = 'F'; header[3] = 'F';
-        header[4] = (byte) (totalDataLen & 0xff);
-        header[5] = (byte) ((totalDataLen >> 8) & 0xff);
-        header[6] = (byte) ((totalDataLen >> 16) & 0xff);
-        header[7] = (byte) ((totalDataLen >> 24) & 0xff);
-        header[8] = 'W'; header[9] = 'A'; header[10] = 'V'; header[11] = 'E';
-        header[12] = 'f'; header[13] = 'm'; header[14] = 't'; header[15] = ' ';
-        header[16] = 16; header[17] = 0; header[18] = 0; header[19] = 0;
-        header[20] = 1; header[21] = 0;
-        header[22] = (byte) 1; header[23] = 0;
-        header[24] = (byte) (48000 & 0xff);
-        header[25] = (byte) ((48000 >> 8) & 0xff);
-        header[26] = (byte) ((48000 >> 16) & 0xff);
-        header[27] = (byte) ((48000 >> 24) & 0xff);
-        header[28] = (byte) (byteRate & 0xff);
-        header[29] = (byte) ((byteRate >> 8) & 0xff);
-        header[30] = (byte) ((byteRate >> 16) & 0xff);
-        header[31] = (byte) ((byteRate >> 24) & 0xff);
-        header[32] = (byte) (2 * 16 / 8);
-        header[33] = 0;
-        header[34] = 16; header[35] = 0;
-        header[36] = 'd'; header[37] = 'a'; header[38] = 't'; header[39] = 'a';
-        header[40] = (byte) (totalAudioLen & 0xff);
-        header[41] = (byte) ((totalAudioLen >> 8) & 0xff);
-        header[42] = (byte) ((totalAudioLen >> 16) & 0xff);
-        header[43] = (byte) ((totalAudioLen >> 24) & 0xff);
-        out.write(header, 0, 44);
-    }
-
 }

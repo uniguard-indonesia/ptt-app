@@ -4,8 +4,6 @@
     <!--Hot corner-->
     <!--About-->
     <string name="about">Info su</string>
-    <string name="acknowledgementsSum">Vedi chi ha contribuito a Mumla (collegamento web)</string>
-    <string name="licenses">Licenze</string>
     <string name="authentication">Autenticazione</string>
     <string name="audioInputVolume">Volume microfono</string>
     <string name="general">Generale</string>
@@ -34,7 +32,6 @@
     <string name="hot_corner_none">Spento</string>
     <string name="hot_corner_bottom_left">↙ in basso a sinistra</string>
     <string name="inputMethodContinuous">Continuo</string>
-    <string name="acknowledgements">Contributori</string>
     <string name="theme_dark">Scuro</string>
     <string name="pttKey">Tasto push-to-talk</string>
     <string name="inputMethodPtt">Push-to-talk</string>
@@ -52,7 +49,6 @@
     <string name="pttKeySum">Usa un pulsante fisico per trasmettere l\'audio.</string>
     <string name="hotCornerSum">Premere un angolo schermo, in tutto Android, per trasmettere l\'audio.</string>
     <string name="appearance">Aspetto</string>
-    <string name="themeSum">Cambia l\'aspetto dell\'app.</string>
     <string name="defaultUsername">Nome utente predefinito</string>
     <string name="audioSampleRateSum">Frequenza di campionamento audio preferita. Alcuni dispositivi supportano meno frequenze.</string>
     <string name="defaultUsernameSum">Nome precompilato usato quando si aggiunge un server o ci si connette a un server pubblico.</string>

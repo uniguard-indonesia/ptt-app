@@ -14,9 +14,6 @@
     <string name="hot_corner_bottom_right">Unten rechts ↘</string>
     <!--About-->
     <string name="about">Über</string>
-    <string name="acknowledgements">Mitwirkende</string>
-    <string name="acknowledgementsSum">Sehen Sie, wer zu Mumla beigetragen hat (Weblink)</string>
-    <string name="licenses">Lizenzen</string>
     <string name="authentication">Authentifizierung</string>
     <string name="audioInputMethodSum">Wie die Audioübertragung aktiviert wird.</string>
     <string name="audioInputMethod">Sendemodus</string>
@@ -30,7 +27,6 @@
     <string name="hotCornerSum">Eine Bildschirmecke festlegen, welche App-Übergreifend als Zum Sprechen drücken-Taste verwendet werden kann.</string>
     <string name="general">Allgemein</string>
     <string name="appearance">Aussehen</string>
-    <string name="themeSum">Ändern Sie das Aussehen der App.</string>
     <string name="theme">Erscheinungsbild</string>
     <string name="advancedAudio">Erweiterte Audioeinstellungen</string>
     <string name="forceTcp">Nur TCP</string>

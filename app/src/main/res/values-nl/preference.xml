@@ -14,9 +14,6 @@
     <string name="hot_corner_bottom_right">Onderaan rechts ↘</string>
     <!--About-->
     <string name="about">Over</string>
-    <string name="acknowledgements">Bijdragers</string>
-    <string name="acknowledgementsSum">Bekijk wie tot Mumla heeft bijgedragen</string>
-    <string name="licenses">Licenties</string>
     <string name="authentication">Authenticatie</string>
     <string name="audioInputMethodSum">De methode van audio invoer.</string>
     <string name="audioInputMethod">Doorstuur methode</string>
@@ -30,7 +27,6 @@
     <string name="hotCornerSum">Een specifieke hoek van het scherm dat, wanneer ingedrukt, Push-to-talk activeert.</string>
     <string name="general">Algemeen</string>
     <string name="appearance">Uiterlijk</string>
-    <string name="themeSum">Verander het uiterlijk van de app.</string>
     <string name="theme">Thema</string>
     <string name="advancedAudio">Geavanceerd</string>
     <string name="forceTcp">Enkel TCP</string>

@@ -6,7 +6,6 @@
     <string name="mumlaDisconnected">Mumla desconectado</string>
     <string name="offline">Offline</string>
     <string name="online">Online</string>
-    <string name="mumlaConnected">Mumla conectado</string>
     <string name="connected">Conectado</string>
     <string name="clearChat">Limpar chat</string>
     <string name="messageToChannel">Enviar mensagem ao canal \'%s\'</string>
@@ -41,13 +40,11 @@
     <string name="mute">Silenciar</string>
     <string name="ptt">Pressionar-para-falar</string>
     <string name="connecting_to_server">Conectando-se à %s…</string>
-    <string name="connecting">Conectando</string>
     <string name="server_label">Etiqueta</string>
     <string name="server_host">Endereço</string>
     <string name="server_port">Porta</string>
     <string name="server_username">Nome de usuário</string>
     <string name="server_password">Senha</string>
-    <string name="no_servers">Você ainda não adicionou servidores. Pressione o botão \"Adicionar\" na barra de ações para começar.</string>
     <string name="server_match_description">Mumla pode procurar automaticamente um servidor vazio, otimizado para sua localização, versão e latência.</string>
     <string name="server_match_info">Nome: %1$s
 \nHost: %2$s:%3$d
@@ -88,18 +85,14 @@
     <string name="user_menu_ban">Banir</string>
     <string name="user_menu_kick">Expulsar</string>
     <string name="chat_message_tts_short_link">(Link para %1$s)</string>
-    <string name="drawer_logout">Terminar sessão</string>
     <string name="chat_message_to">%1$s → %2$s</string>
-    <string name="drawer_public">Servidores públicos</string>
     <string name="drawer_favorites">Favoritos</string>
     <string name="drawer_header_servers">Servidores</string>
     <string name="drawer_pinned">Canais fixados</string>
-    <string name="drawer_tokens">Tokens de acesso</string>
     <string name="drawer_server">Todos os canais</string>
     <string name="drawer_not_connected">Desconectado</string>
     <string name="drawer_close">Fechar barra de navegação</string>
     <string name="drawer_open">Abrir barra de navegação</string>
-    <string name="donation_thanks">Agradecemos sua doação.</string>
     <string name="server_info_version">%1$s (%2$s)</string>
     <plurals name="notification_unread_many">
         <item quantity="one">%d nova mensagem</item>
@@ -132,7 +125,6 @@
     <string name="invalid_certificate">Certificado inválido não pôde ser carregado.</string>
     <string name="password">Senha</string>
     <string name="decrypt_certificate">Descriptografar certificado</string>
-    <string name="certificates">Certificados</string>
     <string name="no_certificate">Sem certificado</string>
     <string name="change_requires_reconnect">Reconecte-se para usar as novas configurações.</string>
     <string name="attempting_reconnect">Erro: %s.
@@ -162,13 +154,9 @@
     <string name="trust_add_failed">Não foi possível adicionar o certificado para a lista de certificados confiáveis.</string>
     <string name="trust_added">Certificado adicionado à lista de certificados confiáveis</string>
     <string name="allow">Permitir</string>
-    <string name="untrusted_certificate">Certificado não confiável</string>
     <string name="channel_menu_view_description">Ver descrição</string>
     <string name="send_message">Enviar mensagem</string>
     <string name="invalid_password">Senha incorreta.</string>
-    <string name="generate">Gerar</string>
-    <string name="first_run_generate_certificate">Gerar um certificado é altamente recomendado e necessário para se conectar em alguns servidores.</string>
-    <string name="first_run_generate_certificate_title">Bem-vindo(a) ao Mumla.</string>
     <string name="mumble_url_parse_failed">URL Mumble inválida.</string>
     <string name="tts_failed">Não foi possível iniciar o Texto-para-voz</string>
     <string name="channel_add">Adicionar canal</string>

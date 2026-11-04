@@ -172,7 +172,7 @@ public class ChannelSearchProvider extends ContentProvider {
         }
         for (IUser user : root.getUsers()) {
             if (user != null && user.getName() != null
-                    && user.getName().toLowerCase().contains(str.toLowerCase())) {
+                    && user.getName().toLowerCase(Locale.ROOT).contains(str.toLowerCase(Locale.ROOT))) {
                 users.add(user);
             }
         }
@@ -205,7 +205,7 @@ public class ChannelSearchProvider extends ContentProvider {
             return;
         }
 
-        if (root.getName().toLowerCase().contains(str.toLowerCase())) {
+        if (root.getName().toLowerCase(Locale.ROOT).contains(str.toLowerCase(Locale.ROOT))) {
             channels.add(root);
         }
 

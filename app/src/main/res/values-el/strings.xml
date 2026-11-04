@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="drawer_tokens">Στοιχεία πρόσβασης</string>
     <string name="drawer_pinned">Καρφιτσωμένα κανάλια</string>
     <string name="drawer_header_servers">Διακομιστές</string>
     <string name="drawer_favorites">Αγαπημένα</string>
@@ -35,12 +34,10 @@
 \nΧώρα: %7$s
 \nΚαθυστέρηση: %8$d ms</string>
     <string name="server_match_description">Το Mumla μπορεί να βρει αυτόματα έναν κενό διακομιστή, βελτιστοποιώντας την τοποθεσία, την έκδοση και την καθυστέρηση.</string>
-    <string name="no_servers">Πατήστε \'Προσθήκη\' από τη γραμμή δράσης για να προσθέσετε πρώτα ένα διακομιστή.</string>
     <string name="server_password">Κωδικός πρόσβασης</string>
     <string name="server_username">Όνομα χρήστη</string>
     <string name="server_port">Θύρα</string>
     <string name="server_host">Διεύθυνση</string>
-    <string name="connecting">Σύνδεση σε εξέλιξη</string>
     <string name="connecting_to_server">Γίνετε σύνδεση με %s…</string>
     <string name="ptt">Πίεση-πλήκτρου-για-ομιλία</string>
     <string name="mute">φίμωση</string>
@@ -68,7 +65,6 @@
     <string name="messageToChannel">Πληκτρολογήστε ένα μήνυμα στο κανάλι \'%s\'</string>
     <string name="online">Συνδεμένος</string>
     <string name="offline">Αποσυνδεμένος</string>
-    <string name="mumlaConnected">Το Mumla συνδέθηκε</string>
     <string name="mumlaConnecting">Το Mumla συνδέεται…</string>
     <string name="mumlaDisconnected">Το Mumla αποσυνδέθηκε</string>
     <string name="unknown">Άγνωστο</string>
@@ -91,10 +87,7 @@
     <string name="tts_failed">Δεν μπόρεσε να γίνει εκκίνηση το TTS</string>
     <string name="mumble_url_parse_failed">Το Mumble URL δεν ισχύει.</string>
     <string name="overlay">Εμφάνιση πάνω από άλλες εφαρμογές</string>
-    <string name="first_run_generate_certificate_title">Καλώς ήλθατε στο Mumla.</string>
-    <string name="generate">Δημιουργία</string>
     <string name="channel_menu_view_description">Περιγραφή προβολής</string>
-    <string name="untrusted_certificate">Μη αξιόπιστο πιστοποιητικό</string>
     <string name="allow">Έγκριση</string>
     <string name="trust_added">Προστέθηκε πιστοποιητικό στο trust store</string>
     <string name="trust_add_failed">Δεν ήταν δυνατή η προσθήκη πιστοποιητικού στο trust store.</string>
@@ -123,7 +116,6 @@
 \n
 \nΕπανασύνδεση…</string>
     <string name="no_certificate">Έλλειψη πιστοποιητικού</string>
-    <string name="certificates">Πιστοποιητικά</string>
     <string name="decrypt_certificate">Αποκρυπτογράφηση πιστοποιητικού</string>
     <string name="certificate_load_failed">Δεν ήταν δυνατή η αποθήκευση του πιστοποιητικού.</string>
     <string name="certificate_import_success">Εισαγόμενο πιστοποιητικό %s.</string>
@@ -146,7 +138,6 @@
     <string name="drawer_not_connected">Μη συνδεδεμένος</string>
     <string name="drawer_close">Κλείσιμο συρταριού</string>
     <string name="drawer_server">Όλα τα κανάλια</string>
-    <string name="drawer_public">Δημόσιοι διακομιστές</string>
     <string name="user_menu_local_mute">Τοπική σίγαση</string>
     <string name="user_menu_register">Εγγραφή</string>
     <string name="user_menu_priority_speaker">Ομιλητής προτεραιότητας</string>
@@ -178,7 +169,6 @@
     <string name="expand">Επέκταση</string>
     <string name="channel_edit">Επεξεργασία Καναλιού</string>
     <string name="channel_add">Προσθήκη καναλιού</string>
-    <string name="first_run_generate_certificate">Η δημιουργία πιστοποιητικού συνιστάται ιδιαίτερα και είναι απαραίτητη για σύνδεση με ορισμένους διακομιστές.</string>
     <string name="invalid_password">Λάθος κωδικός πρόσβασης.</string>
     <string name="send_message">Αποστολή μηνύματος</string>
     <string name="password">Κωδικός πρόσβασης</string>
@@ -187,7 +177,6 @@
     <string name="shout_configure">Ρύθμιση παραμέτρων φωνητικού στόχου</string>
     <string name="shout_failed">Δεν ήταν δυνατή η δημιουργία φωνητικού στόχου.</string>
     <string name="grant_perm_storage">Παρακαλούμε να χορηγήσετε άδεια σε εξωτερικό χώρο αποθήκευσης.</string>
-    <string name="donation_thanks">Σας ευχαριστούμε για τη δωρεά.</string>
     <string name="image_confirm_send">Αποστολή αυτής της εικόνας;</string>
     <string name="orbot_not_installed">Η εφαρμογή Orbot δεν είναι εγκατεστημένη. Δεν χρησιμοποιείτε το Tor.</string>
     <plurals name="search_channel_users">
@@ -198,7 +187,6 @@
         <item quantity="one">%d νέο μήνυμα</item>
         <item quantity="other">%d νέα μηνύματα</item>
     </plurals>
-    <string name="drawer_logout">Αποσύνδεση</string>
     <string name="chat_message_to">%1$s → %2$s</string>
     <string name="logout_title">Επιβεβαίωση αποσύνδεσης</string>
     <string name="logout_message">Είστε σίγουρος ότι θέλετε να αποσυνδεθείτε;</string>
