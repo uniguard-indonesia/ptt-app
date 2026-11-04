@@ -278,12 +278,8 @@ public class ChannelChatFragment extends HumlaServiceFragment
         mChatAdapter.add(message);
 
         if (scroll) {
-            mChatList.post(new Runnable() {
-
-                @Override
-                public void run() {
-                    mChatList.smoothScrollToPosition(Math.max(0, mChatAdapter.getCount() - 1));
-                }
+            mChatList.post(() -> {
+                mChatList.smoothScrollToPosition(Math.max(0, mChatAdapter.getCount() - 1));
             });
         }
     }
@@ -503,11 +499,8 @@ public class ChannelChatFragment extends HumlaServiceFragment
 
         mChatAdapter = new ChannelChatAdapter(getActivity(), service, getService().getMessageLog());
         mChatList.setAdapter(mChatAdapter);
-        mChatList.post(new Runnable() {
-            @Override
-            public void run() {
-                mChatList.scrollToPosition(Math.max(0, mChatAdapter.getCount() - 1));
-            }
+        mChatList.post(() -> {
+            mChatList.scrollToPosition(Math.max(0, mChatAdapter.getCount() - 1));
         });
     }
 

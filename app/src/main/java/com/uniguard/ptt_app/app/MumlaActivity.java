@@ -712,17 +712,14 @@ public class MumlaActivity extends AppCompatActivity implements
     private boolean isPortOpen(final String host, final int port, final int timeout) {
         final AtomicBoolean open = new AtomicBoolean(false);
         try {
-            Thread thread = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        Socket socket = new Socket();
-                        socket.connect(new InetSocketAddress(host, port), timeout);
-                        socket.close();
-                        open.set(true);
-                    } catch (Exception e) {
-                        Log.d(TAG, "isPortOpen() run()" + e);
-                    }
+            Thread thread = new Thread(() -> {
+                try {
+                    Socket socket = new Socket();
+                    socket.connect(new InetSocketAddress(host, port), timeout);
+                    socket.close();
+                    open.set(true);
+                } catch (Exception e) {
+                    Log.d(TAG, "isPortOpen() run()" + e);
                 }
             });
             thread.start();

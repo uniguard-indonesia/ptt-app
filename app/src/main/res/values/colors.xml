@@ -37,6 +37,9 @@
     <color name="m3_dark_outline">#918F9A</color>
     <color name="m3_dark_error">#FFB4AB</color>
 
+    <!-- The floating overlay panel is always translucent white, in light and dark mode alike -->
+    <color name="overlay_icon">#555555</color>
+
     <color name="hot_corner_highlight">#ffffffff</color>
 
     <color name="ripple_talk_state_on">#ffcc0000</color>

@@ -58,7 +58,9 @@
                 android:layout_height="40dp"
                 android:padding="11dp"
                 android:scaleType="fitCenter"
-                app:srcCompat="@drawable/ic_action_microphone_dark"
+                android:src="@drawable/ic_action_microphone_dark"
+                android:tint="@color/overlay_icon"
+                tools:ignore="UseAppTint"
                 android:background="?attr/selectableItemBackground"/>
 
             <View
@@ -71,7 +73,9 @@
                 android:layout_height="40dp"
                 android:padding="11dp"
                 android:id="@+id/overlay_close"
-                app:srcCompat="@drawable/ic_action_delete_light"
+                android:src="@drawable/ic_action_delete_light"
+                android:tint="@color/overlay_icon"
+                tools:ignore="UseAppTint"
                 android:scaleType="fitCenter"
                 android:background="?attr/selectableItemBackground"/>
 
@@ -105,6 +109,8 @@
         android:layout_height="32dp"
         android:padding="8dp"
         android:layout_gravity="right|bottom"
-        app:srcCompat="@drawable/ic_action_drag_handle"
+        android:src="@drawable/ic_action_drag_handle"
+        android:tint="@color/overlay_icon"
+        tools:ignore="UseAppTint"
         android:background="?attr/selectableItemBackground"/>
 </FrameLayout>

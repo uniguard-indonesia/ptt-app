@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.service;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.PixelFormat;
 import android.os.Build;
@@ -93,6 +94,9 @@ public class MumlaOverlay {
 
     private MumlaService mService;
 
+    // The title bar and the resize handle are drag handles, not click targets: there is no click to
+    // report to accessibility services (the PTT button below does call performClick).
+    @SuppressLint("ClickableViewAccessibility")
     public MumlaOverlay(MumlaService service) {
         mService = service;
         mOverlayView = View.inflate(service, R.layout.overlay, null);
@@ -170,29 +174,24 @@ public class MumlaOverlay {
          * });
          */
 
-        mTalkButton.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                if (MotionEvent.ACTION_DOWN == event.getAction()) {
-                    mService.setTalkingState(true);
-                    return true;
-                } else if (MotionEvent.ACTION_UP == event.getAction()) {
-                    mService.setTalkingState(false);
-                    return true;
-                }
-                return false;
+        mTalkButton.setOnTouchListener((v, event) -> {
+            if (MotionEvent.ACTION_DOWN == event.getAction()) {
+                mService.setTalkingState(true);
+                return true;
+            } else if (MotionEvent.ACTION_UP == event.getAction()) {
+                mService.setTalkingState(false);
+                v.performClick(); // lets accessibility services see the press as a click
+                return true;
             }
+            return false;
         });
 
         Settings settings = Settings.getInstance(service);
         boolean usingPtt = Settings.ARRAY_INPUT_METHOD_PTT.equals(settings.getInputMethod());
         setPushToTalkShown(usingPtt);
 
-        mCloseButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                hide();
-            }
+        mCloseButton.setOnClickListener(v -> {
+            hide();
         });
 
         DisplayMetrics metrics = mService.getResources().getDisplayMetrics();

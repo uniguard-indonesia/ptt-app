@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.channel;
 
+import android.annotation.SuppressLint;
 import androidx.lifecycle.Lifecycle;
 import androidx.core.view.MenuProvider;
 import android.content.SharedPreferences;
@@ -173,39 +174,19 @@ public class ChannelFragment extends HumlaServiceFragment
         });
         mMockMonitor.start();
 
-        mTalkButton.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        if (getService() != null && !isMocked()) {
-                            getService().onTalkKeyDown();
-                        }
-                        break;
-                    case MotionEvent.ACTION_UP:
-                        if (getService() != null && !isMocked()) {
-                            getService().onTalkKeyUp();
-                        }
-                        break;
-                }
-                return true;
-            }
-        });
+        setupTalkButton();
 
         mTargetPanel = view.findViewById(R.id.target_panel);
         mTargetPanelCancel = view.findViewById(R.id.target_panel_cancel);
-        mTargetPanelCancel.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (getService() == null || !getService().isConnected())
-                    return;
+        mTargetPanelCancel.setOnClickListener(v -> {
+            if (getService() == null || !getService().isConnected())
+                return;
 
-                IHumlaSession session = getService().HumlaSession();
-                if (session.getVoiceTargetMode() == VoiceTargetMode.WHISPER) {
-                    byte target = session.getVoiceTargetId();
-                    session.setVoiceTargetId((byte) 0);
-                    session.unregisterWhisperTarget(target);
-                }
+            IHumlaSession session = getService().HumlaSession();
+            if (session.getVoiceTargetMode() == VoiceTargetMode.WHISPER) {
+                byte target = session.getVoiceTargetId();
+                session.setVoiceTargetId((byte) 0);
+                session.unregisterWhisperTarget(target);
             }
         });
         mTargetPanelText = view.findViewById(R.id.target_panel_warning);
@@ -270,6 +251,31 @@ public class ChannelFragment extends HumlaServiceFragment
             return true;
         }
         return false;
+    }
+
+    /**
+     * Push-to-talk: talking starts when the button goes down and stops when it comes up. The
+     * button is a press-and-hold control, so the touch listener (not a click listener) drives it;
+     * ACTION_UP still calls performClick so accessibility services see the press.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private void setupTalkButton() {
+        mTalkButton.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    if (getService() != null && !isMocked()) {
+                        getService().onTalkKeyDown();
+                    }
+                    break;
+                case MotionEvent.ACTION_UP:
+                    if (getService() != null && !isMocked()) {
+                        getService().onTalkKeyUp();
+                    }
+                    v.performClick(); // lets accessibility services see the press as a click
+                    break;
+            }
+            return true;
+        });
     }
 
     private boolean isMocked() {

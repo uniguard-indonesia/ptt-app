@@ -88,14 +88,11 @@ public class ServerEditFragment extends DialogFragment {
         super.onStart();
         // Override positive button to not automatically dismiss on press.
         // We can't accomplish this with AlertDialog.Builder.
-        ((AlertDialog) getDialog()).getButton(Dialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (validate()) {
-                    Server server = createServer();
-                    mListener.onServerEdited(getAction(), server);
-                    dismiss();
-                }
+        ((AlertDialog) getDialog()).getButton(Dialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            if (validate()) {
+                Server server = createServer();
+                mListener.onServerEdited(getAction(), server);
+                dismiss();
             }
         });
     }

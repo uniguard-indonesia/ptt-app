@@ -124,21 +124,15 @@ public class ServerInfoFragment extends HumlaServiceFragment {
     @Override
     public void onServiceBound(IHumlaService service) {
         // wow this is ugly
-        mPollFuture = mExecutorService.scheduleAtFixedRate(new Runnable() {
-            @Override
-            public void run() {
-                mHandler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            if (isVisible())
-                                updateData();
-                        } catch (RemoteException e) {
-                            e.printStackTrace();
-                        }
-                    }
-                });
-            }
+        mPollFuture = mExecutorService.scheduleAtFixedRate(() -> {
+            mHandler.post(() -> {
+                try {
+                    if (isVisible())
+                        updateData();
+                } catch (RemoteException e) {
+                    e.printStackTrace();
+                }
+            });
         }, 0, POLL_RATE, TimeUnit.MILLISECONDS);
     }
 

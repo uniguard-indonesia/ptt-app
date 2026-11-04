@@ -124,12 +124,9 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         if (node.isChannel()) {
             final IChannel channel = node.getChannel();
             final ChannelViewHolder cvh = (ChannelViewHolder) viewHolder;
-            cvh.itemView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (mChannelClickListener != null) {
-                        mChannelClickListener.onChannelClick(channel);
-                    }
+            cvh.itemView.setOnClickListener(v -> {
+                if (mChannelClickListener != null) {
+                    mChannelClickListener.onChannelClick(channel);
                 }
             });
 
@@ -137,13 +134,9 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                     channel.getSubchannelUserCount() > 0;
             cvh.mChannelExpandToggle.setImageResource(
                     node.isExpanded() ? R.drawable.ic_action_expanded : R.drawable.ic_action_collapsed);
-            cvh.mChannelExpandToggle.setOnClickListener(new View.OnClickListener() {
-
-                @Override
-                public void onClick(View v) {
-                    mExpandedChannels.put(channel.getId(), !node.isExpanded());
-                    updateChannels();
-                }
+            cvh.mChannelExpandToggle.setOnClickListener(v -> {
+                mExpandedChannels.put(channel.getId(), !node.isExpanded());
+                updateChannels();
             });
             // Dim channel expand toggle when no subchannels exist
             cvh.mChannelExpandToggle.setEnabled(expandUsable);
@@ -192,39 +185,27 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                     cvh.mChannelHolder.getPaddingRight(),
                     cvh.mChannelHolder.getPaddingBottom());
 
-            cvh.mJoinButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (mService != null && mService.isConnected()) {
-                        mService.HumlaSession().joinChannel(channel.getId());
-                    }
+            cvh.mJoinButton.setOnClickListener(v -> {
+                if (mService != null && mService.isConnected()) {
+                    mService.HumlaSession().joinChannel(channel.getId());
                 }
             });
 
-            cvh.mMoreButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    ChannelMenu menu = new ChannelMenu(mContext, channel, mService, mDatabase, mFragmentManager);
-                    menu.showPopup(v);
-                }
+            cvh.mMoreButton.setOnClickListener(v -> {
+                ChannelMenu menu = new ChannelMenu(mContext, channel, mService, mDatabase, mFragmentManager);
+                menu.showPopup(v);
             });
 
-            cvh.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    cvh.mMoreButton.performClick();
-                    return true;
-                }
+            cvh.itemView.setOnLongClickListener(v -> {
+                cvh.mMoreButton.performClick();
+                return true;
             });
         } else if (node.isUser()) {
             final IUser user = node.getUser();
             final UserViewHolder uvh = (UserViewHolder) viewHolder;
-            uvh.itemView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (mUserClickListener != null) {
-                        mUserClickListener.onUserClick(user);
-                    }
+            uvh.itemView.setOnClickListener(v -> {
+                if (mUserClickListener != null) {
+                    mUserClickListener.onUserClick(user);
                 }
             });
 
@@ -258,21 +239,15 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                     uvh.mUserHolder.getPaddingRight(),
                     uvh.mUserHolder.getPaddingBottom());
 
-            uvh.mMoreButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    UserMenu menu = new UserMenu(mContext, user, (MumlaService) mService,
-                            mFragmentManager, ChannelListAdapter.this);
-                    menu.showPopup(v);
-                }
+            uvh.mMoreButton.setOnClickListener(v -> {
+                UserMenu menu = new UserMenu(mContext, user, (MumlaService) mService,
+                        mFragmentManager, ChannelListAdapter.this);
+                menu.showPopup(v);
             });
 
-            uvh.itemView.setOnLongClickListener(new View.OnLongClickListener() {
-                @Override
-                public boolean onLongClick(View v) {
-                    uvh.mMoreButton.performClick();
-                    return true;
-                }
+            uvh.itemView.setOnLongClickListener(v -> {
+                uvh.mMoreButton.performClick();
+                return true;
             });
         }
     }
@@ -525,19 +500,16 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         final Server server = mService.getTargetServer();
 
         if (user.getUserId() >= 0 && server.isSaved()) {
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    if (user.isLocalMuted()) {
-                        mDatabase.addLocalMutedUser(server.getId(), user.getUserId());
-                    } else {
-                        mDatabase.removeLocalMutedUser(server.getId(), user.getUserId());
-                    }
-                    if (user.isLocalIgnored()) {
-                        mDatabase.addLocalIgnoredUser(server.getId(), user.getUserId());
-                    } else {
-                        mDatabase.removeLocalIgnoredUser(server.getId(), user.getUserId());
-                    }
+            new Thread(() -> {
+                if (user.isLocalMuted()) {
+                    mDatabase.addLocalMutedUser(server.getId(), user.getUserId());
+                } else {
+                    mDatabase.removeLocalMutedUser(server.getId(), user.getUserId());
+                }
+                if (user.isLocalIgnored()) {
+                    mDatabase.addLocalIgnoredUser(server.getId(), user.getUserId());
+                } else {
+                    mDatabase.removeLocalIgnoredUser(server.getId(), user.getUserId());
                 }
             }).start();
         }

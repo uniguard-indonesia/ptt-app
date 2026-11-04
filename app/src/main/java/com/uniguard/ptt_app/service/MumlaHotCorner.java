@@ -87,6 +87,7 @@ public class MumlaHotCorner implements View.OnTouchListener {
             case MotionEvent.ACTION_UP:
                 mView.setBackgroundColor(0);
                 mListener.onHotCornerUp();
+                v.performClick(); // lets accessibility services see the press as a click
                 return true;
             default:
                 return false;

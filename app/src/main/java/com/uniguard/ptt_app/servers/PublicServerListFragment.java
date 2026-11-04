@@ -288,22 +288,16 @@ public class PublicServerListFragment extends Fragment
         private static final int SORT_NAME = 0;
         private static final int SORT_COUNTRY = 1;
 
-        private Comparator<PublicServer> nameComparator = new Comparator<PublicServer>() {
-            @Override
-            public int compare(PublicServer lhs, PublicServer rhs) {
-                return lhs.getName().compareTo(rhs.getName());
-            }
+        private Comparator<PublicServer> nameComparator = (lhs, rhs) -> {
+            return lhs.getName().compareTo(rhs.getName());
         };
 
-        private Comparator<PublicServer> countryComparator = new Comparator<PublicServer>() {
-            @Override
-            public int compare(PublicServer lhs, PublicServer rhs) {
-                if (rhs.getCountry() == null)
-                    return -1;
-                else if (lhs.getCountry() == null)
-                    return 1;
-                return lhs.getCountry().compareTo(rhs.getCountry());
-            }
+        private Comparator<PublicServer> countryComparator = (lhs, rhs) -> {
+            if (rhs.getCountry() == null)
+                return -1;
+            else if (lhs.getCountry() == null)
+                return 1;
+            return lhs.getCountry().compareTo(rhs.getCountry());
         };
 
         @Override
@@ -331,11 +325,8 @@ public class PublicServerListFragment extends Fragment
          */
         public static final int SEARCH_RANGE = 20;
 
-        private Comparator<ServerInfoResponse> mLatencyComparator = new Comparator<ServerInfoResponse>() {
-            @Override
-            public int compare(ServerInfoResponse lhs, ServerInfoResponse rhs) {
-                return lhs.getLatency() == rhs.getLatency() ? 0 : lhs.getLatency() < rhs.getLatency() ? -1 : 1;
-            }
+        private Comparator<ServerInfoResponse> mLatencyComparator = (lhs, rhs) -> {
+            return lhs.getLatency() == rhs.getLatency() ? 0 : lhs.getLatency() < rhs.getLatency() ? -1 : 1;
         };
 
         private class MatchServerInfoTask extends ServerInfoTask {

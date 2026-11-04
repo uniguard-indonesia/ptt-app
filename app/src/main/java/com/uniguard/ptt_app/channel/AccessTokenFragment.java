@@ -77,25 +77,17 @@ public class AccessTokenFragment extends HumlaServiceFragment {
         mTokenList.setAdapter(mTokenAdapter);
 
         mTokenField = (EditText) view.findViewById(R.id.tokenField);
-        mTokenField.setOnEditorActionListener(new OnEditorActionListener() {
-
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                if (actionId == EditorInfo.IME_ACTION_SEND) {
-                    addToken();
-                    return true;
-                }
-                return false;
+        mTokenField.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                addToken();
+                return true;
             }
+            return false;
         });
 
         ImageButton addButton = (ImageButton) view.findViewById(R.id.tokenAddButton);
-        addButton.setOnClickListener(new OnClickListener() {
-
-            @Override
-            public void onClick(View v) {
-                addToken();
-            }
+        addButton.setOnClickListener(v -> {
+            addToken();
         });
 
         return view;
