@@ -19,8 +19,8 @@
         android:layout_height="wrap_content"
         android:text="@string/app_name"
         android:layout_marginStart="8dp"
-        android:textSize="20sp"
         android:fontFamily="sans-serif-medium"
-        android:textColor="?attr/colorOnPrimary" />
+        android:textColor="?attr/colorOnPrimary"
+        android:textAppearance="?attr/textAppearanceTitleLarge" />
 
 </LinearLayout>

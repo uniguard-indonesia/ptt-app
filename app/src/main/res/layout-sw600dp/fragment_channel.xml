@@ -61,7 +61,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#dadada"
+                android:background="?attr/colorOutlineVariant"
                 android:layout_gravity="top"/>
 
             <TextView
@@ -69,12 +69,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:text="Shouting to Channel"
-                android:textSize="6pt"
                 android:textColor="?android:textColorPrimary"
                 android:singleLine="true"
                 android:gravity="left|center_vertical"
                 android:textStyle="italic"
-                android:padding="8dp"/>
+                android:padding="8dp"
+                android:textAppearance="?attr/textAppearanceLabelMedium"/>
 
             <ImageView
                 android:id="@+id/target_panel_cancel"
@@ -98,7 +98,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#dadada" />
+                android:background="?attr/colorOutlineVariant" />
 
             <Button
                 android:id="@+id/pushtotalk"
@@ -107,9 +107,9 @@
                 android:text="@string/ptt"
                 android:textAllCaps="true"
                 android:textStyle="bold"
-                android:textSize="14sp"
-                android:textColor="#858585"
-                android:background="?attr/selectableItemBackground"/>
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:background="?attr/selectableItemBackground"
+                android:textAppearance="?attr/textAppearanceLabelLarge"/>
         </LinearLayout>
     </LinearLayout>
 

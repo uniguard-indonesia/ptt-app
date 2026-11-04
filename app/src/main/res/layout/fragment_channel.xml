@@ -48,12 +48,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:text="Shouting to Channel"
-                android:textSize="6pt"
                 android:textColor="?attr/colorOnPrimaryContainer"
                 android:singleLine="true"
                 android:gravity="left|center_vertical"
                 android:textStyle="italic"
-                android:padding="8dp"/>
+                android:padding="8dp"
+                android:textAppearance="?attr/textAppearanceLabelMedium"/>
 
         <ImageView
                 android:id="@+id/target_panel_cancel"
@@ -77,12 +77,12 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:text="@string/mock_location_panel_message"
-            android:textSize="6pt"
             android:textColor="?attr/colorOnPrimaryContainer"
             android:singleLine="true"
             android:gravity="start|center_vertical"
             android:textStyle="italic"
-            android:padding="8dp"/>
+            android:padding="8dp"
+            android:textAppearance="?attr/textAppearanceLabelMedium"/>
 
     </FrameLayout>
 
@@ -101,11 +101,11 @@
             android:textColor="?attr/colorOnPrimary"
             android:textAllCaps="true"
             android:textStyle="bold"
-            android:textSize="14sp"
             app:backgroundTint="@drawable/ptt_button_tint"
             app:cornerRadius="0dp"
             android:insetTop="0dp"
-            android:insetBottom="0dp" />
+            android:insetBottom="0dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge" />
     </LinearLayout>
 
 </LinearLayout>

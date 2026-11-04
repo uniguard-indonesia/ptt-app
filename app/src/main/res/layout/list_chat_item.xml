@@ -38,12 +38,11 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall"
             android:text="example username → channel"
-            android:textSize="11sp"
             android:id="@+id/list_chat_item_target"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginBottom="4dp" />
+            android:layout_marginBottom="4dp"
+            android:textAppearance="?attr/textAppearanceLabelSmall" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -56,11 +55,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall"
             android:text="23:23:23"
-            android:textSize="11sp"
             android:id="@+id/list_chat_item_time"
-            android:textColor="?attr/colorOnSurfaceVariant"/>
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textAppearance="?attr/textAppearanceLabelSmall"/>
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

@@ -26,11 +26,11 @@
         android:id="@+id/tokenItemTitle"
         android:layout_width="0dp"
         android:layout_height="48dp"
-        android:textSize="18sp"
         android:layout_marginLeft="10dp"
         android:layout_marginRight="10dp"
         android:gravity="left|center_vertical"
-        android:layout_weight="1"/>
+        android:layout_weight="1"
+        android:textAppearance="?attr/textAppearanceTitleMedium"/>
 
     <ImageButton
         android:id="@+id/tokenItemDelete"
