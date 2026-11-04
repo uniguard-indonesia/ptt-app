@@ -14,7 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
 package com.uniguard.ptt_app.servers;
 
 import android.content.Context;
@@ -22,14 +21,20 @@ import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,35 +43,113 @@ import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.R;
 
 /**
+ * Shows servers as cards and pings each one for its status. Keeps the small list API
+ * (add/remove/clear/sort/getItem) that the old ArrayAdapter version had.
+ *
  * Created by andrew on 05/05/14.
  */
-public abstract class ServerAdapter<E extends Server> extends ArrayAdapter<E> {
+public abstract class ServerAdapter<E extends Server> extends RecyclerView.Adapter<ServerAdapter.Holder> {
     private static final int MAX_ACTIVE_PINGS = 50;
 
-    private ConcurrentHashMap<Server, ServerInfoResponse> mInfoResponses = new ConcurrentHashMap<Server, ServerInfoResponse>();
-    private ExecutorService mPingExecutor = Executors.newFixedThreadPool(MAX_ACTIVE_PINGS);
-    private int mViewResource;
+    public interface OnServerClickListener<E extends Server> {
+        void onServerClick(@NonNull E server);
+    }
+
+    private final ConcurrentHashMap<Server, ServerInfoResponse> mInfoResponses = new ConcurrentHashMap<>();
+    private final Set<Server> mPinged = new HashSet<>();
+    private final ExecutorService mPingExecutor = Executors.newFixedThreadPool(MAX_ACTIVE_PINGS);
+    private final Context mContext;
+    private final int mViewResource;
+    private final List<E> mItems;
+    private OnServerClickListener<E> mClickListener;
 
     public ServerAdapter(Context context, int viewResource, List<E> servers) {
-        super(context, 0, servers);
+        mContext = context;
         mViewResource = viewResource;
+        mItems = new ArrayList<>(servers);
     }
 
-    @Override
-    public long getItemId(int position) {
-        return getItem(position).getId();
+    protected Context getContext() {
+        return mContext;
     }
 
-    @Override
-    public View getView(int position, View v, ViewGroup parent) {
-        View view = v;
+    public void setOnServerClickListener(OnServerClickListener<E> listener) {
+        mClickListener = listener;
+    }
 
-        if (v == null) {
-            LayoutInflater inflater = (LayoutInflater) getContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-            view = inflater.inflate(mViewResource, parent, false);
+    // --- list API (was ArrayAdapter) ---
+
+    public E getItem(int position) {
+        return mItems.get(position);
+    }
+
+    public int getCount() {
+        return mItems.size();
+    }
+
+    public void add(E server) {
+        mItems.add(server);
+        notifyItemInserted(mItems.size() - 1);
+    }
+
+    public void remove(E server) {
+        int index = mItems.indexOf(server);
+        if (index >= 0) {
+            mItems.remove(index);
+            notifyItemRemoved(index);
         }
+    }
 
-        final E server = getItem(position);
+    public void clear() {
+        int size = mItems.size();
+        mItems.clear();
+        notifyItemRangeRemoved(0, size);
+    }
+
+    public void sort(Comparator<? super E> comparator) {
+        Collections.sort(mItems, comparator);
+        notifyDataSetChanged();
+    }
+
+    @Override
+    public int getItemCount() {
+        return mItems.size();
+    }
+
+    // --- view holder ---
+
+    public static class Holder extends RecyclerView.ViewHolder {
+        final TextView name;
+        final TextView user;
+        final TextView address;
+        final ImageView more;
+        final TextView version;
+        final TextView latency;
+        final TextView users;
+        final ProgressBar progress;
+
+        Holder(View view) {
+            super(view);
+            name = view.findViewById(R.id.server_row_name);
+            user = view.findViewById(R.id.server_row_user);
+            address = view.findViewById(R.id.server_row_address);
+            more = view.findViewById(R.id.server_row_more);
+            version = view.findViewById(R.id.server_row_version_status);
+            latency = view.findViewById(R.id.server_row_latency);
+            users = view.findViewById(R.id.server_row_usercount);
+            progress = view.findViewById(R.id.server_row_ping_progress);
+        }
+    }
+
+    @NonNull
+    @Override
+    public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(mViewResource, parent, false));
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull Holder holder, int position) {
+        final E server = mItems.get(position);
 
         ServerInfoResponse infoResponse = mInfoResponses.get(server);
         // If there is a null value for the server info (rather than none at all), the
@@ -74,74 +157,61 @@ public abstract class ServerAdapter<E extends Server> extends ArrayAdapter<E> {
         boolean requestExists = infoResponse != null;
         boolean requestFailure = infoResponse != null && infoResponse.isDummy();
 
-        TextView nameText = (TextView) view.findViewById(R.id.server_row_name);
-        TextView userText = (TextView) view.findViewById(R.id.server_row_user);
-        TextView addressText = (TextView) view.findViewById(R.id.server_row_address);
-
-        nameText.setText(server.getName());
-
-        if (userText != null)
-            userText.setText(server.getUsername());
-        if (addressText != null) {
-            addressText.setText(server.getHost()
+        holder.name.setText(server.getName());
+        if (holder.user != null)
+            holder.user.setText(server.getUsername());
+        if (holder.address != null) {
+            holder.address.setText(server.getHost()
                     + (server.getPort() == 0 ? "" : ":" + server.getPort()));
         }
 
-        final ImageView moreButton = (ImageView) view.findViewById(R.id.server_row_more);
-        if (moreButton != null) {
-            moreButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    onServerOptionsClick(server, moreButton);
-                }
-            });
+        holder.itemView.setOnClickListener(v -> {
+            if (mClickListener != null) mClickListener.onServerClick(server);
+        });
+
+        if (holder.more != null) {
+            holder.more.setOnClickListener(v -> onServerOptionsClick(server, holder.more));
         }
 
-        TextView serverVersionText = (TextView) view.findViewById(R.id.server_row_version_status);
-        TextView serverLatencyText = (TextView) view.findViewById(R.id.server_row_latency);
-        TextView serverUsersText = (TextView) view.findViewById(R.id.server_row_usercount);
-        ProgressBar serverInfoProgressBar = (ProgressBar) view.findViewById(R.id.server_row_ping_progress);
-
-        serverVersionText.setVisibility(!requestExists ? View.INVISIBLE : View.VISIBLE);
-        serverUsersText.setVisibility(!requestExists ? View.INVISIBLE : View.VISIBLE);
-        serverLatencyText.setVisibility(!requestExists ? View.INVISIBLE : View.VISIBLE);
-        serverInfoProgressBar.setVisibility(!requestExists ? View.VISIBLE : View.INVISIBLE);
+        holder.version.setVisibility(!requestExists ? View.INVISIBLE : View.VISIBLE);
+        holder.users.setVisibility(!requestExists ? View.INVISIBLE : View.VISIBLE);
+        holder.latency.setVisibility(!requestExists ? View.INVISIBLE : View.VISIBLE);
+        holder.progress.setVisibility(!requestExists ? View.VISIBLE : View.INVISIBLE);
 
         if (infoResponse != null && !requestFailure) {
-            serverVersionText
-                    .setText(getContext().getString(R.string.online) + " (" + infoResponse.getVersionString() + ")");
-            serverUsersText.setText(infoResponse.getCurrentUsers() + "/" + infoResponse.getMaximumUsers());
-            serverLatencyText.setText(infoResponse.getLatency() + "ms");
+            holder.version.setText(mContext.getString(R.string.online) + " (" + infoResponse.getVersionString() + ")");
+            holder.users.setText(infoResponse.getCurrentUsers() + "/" + infoResponse.getMaximumUsers());
+            holder.latency.setText(infoResponse.getLatency() + "ms");
         } else if (requestFailure) {
-            serverVersionText.setText(R.string.offline);
-            serverUsersText.setText("");
-            serverLatencyText.setText("");
+            holder.version.setText(R.string.offline);
+            holder.users.setText("");
+            holder.latency.setText("");
         }
 
-        // Ping server if available
-        if (infoResponse == null) {
+        onBindServer(holder, server);
+
+        // Ping the server once, then refresh just its row.
+        if (infoResponse == null && mPinged.add(server)) {
             ServerInfoTask task = new ServerInfoTask() {
                 protected void onPostExecute(ServerInfoResponse result) {
                     super.onPostExecute(result);
                     mInfoResponses.put(server, result);
-                    notifyDataSetChanged();
+                    int index = mItems.indexOf(server);
+                    if (index >= 0) notifyItemChanged(index);
                 }
             };
             task.executeOnExecutor(mPingExecutor, server);
         }
+    }
 
-        return view;
+    /** Hook for subclasses to bind extra, row-specific views. */
+    protected void onBindServer(@NonNull Holder holder, @NonNull E server) {
     }
 
     private void onServerOptionsClick(final Server server, View optionsButton) {
-        PopupMenu popupMenu = new PopupMenu(getContext(), optionsButton);
+        PopupMenu popupMenu = new PopupMenu(mContext, optionsButton);
         popupMenu.inflate(getPopupMenuResource());
-        popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem menuItem) {
-                return onPopupItemClick(server, menuItem);
-            }
-        });
+        popupMenu.setOnMenuItemClickListener(menuItem -> onPopupItemClick(server, menuItem));
         popupMenu.show();
     }
 

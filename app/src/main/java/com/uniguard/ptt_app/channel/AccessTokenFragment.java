@@ -18,7 +18,6 @@
 package com.uniguard.ptt_app.channel;
 
 import android.app.Activity;
-import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -27,12 +26,14 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.TextView.OnEditorActionListener;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +53,7 @@ public class AccessTokenFragment extends HumlaServiceFragment {
 
     private List<String> mTokens;
 
-    private ListView mTokenList;
+    private RecyclerView mTokenList;
     private TokenAdapter mTokenAdapter;
     private EditText mTokenField;
 
@@ -63,7 +64,7 @@ public class AccessTokenFragment extends HumlaServiceFragment {
         super.onAttach(activity);
 
         mTokens = new ArrayList<String>(getAccessTokens());
-        mTokenAdapter = new TokenAdapter(activity, mTokens);
+        mTokenAdapter = new TokenAdapter();
 
         try {
             mProvider = (DatabaseProvider) activity;
@@ -77,7 +78,8 @@ public class AccessTokenFragment extends HumlaServiceFragment {
             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_tokens, container, false);
 
-        mTokenList = (ListView) view.findViewById(R.id.tokenList);
+        mTokenList = view.findViewById(R.id.tokenList);
+        mTokenList.setLayoutManager(new LinearLayoutManager(requireContext()));
         mTokenList.setAdapter(mTokenAdapter);
 
         mTokenField = (EditText) view.findViewById(R.id.tokenField);
@@ -116,7 +118,7 @@ public class AccessTokenFragment extends HumlaServiceFragment {
         Log.i(TAG, "Adding a token");
 
         mTokens.add(tokenText);
-        mTokenAdapter.notifyDataSetChanged();
+        mTokenAdapter.notifyItemInserted(mTokens.size() - 1);
 
         mTokenList.smoothScrollToPosition(mTokens.size() - 1);
         mProvider.getDatabase().addAccessToken(getServerId(), tokenText);
@@ -133,42 +135,45 @@ public class AccessTokenFragment extends HumlaServiceFragment {
         return getArguments().getStringArrayList("access_tokens");
     }
 
-    private class TokenAdapter extends ArrayAdapter<String> {
+    private class TokenAdapter extends RecyclerView.Adapter<TokenAdapter.Holder> {
 
-        public TokenAdapter(Context context,
-                List<String> objects) {
-            super(context, android.R.layout.simple_list_item_1, objects);
+        class Holder extends RecyclerView.ViewHolder {
+            final TextView title;
+            final ImageButton deleteButton;
+
+            Holder(View view) {
+                super(view);
+                title = view.findViewById(R.id.tokenItemTitle);
+                deleteButton = view.findViewById(R.id.tokenItemDelete);
+            }
+        }
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.token_row, parent, false));
         }
 
         @Override
-        public View getView(final int position, View convertView, ViewGroup parent) {
-            View view = convertView;
-            if (convertView == null) {
-                view = getActivity().getLayoutInflater().inflate(R.layout.token_row, null, false);
-            }
-
-            final String token = getItem(position);
-
-            TextView title = (TextView) view.findViewById(R.id.tokenItemTitle);
-            title.setText(token);
-
-            ImageButton deleteButton = (ImageButton) view.findViewById(R.id.tokenItemDelete);
-            deleteButton.setOnClickListener(new OnClickListener() {
-
-                @Override
-                public void onClick(View v) {
-                    mTokens.remove(position);
-                    notifyDataSetChanged();
-                    mProvider.getDatabase().removeAccessToken(getServerId(), token);
-                    if (getService() != null && getService().isConnected()) {
-                        getService().HumlaSession().sendAccessTokens(mTokens);
-                    }
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            final String token = mTokens.get(position);
+            holder.title.setText(token);
+            holder.deleteButton.setOnClickListener(v -> {
+                int index = holder.getBindingAdapterPosition();
+                if (index == RecyclerView.NO_POSITION) return;
+                mTokens.remove(index);
+                notifyItemRemoved(index);
+                mProvider.getDatabase().removeAccessToken(getServerId(), token);
+                if (getService() != null && getService().isConnected()) {
+                    getService().HumlaSession().sendAccessTokens(mTokens);
                 }
             });
-
-            return view;
         }
 
+        @Override
+        public int getItemCount() {
+            return mTokens.size();
+        }
     }
 
 }

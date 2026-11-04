@@ -27,12 +27,10 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.AdapterView.OnItemClickListener;
-import android.widget.GridView;
 import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
@@ -43,6 +41,7 @@ import com.uniguard.humla.model.Server;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.db.DatabaseProvider;
 import com.uniguard.ptt_app.db.PublicServer;
+import com.uniguard.ptt_app.util.GridColumns;
 import com.uniguard.ptt_app.util.Event;
 
 /**
@@ -52,11 +51,12 @@ import com.uniguard.ptt_app.util.Event;
  *
  */
 public class FavouriteServerListFragment extends Fragment
-        implements OnItemClickListener, FavouriteServerAdapter.FavouriteServerAdapterMenuListener {
+        implements FavouriteServerAdapter.FavouriteServerAdapterMenuListener {
 
     private ServerConnectHandler mConnectHandler;
     private DatabaseProvider mDatabaseProvider;
-    private GridView mServerGrid;
+    private RecyclerView mServerGrid;
+    private View mEmptyView;
     private ServerAdapter<Server> mServerAdapter;
     private SwipeRefreshLayout mSwipeRefresh;
     private ServerListViewModel mViewModel;
@@ -84,9 +84,9 @@ public class FavouriteServerListFragment extends Fragment
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_server_list, container, false);
-        mServerGrid = (GridView) view.findViewById(R.id.server_list_grid);
-        mServerGrid.setOnItemClickListener(this);
-        mServerGrid.setEmptyView(view.findViewById(R.id.server_list_grid_empty));
+        mServerGrid = view.findViewById(R.id.server_list_grid);
+        GridColumns.apply(mServerGrid, 320);
+        mEmptyView = view.findViewById(R.id.server_list_grid_empty);
 
         mSwipeRefresh = view.findViewById(R.id.server_list_swipe_refresh);
         mSwipeRefresh.setOnRefreshListener(mViewModel::refreshServers);
@@ -109,7 +109,6 @@ public class FavouriteServerListFragment extends Fragment
             }
         });
 
-        registerForContextMenu(mServerGrid);
         return view;
     }
 
@@ -189,17 +188,37 @@ public class FavouriteServerListFragment extends Fragment
     public void updateServers() {
         List<Server> servers = getServers();
         mServerAdapter = new FavouriteServerAdapter(getActivity(), servers, this);
+        mServerAdapter.setOnServerClickListener(server -> mConnectHandler.connectToServer(server));
+        mServerAdapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onChanged() {
+                updateEmptyState();
+            }
+
+            @Override
+            public void onItemRangeInserted(int positionStart, int itemCount) {
+                updateEmptyState();
+            }
+
+            @Override
+            public void onItemRangeRemoved(int positionStart, int itemCount) {
+                updateEmptyState();
+            }
+        });
         mServerGrid.setAdapter(mServerAdapter);
+        updateEmptyState();
+    }
+
+    /** Shows the empty-state message (with a refresh button) instead of the list when there are no servers. */
+    private void updateEmptyState() {
+        boolean empty = mServerAdapter == null || mServerAdapter.getCount() == 0;
+        mServerGrid.setVisibility(empty ? View.GONE : View.VISIBLE);
+        mEmptyView.setVisibility(empty ? View.VISIBLE : View.GONE);
     }
 
     public List<Server> getServers() {
         List<Server> servers = mDatabaseProvider.getDatabase().getServers();
         return servers;
-    }
-
-    @Override
-    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-        mConnectHandler.connectToServer(mServerAdapter.getItem(position));
     }
 
     public static interface ServerConnectHandler {

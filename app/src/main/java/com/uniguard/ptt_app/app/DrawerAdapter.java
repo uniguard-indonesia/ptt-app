@@ -22,16 +22,24 @@ import android.graphics.PorterDuff;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import com.uniguard.ptt_app.R;
 
 /**
+ * The navigation drawer: a logo, section headers and items. Items that need a connection are
+ * greyed out and not clickable while disconnected.
+ *
  * Created by andrew on 01/08/13.
  */
-public class DrawerAdapter extends ArrayAdapter<DrawerAdapter.DrawerRow> {
+public class DrawerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     /**
      * Provides context for the drawer module.
@@ -41,12 +49,17 @@ public class DrawerAdapter extends ArrayAdapter<DrawerAdapter.DrawerRow> {
         /**
          * @return true if connected, false otherwise.
          */
-        public boolean isConnected();
+        boolean isConnected();
 
         /**
          * @return The name of the connected server. If not connected, then null.
          */
-        public String getConnectedServerName();
+        String getConnectedServerName();
+    }
+
+    /** Called with the row id of the item the user tapped. */
+    public interface OnItemClickListener {
+        void onItemClick(int itemId);
     }
 
     // Drawer rows, integer value is id
@@ -63,10 +76,9 @@ public class DrawerAdapter extends ArrayAdapter<DrawerAdapter.DrawerRow> {
     public static final int ITEM_SETTINGS = 10;
     public static final int ITEM_LOGOUT = 11;
 
-    private static final int HEADER_TYPE = 0;
-    private static final int ITEM_TYPE = 1;
-
-    // TODO clean this up.
+    private static final int LOGO_TYPE = 0;
+    private static final int HEADER_TYPE = 1;
+    private static final int ITEM_TYPE = 2;
 
     public static class DrawerRow {
         int id;
@@ -94,130 +106,123 @@ public class DrawerAdapter extends ArrayAdapter<DrawerAdapter.DrawerRow> {
         }
     }
 
-    private DrawerDataProvider mProvider;
+    private final DrawerDataProvider mProvider;
+    private final List<DrawerRow> mRows = new ArrayList<>();
+    private OnItemClickListener mListener;
 
     public DrawerAdapter(Context context, DrawerDataProvider provider) {
-        super(context, 0);
         mProvider = provider;
-        add(new DrawerAdapter.DrawerHeader(HEADER_CONNECTED_SERVER, context.getString(R.string.drawer_not_connected)));
-        add(new DrawerAdapter.DrawerItem(ITEM_SERVER, context.getString(R.string.drawer_server),
+        mRows.add(new DrawerHeader(HEADER_CONNECTED_SERVER, context.getString(R.string.drawer_not_connected)));
+        mRows.add(new DrawerItem(ITEM_SERVER, context.getString(R.string.drawer_server),
                 R.drawable.ic_action_channels));
-        add(new DrawerAdapter.DrawerItem(ITEM_PINNED_CHANNELS,
-         context.getString(R.string.drawer_pinned), R.drawable.ic_action_comment));
-        add(new DrawerAdapter.DrawerItem(ITEM_INFO, context.getString(R.string.information),
+        mRows.add(new DrawerItem(ITEM_PINNED_CHANNELS,
+                context.getString(R.string.drawer_pinned), R.drawable.ic_action_comment));
+        mRows.add(new DrawerItem(ITEM_INFO, context.getString(R.string.information),
                 R.drawable.ic_action_info_dark));
-        // add(new DrawerAdapter.DrawerItem(ITEM_ACCESS_TOKENS,
-        // context.getString(R.string.drawer_tokens), R.drawable.ic_action_save));
-        add(new DrawerAdapter.DrawerHeader(HEADER_SERVERS, context.getString(R.string.drawer_header_servers)));
-        add(new DrawerAdapter.DrawerItem(ITEM_FAVOURITES, context.getString(R.string.drawer_favorites),
+        mRows.add(new DrawerHeader(HEADER_SERVERS, context.getString(R.string.drawer_header_servers)));
+        mRows.add(new DrawerItem(ITEM_FAVOURITES, context.getString(R.string.drawer_favorites),
                 R.drawable.ic_action_favourite_on));
-        // add(new DrawerAdapter.DrawerItem(ITEM_LAN,
-        // context.getString(R.string.drawer_lan), R.drawable.ic_action_fullscreen)); //
-        // Coming soon, TODO
-        // add(new DrawerAdapter.DrawerItem(ITEM_PUBLIC,
-        // context.getString(R.string.drawer_public), R.drawable.ic_action_search));
-        add(new DrawerAdapter.DrawerHeader(HEADER_GENERAL, context.getString(R.string.general)));
-        add(new DrawerAdapter.DrawerItem(ITEM_SETTINGS, context.getString(R.string.action_settings),
+        mRows.add(new DrawerHeader(HEADER_GENERAL, context.getString(R.string.general)));
+        mRows.add(new DrawerItem(ITEM_SETTINGS, context.getString(R.string.action_settings),
                 R.drawable.ic_action_settings));
-        add(new DrawerAdapter.DrawerItem(ITEM_LOGOUT, context.getString(R.string.logout_yes),
+        mRows.add(new DrawerItem(ITEM_LOGOUT, context.getString(R.string.logout_yes),
                 R.drawable.ic_logout));
     }
 
-    @Override
-    public View getView(int position, View convertView, ViewGroup parent) {
-        View v = convertView;
-        int viewType = getItemViewType(position);
-        if (v == null) {
-            if (viewType == HEADER_TYPE)
-                v = LayoutInflater.from(getContext()).inflate(R.layout.list_drawer_header, parent, false);
-            else if (viewType == ITEM_TYPE)
-                v = LayoutInflater.from(getContext()).inflate(R.layout.list_drawer_item, parent, false);
-
-        }
-
-        if (viewType == HEADER_TYPE) {
-            DrawerHeader header = (DrawerHeader) getItem(position);
-            TextView title = (TextView) v.findViewById(R.id.drawer_header_title);
-
-            switch ((int) getItemId(position)) {
-                case HEADER_CONNECTED_SERVER:
-                    if (mProvider.isConnected()) {
-                        title.setText(mProvider.getConnectedServerName());
-                    } else {
-                        title.setText(header.title);
-                    }
-                    break;
-                default:
-                    title.setText(header.title);
-                    break;
-            }
-        } else if (viewType == ITEM_TYPE) {
-            DrawerItem item = (DrawerItem) getItem(position);
-            TextView title = (TextView) v.findViewById(R.id.drawer_item_title);
-            ImageView icon = (ImageView) v.findViewById(R.id.drawer_item_icon);
-            title.setText(item.title);
-            icon.setImageResource(item.icon);
-
-            boolean enabled = isEnabled(position);
-
-            // Set text and icon color+alpha based on enabled/disabled state
-            int textColor = title.getCurrentTextColor();
-            textColor &= 0x00FFFFFF; // Clear alpha bits
-            textColor |= enabled ? 0xFF000000 : 0x55000000; // Set alpha bits depending on whether the state is enabled
-            // or disabled
-            title.setTextColor(textColor);
-            icon.setColorFilter(textColor, PorterDuff.Mode.MULTIPLY);
-
-        }
-
-        return v;
-    }
-
-    @Override
-    public long getItemId(int position) {
-        return getItem(position).id;
+    public void setOnItemClickListener(OnItemClickListener listener) {
+        mListener = listener;
     }
 
     public DrawerRow getItemWithId(int id) {
-        for (int x = 0; x < getCount(); x++) {
-            DrawerRow row = getItem(x);
+        for (DrawerRow row : mRows) {
             if (row.id == id)
                 return row;
         }
         return null;
     }
 
-    @Override
-    public boolean isEnabled(int position) {
-        int viewType = getItemViewType(position);
-        if (viewType == ITEM_TYPE) {
-            switch ((int) getItemId(position)) {
+    // Position 0 is the logo; rows follow.
+    private DrawerRow rowAt(int position) {
+        return mRows.get(position - 1);
+    }
+
+    private boolean isRowEnabled(DrawerRow row) {
+        if (row instanceof DrawerItem) {
+            switch (row.id) {
                 case ITEM_SERVER:
                 case ITEM_INFO:
                 case ITEM_ACCESS_TOKENS:
                 case ITEM_PINNED_CHANNELS:
                     return mProvider.isConnected();
-//                case ITEM_LAN:
-//                    return false;
                 default:
                     return true;
             }
         }
-        return false; // Default false for headers
+        return false; // Headers are not clickable
+    }
+
+    @Override
+    public int getItemCount() {
+        return mRows.size() + 1;
     }
 
     @Override
     public int getItemViewType(int position) {
-        Object item = getItem(position);
-        if (item instanceof DrawerHeader)
-            return HEADER_TYPE;
-        else if (item instanceof DrawerItem)
-            return ITEM_TYPE;
-        return ITEM_TYPE;
+        if (position == 0)
+            return LOGO_TYPE;
+        return rowAt(position) instanceof DrawerHeader ? HEADER_TYPE : ITEM_TYPE;
+    }
+
+    @NonNull
+    @Override
+    public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        int layout = viewType == LOGO_TYPE ? R.layout.list_drawer_headerlogo
+                : viewType == HEADER_TYPE ? R.layout.list_drawer_header
+                : R.layout.list_drawer_item;
+        return new RecyclerView.ViewHolder(inflater.inflate(layout, parent, false)) {
+        };
     }
 
     @Override
-    public int getViewTypeCount() {
-        return 2;
+    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        View v = holder.itemView;
+        int viewType = getItemViewType(position);
+        if (viewType == LOGO_TYPE) {
+            return;
+        }
+
+        DrawerRow row = rowAt(position);
+        if (viewType == HEADER_TYPE) {
+            TextView title = v.findViewById(R.id.drawer_header_title);
+            if (row.id == HEADER_CONNECTED_SERVER && mProvider.isConnected()) {
+                title.setText(mProvider.getConnectedServerName());
+            } else {
+                title.setText(row.title);
+            }
+            v.setOnClickListener(null);
+            v.setClickable(false);
+        } else {
+            DrawerItem item = (DrawerItem) row;
+            TextView title = v.findViewById(R.id.drawer_item_title);
+            ImageView icon = v.findViewById(R.id.drawer_item_icon);
+            title.setText(item.title);
+            icon.setImageResource(item.icon);
+
+            boolean enabled = isRowEnabled(row);
+
+            // Set text and icon color+alpha based on enabled/disabled state
+            int textColor = title.getTextColors().getDefaultColor();
+            textColor &= 0x00FFFFFF; // Clear alpha bits
+            textColor |= enabled ? 0xFF000000 : 0x55000000; // Set alpha bits depending on enabled state
+            title.setTextColor(textColor);
+            icon.setColorFilter(textColor, PorterDuff.Mode.MULTIPLY);
+
+            v.setEnabled(enabled);
+            v.setClickable(enabled);
+            v.setOnClickListener(enabled ? view -> {
+                if (mListener != null) mListener.onItemClick(item.id);
+            } : null);
+        }
     }
 }

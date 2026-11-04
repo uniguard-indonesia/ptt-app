@@ -19,9 +19,9 @@ package com.uniguard.ptt_app.servers;
 
 import android.content.Context;
 import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewGroup;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,15 +57,9 @@ public class PublicServerAdapter extends ServerAdapter<PublicServer> {
     }
 
     @Override
-    public View getView(int position, View v, ViewGroup parent) {
-        View view = super.getView(position, v, parent);
-
-        final PublicServer server = getItem(position);
-
-        TextView locationText = (TextView) view.findViewById(R.id.server_row_location);
+    protected void onBindServer(@NonNull Holder holder, @NonNull PublicServer server) {
+        TextView locationText = holder.itemView.findViewById(R.id.server_row_location);
         locationText.setText(server.getCountry());
-
-        return view;
     }
 
     @Override

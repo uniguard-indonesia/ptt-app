@@ -17,6 +17,8 @@
 
 package com.uniguard.ptt_app.app;
 
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import com.google.android.material.color.MaterialColors;
 import androidx.core.view.MenuItemCompat;
 import android.graphics.Color;
@@ -50,7 +52,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ListView;
@@ -125,7 +126,7 @@ import com.uniguard.ptt_app.util.LocationUtils;
 import com.uniguard.ptt_app.util.MumlaTrustStore;
 import com.uniguard.ptt_app.util.ProgressDialogUtil;
 
-public class MumlaActivity extends AppCompatActivity implements ListView.OnItemClickListener,
+public class MumlaActivity extends AppCompatActivity implements
         FavouriteServerListFragment.ServerConnectHandler, HumlaServiceProvider, DatabaseProvider,
         SharedPreferences.OnSharedPreferenceChangeListener, DrawerAdapter.DrawerDataProvider,
         ServerEditFragment.ServerEditListener {
@@ -360,13 +361,14 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         mDatabase.open();
 
         mDrawerLayout = findViewById(R.id.drawer_layout);
-        ListView mDrawerList = findViewById(R.id.left_drawer);
+        RecyclerView mDrawerList = findViewById(R.id.left_drawer);
+        mDrawerList.setLayoutManager(new LinearLayoutManager(this));
 
-        View headerView = getLayoutInflater().inflate(R.layout.list_drawer_headerlogo, mDrawerList, false);
-        mDrawerList.addHeaderView(headerView);
-
-        mDrawerList.setOnItemClickListener(this);
         mDrawerAdapter = new DrawerAdapter(this, this);
+        mDrawerAdapter.setOnItemClickListener(itemId -> {
+            mDrawerLayout.closeDrawers();
+            loadDrawerFragment(itemId);
+        });
         mDrawerList.setAdapter(mDrawerAdapter);
         mDrawerToggle = new ActionBarDrawerToggle(this, mDrawerLayout, toolbar, R.string.drawer_open, R.string.drawer_close) {
             @Override
@@ -544,12 +546,6 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             return true;
         }
         return super.onKeyUp(keyCode, event);
-    }
-
-    @Override
-    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-        mDrawerLayout.closeDrawers();
-        loadDrawerFragment((int) id);
     }
 
     /**

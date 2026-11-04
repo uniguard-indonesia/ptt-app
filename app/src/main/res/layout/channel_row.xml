@@ -57,6 +57,8 @@
         android:id="@+id/channel_row_join"
         android:layout_width="32dp"
         android:layout_height="match_parent"
+        android:contentDescription="@string/join_channel"
+        android:padding="4dp"
         app:srcCompat="@drawable/ic_action_move"
         app:tint="?android:attr/textColorSecondary"
         android:background="?attr/selectableItemBackgroundBorderless"/>

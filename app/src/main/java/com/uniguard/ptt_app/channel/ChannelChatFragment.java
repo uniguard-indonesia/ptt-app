@@ -17,6 +17,9 @@
 
 package com.uniguard.ptt_app.channel;
 
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import android.view.KeyCharacterMap;
 import com.google.android.material.textfield.TextInputLayout;
 import static android.Manifest.permission.READ_EXTERNAL_STORAGE;
@@ -49,12 +52,10 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -134,7 +135,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
         }
     };
 
-    private ListView mChatList;
+    private RecyclerView mChatList;
     private ChannelChatAdapter mChatAdapter;
     private EditText mChatTextEdit;
     private TextInputLayout mChatTextLayout;
@@ -179,6 +180,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_chat, container, false);
         mChatList = view.findViewById(R.id.chat_list);
+        mChatList.setLayoutManager(new LinearLayoutManager(requireContext()));
         mChatTextEdit = view.findViewById(R.id.chatTextEdit);
         mChatTextLayout = view.findViewById(R.id.chatTextLayout);
 
@@ -264,7 +266,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
 
                 @Override
                 public void run() {
-                    mChatList.smoothScrollToPosition(mChatAdapter.getCount() - 1);
+                    mChatList.smoothScrollToPosition(Math.max(0, mChatAdapter.getCount() - 1));
                 }
             });
         }
@@ -482,7 +484,7 @@ public class ChannelChatFragment extends HumlaServiceFragment
         mChatList.post(new Runnable() {
             @Override
             public void run() {
-                mChatList.setSelection(mChatAdapter.getCount() - 1);
+                mChatList.scrollToPosition(Math.max(0, mChatAdapter.getCount() - 1));
             }
         });
     }
@@ -497,36 +499,75 @@ public class ChannelChatFragment extends HumlaServiceFragment
         updateChatTargetText(target);
     }
 
-    private static class ChannelChatAdapter extends ArrayAdapter<IChatMessage> {
+    private static class ChannelChatAdapter extends RecyclerView.Adapter<ChannelChatAdapter.Holder> {
         private final MumbleImageGetter mImageGetter;
         private final IHumlaService mService;
         private final DateFormat mDateFormat;
+        private final Context mContext;
+        private final List<IChatMessage> mMessages;
 
         public ChannelChatAdapter(Context context, IHumlaService service, List<IChatMessage> messages) {
-            super(context, 0, new ArrayList<>(messages));
+            mContext = context;
+            mMessages = new ArrayList<>(messages);
             mService = service;
             mImageGetter = new MumbleImageGetter(context);
             mDateFormat = SimpleDateFormat.getTimeInstance();
         }
 
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            View v = convertView;
-            if (v == null) {
-                v = LayoutInflater.from(getContext()).inflate(R.layout.list_chat_item, parent, false);
+        static class Holder extends RecyclerView.ViewHolder {
+            final LinearLayout chatBox;
+            final TextView targetText;
+            final TextView messageText;
+            final TextView timeText;
+
+            Holder(View v) {
+                super(v);
+                chatBox = v.findViewById(R.id.list_chat_item_box);
+                targetText = v.findViewById(R.id.list_chat_item_target);
+                messageText = v.findViewById(R.id.list_chat_item_text);
+                timeText = v.findViewById(R.id.list_chat_item_time);
             }
+        }
 
-            final LinearLayout chatBox = (LinearLayout) v.findViewById(R.id.list_chat_item_box);
-            final TextView targetText = (TextView) v.findViewById(R.id.list_chat_item_target);
-            final TextView messageText = (TextView) v.findViewById(R.id.list_chat_item_text);
-            TextView timeText = (TextView) v.findViewById(R.id.list_chat_item_time);
+        public int getCount() {
+            return mMessages.size();
+        }
 
-            IChatMessage message = getItem(position);
+        public void add(IChatMessage message) {
+            mMessages.add(message);
+            notifyItemInserted(mMessages.size() - 1);
+        }
+
+        public void clear() {
+            int size = mMessages.size();
+            mMessages.clear();
+            notifyItemRangeRemoved(0, size);
+        }
+
+        @Override
+        public int getItemCount() {
+            return mMessages.size();
+        }
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            return new Holder(LayoutInflater.from(mContext).inflate(R.layout.list_chat_item, parent, false));
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            final LinearLayout chatBox = holder.chatBox;
+            final TextView targetText = holder.targetText;
+            final TextView messageText = holder.messageText;
+            TextView timeText = holder.timeText;
+
+            IChatMessage message = mMessages.get(position);
             message.accept(new IChatMessage.Visitor() {
                 @Override
                 public void visit(IChatMessage.TextMessage message) {
                     IMessage textMessage = message.getMessage();
-                    String targetMessage = getContext().getString(R.string.unknown);
+                    String targetMessage = mContext.getString(R.string.unknown);
                     boolean selfAuthored;
                     try {
                         selfAuthored = textMessage.getActor() == mService.HumlaSession().getSessionId();
@@ -537,19 +578,19 @@ public class ChannelChatFragment extends HumlaServiceFragment
                     if (textMessage.getTargetChannels() != null && !textMessage.getTargetChannels().isEmpty()) {
                         IChannel currentChannel = (IChannel) textMessage.getTargetChannels().get(0);
                         if (currentChannel != null && currentChannel.getName() != null) {
-                            targetMessage = getContext().getString(R.string.chat_message_to, textMessage.getActorName(),
+                            targetMessage = mContext.getString(R.string.chat_message_to, textMessage.getActorName(),
                                     currentChannel.getName());
                         }
                     } else if (textMessage.getTargetTrees() != null && !textMessage.getTargetTrees().isEmpty()) {
                         IChannel currentChannel = (IChannel) textMessage.getTargetTrees().get(0);
                         if (currentChannel != null && currentChannel.getName() != null) {
-                            targetMessage = getContext().getString(R.string.chat_message_to, textMessage.getActorName(),
+                            targetMessage = mContext.getString(R.string.chat_message_to, textMessage.getActorName(),
                                     currentChannel.getName());
                         }
                     } else if (textMessage.getTargetUsers() != null && !textMessage.getTargetUsers().isEmpty()) {
                         User user = textMessage.getTargetUsers().get(0);
                         if (user != null && user.getName() != null) {
-                            targetMessage = getContext().getString(R.string.chat_message_to, textMessage.getActorName(),
+                            targetMessage = mContext.getString(R.string.chat_message_to, textMessage.getActorName(),
                                     user.getName());
                         }
                     } else {
@@ -573,18 +614,6 @@ public class ChannelChatFragment extends HumlaServiceFragment
             timeText.setText(mDateFormat.format(new Date(message.getReceivedTime())));
             messageText.setText(Html.fromHtml(message.getBody(), mImageGetter, null));
             messageText.setMovementMethod(LinkMovementMethod.getInstance());
-
-            return v;
-        }
-
-        @Override
-        public boolean areAllItemsEnabled() {
-            return false;
-        }
-
-        @Override
-        public boolean isEnabled(int position) {
-            return false; // Makes links clickable.
         }
     }
 }

@@ -22,20 +22,12 @@
     android:layout_width="fill_parent"
     android:layout_height="fill_parent">
 
-    <GridView
+    <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/server_list_grid"
-        android:layout_height="fill_parent"
-        android:layout_width="fill_parent"
-        android:gravity="center"
-        android:columnWidth="320dp"
-        android:numColumns="auto_fit"
-        android:verticalSpacing="10dp"
-        android:horizontalSpacing="10dp"
-        android:padding="10dp"
-        android:stretchMode="columnWidth"
-        android:clipToPadding="false"
-        android:fastScrollEnabled="true"
-        android:listSelector="@android:color/transparent"/>
+        android:layout_height="match_parent"
+        android:layout_width="match_parent"
+        android:padding="@dimen/space_8"
+        android:clipToPadding="false" />
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/serverProgress"

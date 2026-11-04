@@ -32,17 +32,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
-import android.widget.AdapterView;
-import android.widget.AdapterView.OnItemClickListener;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.GridView;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -62,6 +59,7 @@ import com.uniguard.ptt_app.Settings;
 import com.uniguard.ptt_app.db.DatabaseProvider;
 import com.uniguard.ptt_app.db.MumlaDatabase;
 import com.uniguard.ptt_app.db.PublicServer;
+import com.uniguard.ptt_app.util.GridColumns;
 
 /**
  * Displays a list of public servers that can be connected to, sorted, and
@@ -71,12 +69,12 @@ import com.uniguard.ptt_app.db.PublicServer;
  *
  */
 public class PublicServerListFragment extends Fragment
-        implements OnItemClickListener, PublicServerAdapter.PublicServerAdapterMenuListener {
+        implements PublicServerAdapter.PublicServerAdapterMenuListener {
 
     private FavouriteServerListFragment.ServerConnectHandler mConnectHandler;
     private DatabaseProvider mDatabaseProvider;
     private List<PublicServer> mServers;
-    private GridView mServerGrid;
+    private RecyclerView mServerGrid;
     private ProgressBar mServerProgress;
     private PublicServerAdapter mServerAdapter;
 
@@ -111,7 +109,7 @@ public class PublicServerListFragment extends Fragment
             Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_public_server_list, container, false);
         mServerGrid = view.findViewById(R.id.server_list_grid);
-        mServerGrid.setOnItemClickListener(this);
+        GridColumns.apply(mServerGrid, 320);
         if (mServerAdapter != null)
             mServerGrid.setAdapter(mServerAdapter);
         mServerProgress = view.findViewById(R.id.serverProgress);
@@ -179,6 +177,7 @@ public class PublicServerListFragment extends Fragment
 
         mServerProgress.setVisibility(View.GONE);
         mServerAdapter = new PublicServerAdapter(getActivity(), servers, this);
+        mServerAdapter.setOnServerClickListener(server -> mConnectHandler.connectToPublicServer(server));
         mServerGrid.setAdapter(mServerAdapter);
     }
 
@@ -251,11 +250,6 @@ public class PublicServerListFragment extends Fragment
         alertDialog.show();
     }
 
-    @Override
-    public void onItemClick(AdapterView<?> arg0, View arg1, int arg2, long arg3) {
-        mConnectHandler.connectToPublicServer(mServerAdapter.getItem(arg2));
-    }
-
     private void fillPublicList() {
         new PublicServerFetchTask(getActivity()) {
             protected void onPostExecute(List<PublicServer> result) {
@@ -303,11 +297,10 @@ public class PublicServerListFragment extends Fragment
 
         @Override
         public void onClick(DialogInterface dialog, int which) {
-            ArrayAdapter<PublicServer> arrayAdapter = mServerAdapter;
             if (which == SORT_NAME) {
-                arrayAdapter.sort(nameComparator);
+                mServerAdapter.sort(nameComparator);
             } else if (which == SORT_COUNTRY) {
-                arrayAdapter.sort(countryComparator);
+                mServerAdapter.sort(countryComparator);
             }
         }
     }
