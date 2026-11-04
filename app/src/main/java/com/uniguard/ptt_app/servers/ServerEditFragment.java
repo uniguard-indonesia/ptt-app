@@ -17,6 +17,7 @@
 
 package com.uniguard.ptt_app.servers;
 
+import com.google.android.material.textfield.TextInputLayout;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -120,12 +121,12 @@ public class ServerEditFragment extends DialogFragment {
         LayoutInflater inflater = LayoutInflater.from(getActivity());
         View view = inflater.inflate(R.layout.dialog_server_edit, null, false);
 
-        TextView titleLabel = view.findViewById(R.id.server_edit_name_title);
         mNameEdit = view.findViewById(R.id.server_edit_name);
         mHostEdit = view.findViewById(R.id.server_edit_host);
         mPortEdit = view.findViewById(R.id.server_edit_port);
         mUsernameEdit = view.findViewById(R.id.server_edit_username);
-        mUsernameEdit.setHint(settings.getDefaultUsername());
+        ((TextInputLayout) view.findViewById(R.id.server_edit_username_layout))
+                .setPlaceholderText(settings.getDefaultUsername());
         mPasswordEdit = view.findViewById(R.id.server_edit_password);
 
         mHostEdit.setText(Constants.DEFAULT_HOST);
@@ -142,8 +143,7 @@ public class ServerEditFragment extends DialogFragment {
         }
 
         if (shouldIgnoreTitle()) {
-            titleLabel.setVisibility(View.GONE);
-            mNameEdit.setVisibility(View.GONE);
+            view.findViewById(R.id.server_edit_name_layout).setVisibility(View.GONE);
         }
 
         return new MaterialAlertDialogBuilder(requireActivity())

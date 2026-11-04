@@ -18,53 +18,58 @@
   -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical" android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="8dp">
+    android:padding="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:text="@string/name"/>
+        android:layout_marginTop="0dp"
+        android:hint="@string/name">
 
-    <EditText
-        android:layout_width="fill_parent"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/channel_edit_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/channel_edit_name"/>
+        android:layout_marginTop="8dp"
+        android:hint="@string/description">
 
-    <TextView
-        android:layout_width="wrap_content"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/channel_edit_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minHeight="90dp"
+            android:gravity="top" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:text="@string/description"/>
+        android:layout_marginTop="8dp"
+        android:hint="@string/position">
 
-    <!-- TODO rich text editing / HTML -->
-    <EditText
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="90dp"
-        android:inputType="textMultiLine"
-        android:ems="10"
-        android:id="@+id/channel_edit_description" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:text="@string/position"/>
-
-    <EditText
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:inputType="numberSigned"
-        android:ems="10"
-        android:text="0"
-        android:id="@+id/channel_edit_position" />
-
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/channel_edit_position"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberSigned"
+            android:text="0" />
+    </com.google.android.material.textfield.TextInputLayout>
     <CheckBox
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:text="@string/temporary"
         android:id="@+id/channel_edit_temporary"
         android:checked="false" />

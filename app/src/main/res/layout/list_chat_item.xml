@@ -17,12 +17,16 @@
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
 
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="horizontal"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Material3.CardView.Filled"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    style="?cardStyle">
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+    app:cardCornerRadius="@dimen/radius_medium"
+    app:cardElevation="0dp">
 
     <LinearLayout
         android:id="@+id/list_chat_item_box"
@@ -38,7 +42,7 @@
             android:text="example username → channel"
             android:textSize="11sp"
             android:id="@+id/list_chat_item_target"
-            android:textColor="#999"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="4dp" />
 
         <TextView
@@ -56,7 +60,7 @@
             android:text="23:23:23"
             android:textSize="11sp"
             android:id="@+id/list_chat_item_time"
-            android:textColor="#999"/>
+            android:textColor="?attr/colorOnSurfaceVariant"/>
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

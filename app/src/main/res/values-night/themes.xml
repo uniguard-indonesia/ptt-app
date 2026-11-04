@@ -21,11 +21,5 @@
         <!-- Fix text color in drawer -->
         <item name="android:textColorPrimaryInverse">#dddddd</item>
         <item name="android:textColorSecondaryInverse">#dddddd</item>
-        <!-- Mark the cardview background a bit darker (used for server list and chat item list) -->
-        <item name="cardStyle">@style/Theme.Mumla.Dark.CardView</item>
-    </style>
-
-    <style name="Theme.Mumla.Dark.CardView" parent="CardView">
-        <item name="cardBackgroundColor">#202020</item>
     </style>
 </resources>

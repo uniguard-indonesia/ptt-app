@@ -17,7 +17,6 @@
   -->
 
 <resources>
-    <attr name="cardStyle" format="reference" />
     <attr name="pttPressed" format="color" />
 
     <declare-styleable name="SeekBarDialogPreference">

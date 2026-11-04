@@ -43,10 +43,12 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.preference.PreferenceManager;
-import androidx.viewpager.widget.PagerTabStrip;
-import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.adapter.FragmentStateAdapter;
+import androidx.viewpager2.widget.ViewPager2;
+
+import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.tabs.TabLayoutMediator;
 
 import java.io.FileOutputStream;
 import java.util.ArrayList;
@@ -78,8 +80,8 @@ public class ChannelFragment extends HumlaServiceFragment
         implements SharedPreferences.OnSharedPreferenceChangeListener, ChatTargetProvider {
     private static final String TAG = ChannelFragment.class.getName();
 
-    private ViewPager mViewPager;
-    private PagerTabStrip mTabStrip;
+    private ViewPager2 mViewPager;
+    private TabLayout mTabs;
     private Button mTalkButton;
     private View mTalkView;
 
@@ -173,19 +175,7 @@ public class ChannelFragment extends HumlaServiceFragment
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_channel, container, false);
         mViewPager = view.findViewById(R.id.channel_view_pager);
-        mTabStrip = view.findViewById(R.id.channel_tab_strip);
-        if (mTabStrip != null) {
-            int[] attrs = new int[] { com.google.android.material.R.attr.colorSurfaceContainer, com.google.android.material.R.attr.colorOnSurface };
-            TypedArray a = getActivity().obtainStyledAttributes(attrs);
-            int titleStripBackground = a.getColor(0, -1);
-            int titleStripColor = a.getColor(1, -1);
-            a.recycle();
-
-            mTabStrip.setTextColor(titleStripColor);
-            mTabStrip.setTabIndicatorColor(titleStripColor);
-            mTabStrip.setBackgroundColor(titleStripBackground);
-            mTabStrip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        }
+        mTabs = view.findViewById(R.id.channel_tabs);
 
         preferences = PreferenceManager.getDefaultSharedPreferences(getContext());
         mTalkView = view.findViewById(R.id.pushtotalk_view);
@@ -250,9 +240,10 @@ public class ChannelFragment extends HumlaServiceFragment
         preferences.registerOnSharedPreferenceChangeListener(this);
 
         if (mViewPager != null) { // Phone
-            ChannelFragmentPagerAdapter pagerAdapter = new ChannelFragmentPagerAdapter(getChildFragmentManager());
-            mViewPager.setAdapter(pagerAdapter);
-            mViewPager.setOffscreenPageLimit(4);
+            mViewPager.setAdapter(new ChannelPagerAdapter());
+            mViewPager.setOffscreenPageLimit(2); // keep all three pages alive, like before
+            new TabLayoutMediator(mTabs, mViewPager,
+                    (tab, position) -> tab.setText(pageTitle(position))).attach();
         } else { // Tablet
             ChannelListFragment listFragment = new ChannelListFragment();
             Bundle listArgs = new Bundle();
@@ -425,17 +416,33 @@ public class ChannelFragment extends HumlaServiceFragment
         mChatTargetListeners.remove(listener);
     }
 
-    private class ChannelFragmentPagerAdapter extends FragmentPagerAdapter {
+    private static final int PAGE_COUNT = 3;
 
-        public ChannelFragmentPagerAdapter(FragmentManager fm) {
-            super(fm);
+    private String pageTitle(int position) {
+        switch (position) {
+            case 0:
+                return getString(R.string.channel);
+            case 1:
+                return getString(R.string.chat);
+            default:
+                return getString(R.string.maps);
+        }
+    }
+
+    private class ChannelPagerAdapter extends FragmentStateAdapter {
+
+        ChannelPagerAdapter() {
+            // Tie the pages to the view lifecycle: the view is recreated, the fragment is not.
+            super(ChannelFragment.this.getChildFragmentManager(),
+                    ChannelFragment.this.getViewLifecycleOwner().getLifecycle());
         }
 
+        @NonNull
         @Override
-        public Fragment getItem(int i) {
-            Fragment fragment = null;
+        public Fragment createFragment(int position) {
+            Fragment fragment;
             Bundle args = new Bundle();
-            switch (i) {
+            switch (position) {
                 case 0:
                     fragment = new ChannelListFragment();
                     args.putBoolean("pinned", isShowingPinnedChannels());
@@ -443,7 +450,7 @@ public class ChannelFragment extends HumlaServiceFragment
                 case 1:
                     fragment = new ChannelChatFragment();
                     break;
-                case 2:
+                default:
                     fragment = new ChannelMapsFragment();
                     break;
             }
@@ -452,24 +459,8 @@ public class ChannelFragment extends HumlaServiceFragment
         }
 
         @Override
-        public CharSequence getPageTitle(int position) {
-            switch (position) {
-                case 0:
-                    return getString(R.string.channel).toUpperCase();
-                case 1:
-                    return getString(R.string.chat).toUpperCase();
-                case 2:
-                    return getString(R.string.maps).toUpperCase();
-                case 3:
-                    return "Translated".toUpperCase();
-                default:
-                    return null;
-            }
-        }
-
-        @Override
-        public int getCount() {
-            return 3;
+        public int getItemCount() {
+            return PAGE_COUNT;
         }
     }
 }
