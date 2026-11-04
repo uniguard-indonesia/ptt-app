@@ -175,7 +175,7 @@ public class ChannelFragment extends HumlaServiceFragment
         mViewPager = view.findViewById(R.id.channel_view_pager);
         mTabStrip = view.findViewById(R.id.channel_tab_strip);
         if (mTabStrip != null) {
-            int[] attrs = new int[] { com.google.android.material.R.attr.colorSurface, com.google.android.material.R.attr.colorOnSurface };
+            int[] attrs = new int[] { com.google.android.material.R.attr.colorSurfaceContainer, com.google.android.material.R.attr.colorOnSurface };
             TypedArray a = getActivity().obtainStyledAttributes(attrs);
             int titleStripBackground = a.getColor(0, -1);
             int titleStripColor = a.getColor(1, -1);

@@ -4,6 +4,10 @@
     <style name="Base.Theme.Mumla" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
+        <!-- DrawerLayout paints the status bar with colorPrimaryDark: match the appbar -->
+        <item name="colorPrimaryDark">@color/m3_light_surfaceContainer</item>
+        <!-- Light status bar background: dark icons -->
+        <item name="android:windowLightStatusBar">true</item>
         <item name="pttPressed">@color/md_theme_light_primary_darker</item>
 
         <!-- Material 3 roles shared by the custom screens. colorPrimary is left as-is because
