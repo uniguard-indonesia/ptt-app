@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.channel;
 
+import android.content.res.Configuration;
 import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -18,6 +19,7 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
+import com.google.android.gms.maps.model.MapStyleOptions;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -95,6 +97,7 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     public void onMapReady(@NonNull GoogleMap googleMap) {
         map = googleMap;
         googleMap.getUiSettings().setMapToolbarEnabled(false);
+        applyMapStyle(googleMap);
         googleMap.setOnMarkerClickListener(marker -> {
             Object tag = marker.getTag();
             if (tag instanceof User) {
@@ -108,6 +111,17 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         applyMapType(viewModel.getMapType().getValue());
         renderMarkers();
         viewModel.loadPositions();
+    }
+
+    /**
+     * Hides Google's own places and transit, so only our markers show, and follows the app's
+     * light/dark mode. Styles apply to the normal map; the hybrid (satellite) type ignores them.
+     */
+    private void applyMapStyle(@NonNull GoogleMap googleMap) {
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        googleMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(requireContext(),
+                dark ? R.raw.map_style_dark : R.raw.map_style_light));
     }
 
     private void applyMapType(@Nullable Integer type) {
