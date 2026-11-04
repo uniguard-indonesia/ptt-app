@@ -22,26 +22,33 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
-import android.os.StrictMode;
 import android.text.Html;
 import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.util.Log;
 
+import androidx.annotation.Nullable;
+
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
-import java.net.MalformedURLException;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLDecoder;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.uniguard.ptt_app.Settings;
 
 /**
  * Implementation of ImageGetter designed for Mumble MOTDs and messages.
- * Can read base64-embedded images and references. Caches them too.
+ * Reads base64-embedded images right away. External images are downloaded in the background
+ * (never on the main thread): until one arrives {@link #getDrawable} returns null, and the
+ * listener is told when it is ready so the text can be bound again. Caches the results.
  * Created by andrew on 07/02/14.
  */
 public class MumbleImageGetter implements Html.ImageGetter {
@@ -49,19 +56,28 @@ public class MumbleImageGetter implements Html.ImageGetter {
 
     /** The maximum image size in bytes to load. */
     private static final int MAX_LENGTH = 64000;
+    private static final int TIMEOUT_MS = 5000;
 
-    private Context mContext;
-    private Settings mSettings;
-    private Map<String, Drawable> mBitmapCache;
+    /** Called on the main thread when an external image finished loading. */
+    public interface OnImageLoadedListener {
+        void onImageLoaded();
+    }
+
+    private final Context mContext;
+    private final Settings mSettings;
+    private final Map<String, Drawable> mBitmapCache = new ConcurrentHashMap<>();
+    private final Set<String> mLoading = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    @Nullable
+    private final OnImageLoadedListener mListener;
 
     public MumbleImageGetter(Context context) {
+        this(context, null);
+    }
+
+    public MumbleImageGetter(Context context, @Nullable OnImageLoadedListener listener) {
         mContext = context;
         mSettings = Settings.getInstance(context);
-        mBitmapCache = new HashMap<String, Drawable>();
-
-        // We have to enable network on the main thread here. FIXME
-        StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
-        StrictMode.setThreadPolicy(policy);
+        mListener = listener;
     }
 
     @Override
@@ -78,20 +94,33 @@ public class MumbleImageGetter implements Html.ImageGetter {
             return null;
         }
 
-        Bitmap bitmap = null;
-        try {
-            if (decodedSource.startsWith("data:image")) {
-                bitmap = getBase64Image(decodedSource.split(",")[1]);
-            } else if (mSettings.shouldLoadExternalImages()) {
-                bitmap = getURLImage(decodedSource);
+        if (decodedSource.startsWith("data:image")) {
+            try {
+                Bitmap bitmap = getBase64Image(decodedSource.split(",")[1]);
+                return cache(source, bitmap);
+            } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+                Log.w(TAG, "exception when decoding data:image: " + e.toString());
+                return null;
             }
-        } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
-            Log.w(TAG, "exception when decoding data:image: " + e.toString());
-            return null;
         }
+
+        if (mSettings.shouldLoadExternalImages() && mLoading.add(source)) {
+            AppExecutors.get().io().execute(() -> {
+                Bitmap bitmap = getURLImage(decodedSource);
+                AppExecutors.get().main().execute(() -> {
+                    if (cache(source, bitmap) != null && mListener != null) {
+                        mListener.onImageLoaded();
+                    }
+                });
+            });
+        }
+        return null;
+    }
+
+    @Nullable
+    private Drawable cache(String source, @Nullable Bitmap bitmap) {
         if (bitmap == null)
             return null;
-
         BitmapDrawable drawable = new BitmapDrawable(mContext.getResources(), bitmap);
         DisplayMetrics metrics = mContext.getResources().getDisplayMetrics(); // Use display metrics to scale image to
                                                                               // mdpi
@@ -106,18 +135,48 @@ public class MumbleImageGetter implements Html.ImageGetter {
         return BitmapFactory.decodeByteArray(src, 0, src.length);
     }
 
+    /** Downloads an external image off the main thread; null if it is missing, too big or fails. */
+    @Nullable
     private Bitmap getURLImage(String source) {
+        HttpURLConnection conn = null;
         try {
-            URL url = new URL(source);
-            URLConnection conn = url.openConnection();
+            URLConnection connection = new URL(source).openConnection();
+            if (!(connection instanceof HttpURLConnection))
+                return null; // only http(s)
+            conn = (HttpURLConnection) connection;
+            conn.setConnectTimeout(TIMEOUT_MS);
+            conn.setReadTimeout(TIMEOUT_MS);
             if (conn.getContentLength() > MAX_LENGTH)
                 return null;
-            return BitmapFactory.decodeStream(conn.getInputStream());
-        } catch (MalformedURLException e) {
-            e.printStackTrace();
+            try (InputStream in = conn.getInputStream()) {
+                byte[] data = readBounded(in, MAX_LENGTH);
+                return data == null ? null : BitmapFactory.decodeByteArray(data, 0, data.length);
+            }
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.w(TAG, "Could not load image: " + e);
+            return null;
+        } finally {
+            if (conn != null)
+                conn.disconnect();
         }
-        return null;
+    }
+
+    /**
+     * Reads the whole stream, but gives up (null) once it exceeds {@code max} bytes. The
+     * advertised Content-Length can be missing or wrong, so the size is enforced while reading.
+     */
+    @Nullable
+    static byte[] readBounded(InputStream in, int max) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[4096];
+        int total = 0;
+        int read;
+        while ((read = in.read(buffer)) != -1) {
+            total += read;
+            if (total > max)
+                return null;
+            out.write(buffer, 0, read);
+        }
+        return out.toByteArray();
     }
 }

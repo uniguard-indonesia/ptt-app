@@ -510,7 +510,8 @@ public class ChannelChatFragment extends HumlaServiceFragment
             mContext = context;
             mMessages = new ArrayList<>(messages);
             mService = service;
-            mImageGetter = new MumbleImageGetter(context);
+            mImageGetter = new MumbleImageGetter(context,
+                    () -> notifyItemRangeChanged(0, getItemCount()));
             mDateFormat = SimpleDateFormat.getTimeInstance();
         }
 
