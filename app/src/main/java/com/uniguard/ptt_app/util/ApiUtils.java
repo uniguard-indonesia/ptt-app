@@ -1,9 +1,5 @@
 package com.uniguard.ptt_app.util;
 
-import android.app.DownloadManager;
-import android.content.Context;
-import android.net.Uri;
-import android.os.Environment;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
@@ -46,16 +42,5 @@ public class ApiUtils {
             // fall through
         }
         return UNKNOWN_ERROR;
-    }
-
-    public static void  downloadCertificate(Context context, String url, String filename) {
-        DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-        request.setTitle("Downloading Certificate");
-        request.setDescription("Downloading certificate from server");
-        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
-        request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-
-        DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
-        manager.enqueue(request);
     }
 }

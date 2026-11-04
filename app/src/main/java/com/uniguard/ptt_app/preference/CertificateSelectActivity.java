@@ -44,6 +44,7 @@ import com.uniguard.ptt_app.db.MumlaSQLiteDatabase;
 public class CertificateSelectActivity extends AppCompatActivity
         implements DialogInterface.OnClickListener, DialogInterface.OnDismissListener {
     private List<ICertificateItem> mCertificates;
+    private androidx.appcompat.app.AlertDialog mDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +66,7 @@ public class CertificateSelectActivity extends AppCompatActivity
     public void onClick(DialogInterface dialog, int which) {
         ICertificateItem certificate = mCertificates.get(which);
         certificate.onActivate();
+        dialog.dismiss(); // dismiss before finishing so the window is not leaked
         finish();
     }
 
@@ -91,8 +93,18 @@ public class CertificateSelectActivity extends AppCompatActivity
         };
         builder.setSingleChoiceItems(adapter, defaultCertificatePosition, this);
         builder.setNegativeButton(android.R.string.cancel, null);
-        builder.show().setOnDismissListener(this);
+        mDialog = builder.show();
+        mDialog.setOnDismissListener(this);
+    }
 
+    @Override
+    protected void onDestroy() {
+        if (mDialog != null) {
+            mDialog.setOnDismissListener(null);
+            mDialog.dismiss(); // avoid a leaked window if the activity is destroyed while showing
+            mDialog = null;
+        }
+        super.onDestroy();
     }
 
     @Override

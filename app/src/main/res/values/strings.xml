@@ -227,6 +227,18 @@
     <string name="maps">Maps</string>
     <string name="refresh">Refresh</string>
     <string name="redownload_certificate">Re-download certificate</string>
+    <string name="login_subtitle">Sign in to continue</string>
+    <string name="login_email_required">Email is required</string>
+    <string name="login_password_required">Password is required</string>
+    <string name="login_certificate_failed">Certificate download failed. You can retry from the server list.</string>
+    <string name="login_servers_failed">Could not load the server list. Use refresh to try again.</string>
+    <string name="loading">Loading…</string>
+    <string name="error_token_missing">Not signed in: token is missing</string>
+    <string name="servers_refreshed">Servers refreshed</string>
+    <string name="servers_refresh_failed">Failed to refresh servers: %1$s</string>
+    <string name="certificate_redownloaded">Certificate downloaded</string>
+    <string name="certificate_redownload_failed">Failed to download certificate</string>
+    <string name="no_servers_synced">No servers yet. Pull down or tap refresh to load your servers.</string>
     <string name="redownload_certificate_confirm">Download the certificate again and replace the current one?</string>
 
     <string name="authorization_certificate">Authorization Certificate</string>

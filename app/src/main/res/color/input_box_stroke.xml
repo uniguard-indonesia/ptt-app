@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:color="@color/auth_input_stroke_focused" />
-    <item android:state_enabled="false" android:color="@color/auth_input_stroke_unfocused" />
-    <item android:color="@color/auth_input_stroke_unfocused" />
-</selector>
