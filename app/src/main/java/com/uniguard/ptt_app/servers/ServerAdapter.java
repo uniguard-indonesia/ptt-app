@@ -19,12 +19,15 @@ package com.uniguard.ptt_app.servers;
 
 import android.content.Context;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.appcompat.widget.PopupMenu;
 
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -84,6 +87,15 @@ public abstract class ServerAdapter<E extends Server> extends ArrayAdapter<E> {
                     + (server.getPort() == 0 ? "" : ":" + server.getPort()));
         }
 
+        final ImageView moreButton = (ImageView) view.findViewById(R.id.server_row_more);
+        if (moreButton != null) {
+            moreButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    onServerOptionsClick(server, moreButton);
+                }
+            });
+        }
 
         TextView serverVersionText = (TextView) view.findViewById(R.id.server_row_version_status);
         TextView serverLatencyText = (TextView) view.findViewById(R.id.server_row_latency);
@@ -121,5 +133,19 @@ public abstract class ServerAdapter<E extends Server> extends ArrayAdapter<E> {
         return view;
     }
 
+    private void onServerOptionsClick(final Server server, View optionsButton) {
+        PopupMenu popupMenu = new PopupMenu(getContext(), optionsButton);
+        popupMenu.inflate(getPopupMenuResource());
+        popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem menuItem) {
+                return onPopupItemClick(server, menuItem);
+            }
+        });
+        popupMenu.show();
+    }
 
+    public abstract int getPopupMenuResource();
+
+    public abstract boolean onPopupItemClick(Server server, MenuItem menuItem);
 }
