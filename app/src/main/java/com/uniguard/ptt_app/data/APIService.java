@@ -1,5 +1,6 @@
 package com.uniguard.ptt_app.data;
 
+import com.uniguard.ptt_app.data.models.request.PositionRequest;
 import java.util.List;
 
 import okhttp3.MultipartBody;
@@ -11,7 +12,6 @@ import retrofit2.http.Headers;
 import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.Part;
-import retrofit2.http.Query;
 import com.uniguard.ptt_app.data.models.ServerApi;
 import com.uniguard.ptt_app.data.models.User;
 import com.uniguard.ptt_app.data.models.request.LoginRequest;
@@ -39,7 +39,7 @@ public interface APIService {
     Call<LogoutResponse> logout();
 
     @POST("position")
-    Call<PositionResponse> updatePosition(@Query("latitude") String latitude, @Query("longitude") String longitude);
+    Call<PositionResponse> updatePosition(@Body PositionRequest request);
 
     @POST("activity")
     @Multipart

@@ -19,6 +19,6 @@ public class PositionRepository {
     }
 
     public void updatePosition(PositionRequest request, ApiCallback<PositionResponse> callback) {
-        ApiCall.enqueue(apiService.updatePosition(request.getLatitude(), request.getLongitude()), callback);
+        ApiCall.enqueue(apiService.updatePosition(request), callback);
     }
 }
