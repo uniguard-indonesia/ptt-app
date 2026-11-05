@@ -1,6 +1,7 @@
 package com.uniguard.ptt_app.channel;
 
 import com.uniguard.ptt_app.channel.viewmodel.MapsViewModel;
+import android.annotation.SuppressLint;
 import android.content.res.Configuration;
 import android.location.Location;
 import android.os.Bundle;
@@ -27,10 +28,10 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
+import com.google.maps.android.clustering.ClusterManager;
+import com.google.maps.android.collections.MarkerManager;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
@@ -49,8 +50,11 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     private LinearProgressIndicator progress;
     private Chip userCountChip;
 
-    /** Markers of the users currently on the map, by user id. */
-    private final Map<Integer, Marker> markers = new HashMap<>();
+    /** Groups nearby users into clusters; the selected user is kept out of it, see {@link #renderMarkers()}. */
+    private ClusterManager<UserClusterItem> clusterManager;
+    /** Holds the one marker of the selected user (never clustered, so it can always be focused). */
+    private MarkerManager.Collection selectedCollection;
+    private Marker selectedMarker;
 
     /** The camera is only placed automatically for the first data set (on the signed-in user, else all users); after that the user is in control. */
     private boolean cameraPlaced;
@@ -118,7 +122,9 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     @Override
     public void onDestroyView() {
         map = null; // do not touch the map after the view is gone
-        markers.clear();
+        clusterManager = null;
+        selectedCollection = null;
+        selectedMarker = null;
         super.onDestroyView();
     }
 
@@ -128,19 +134,51 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         googleMap.getUiSettings().setMapToolbarEnabled(false);
         applyMapStyle(googleMap);
         googleMap.setOnMapClickListener(point -> viewModel.clearSelection());
-        googleMap.setOnMarkerClickListener(marker -> {
+        setUpClustering(googleMap);
+        applyMapType(viewModel.getMapType().getValue());
+        renderMarkers();
+        viewModel.loadPositions();
+    }
+
+    // The map's marker listener is handed to the ClusterManager, which is the supported way to use
+    // it; every marker click is routed back through the manager's own listeners below.
+    @SuppressLint("PotentialBehaviorOverride")
+    private void setUpClustering(@NonNull GoogleMap googleMap) {
+        clusterManager = new ClusterManager<>(requireContext(), googleMap);
+        clusterManager.setRenderer(new UserClusterRenderer(requireContext(), googleMap, clusterManager));
+        googleMap.setOnCameraIdleListener(clusterManager);
+        googleMap.setOnMarkerClickListener(clusterManager);
+
+        clusterManager.setOnClusterItemClickListener(item -> {
+            showUserDetail(item.user(), item.getPosition());
+            return true;
+        });
+        // Tapping a cluster zooms in until its users separate.
+        clusterManager.setOnClusterClickListener(cluster -> {
+            LatLngBounds.Builder bounds = new LatLngBounds.Builder();
+            for (UserClusterItem item : cluster.getItems()) {
+                bounds.include(item.getPosition());
+            }
+            googleMap.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), FIT_PADDING_PX));
+            return true;
+        });
+
+        selectedCollection = clusterManager.getMarkerManager().newCollection();
+        selectedCollection.setOnMarkerClickListener(marker -> {
             Object tag = marker.getTag();
             if (tag instanceof User) {
-                googleMap.animateCamera(CameraUpdateFactory.newLatLng(marker.getPosition()));
-                UserDetailBottomSheet.newInstance((User) tag)
-                        .show(getChildFragmentManager(), "user_detail");
+                showUserDetail((User) tag, marker.getPosition());
                 return true;
             }
             return false;
         });
-        applyMapType(viewModel.getMapType().getValue());
-        renderMarkers();
-        viewModel.loadPositions();
+    }
+
+    private void showUserDetail(@NonNull User user, @NonNull LatLng position) {
+        if (map != null) {
+            map.animateCamera(CameraUpdateFactory.newLatLng(position));
+        }
+        UserDetailBottomSheet.newInstance(user).show(getChildFragmentManager(), "user_detail");
     }
 
     /**
@@ -166,11 +204,12 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     }
 
     private void renderMarkers() {
-        if (map == null) return;
+        if (map == null || clusterManager == null) return;
         List<User> users = viewModel.getUsers().getValue();
 
-        map.clear();
-        markers.clear();
+        clusterManager.clearItems();
+        selectedCollection.clear();
+        selectedMarker = null;
         Integer selectedId = viewModel.getSelectedUserId().getValue();
         LatLngBounds.Builder bounds = new LatLngBounds.Builder();
         int count = 0;
@@ -179,32 +218,34 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
             for (User user : users) {
                 LatLng point = pointOf(user);
                 if (point == null) continue;
-                boolean selected = selectedId != null && selectedId == user.getId();
-                MarkerOptions options = new MarkerOptions()
-                        .position(point)
-                        .title(displayName(user))
-                        .zIndex(selected ? 1f : 0f);
-                if (selected) {
-                    options.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE));
-                }
-                Marker marker = map.addMarker(options);
-                if (marker != null) {
-                    marker.setTag(user);
-                    markers.put(user.getId(), marker);
-                    if (selected) {
+                if (selectedId != null && selectedId == user.getId()) {
+                    // Highlighted and outside the clusters, so it is always visible and focusable.
+                    Marker marker = selectedCollection.addMarker(new MarkerOptions()
+                            .position(point)
+                            .title(displayName(user))
+                            .zIndex(1f)
+                            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ORANGE)));
+                    if (marker != null) {
+                        marker.setTag(user);
                         marker.showInfoWindow();
+                        selectedMarker = marker;
                     }
+                } else {
+                    clusterManager.addItem(new UserClusterItem(user, point, displayName(user)));
                 }
                 bounds.include(point);
                 count++;
             }
         }
+        clusterManager.cluster();
+
         if (!cameraPlaced && count > 0) {
             cameraPlaced = true;
-            Marker own = findOwnMarker();
-            if (own != null) {
+            User own = findOwnUser();
+            LatLng ownPoint = pointOf(own);
+            if (ownPoint != null) {
                 // Start on the signed-in user, not on the whole group.
-                map.moveCamera(CameraUpdateFactory.newLatLngZoom(own.getPosition(), DEFAULT_ZOOM));
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(ownPoint, DEFAULT_ZOOM));
             } else if (count == 1) {
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(firstPoint(users), DEFAULT_ZOOM));
             } else {
@@ -219,17 +260,19 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
         }
     }
 
-    /** Moves the camera to a user's marker and opens its label. */
+    /** Moves the camera to a user and opens the label of the selected marker. */
     private void focusOnUser(int userId) {
-        Marker marker = markers.get(userId);
         if (map == null) return;
-        if (marker == null) {
+        LatLng point = pointOf(findUser(userId));
+        if (point == null) {
             Toast.makeText(requireContext(), R.string.maps_user_no_location, Toast.LENGTH_SHORT).show();
             return;
         }
         float zoom = Math.max(map.getCameraPosition().zoom, 16f);
-        map.animateCamera(CameraUpdateFactory.newLatLngZoom(marker.getPosition(), zoom));
-        marker.showInfoWindow();
+        map.animateCamera(CameraUpdateFactory.newLatLngZoom(point, zoom));
+        if (selectedMarker != null) {
+            selectedMarker.showInfoWindow();
+        }
     }
 
     /**
@@ -238,10 +281,9 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
      */
     private void focusOnMe() {
         if (map == null) return;
-        Marker own = findOwnMarker();
-        if (own != null) {
-            map.animateCamera(CameraUpdateFactory.newLatLngZoom(own.getPosition(), DEFAULT_ZOOM));
-            own.showInfoWindow();
+        User own = findOwnUser();
+        if (pointOf(own) != null) {
+            viewModel.selectUser(own.getId()); // highlights it and focuses the camera
             return;
         }
         Location me = viewModel.getMyLocation().getValue();
@@ -253,15 +295,23 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     }
 
     @Nullable
-    private Marker findOwnMarker() {
+    private User findUser(int userId) {
+        List<User> users = viewModel.getUsers().getValue();
+        if (users == null) return null;
+        for (User user : users) {
+            if (user.getId() == userId) return user;
+        }
+        return null;
+    }
+
+    @Nullable
+    private User findOwnUser() {
         String email = PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .getString(Constants.PREF_EMAIL, null);
-        if (email == null) return null;
-        for (Marker marker : markers.values()) {
-            Object tag = marker.getTag();
-            if (tag instanceof User && email.equalsIgnoreCase(((User) tag).getEmail())) {
-                return marker;
-            }
+        List<User> users = viewModel.getUsers().getValue();
+        if (email == null || users == null) return null;
+        for (User user : users) {
+            if (email.equalsIgnoreCase(user.getEmail())) return user;
         }
         return null;
     }

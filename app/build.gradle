@@ -145,6 +145,10 @@ dependencies {
 
     // Maps and Location
     implementation 'com.google.android.gms:play-services-maps:20.1.0'
+    implementation 'com.google.maps.android:android-maps-utils:6.1.0'
+    // maps-utils 6.x pulls androidx.core 1.19.1, which needs AGP 9.1; stay on the version AGP 8.13 supports.
+    implementation('androidx.core:core') { version { strictly '1.16.0' } }
+    implementation('androidx.core:core-ktx') { version { strictly '1.16.0' } }
     implementation 'com.google.android.gms:play-services-location:21.4.0'
 
     implementation 'com.google.code.gson:gson:2.15.0'

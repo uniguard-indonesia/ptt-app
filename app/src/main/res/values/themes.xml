@@ -62,4 +62,9 @@
         <item name="postSplashScreenTheme">@style/Theme.Mumla</item>
     </style>
 
+
+    <!-- Count inside a map cluster; readable on top of the primary colour in light and dark. -->
+    <style name="TextAppearance.Ptt.ClusterCount" parent="amu_ClusterIcon.TextAppearance">
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+    </style>
 </resources>
