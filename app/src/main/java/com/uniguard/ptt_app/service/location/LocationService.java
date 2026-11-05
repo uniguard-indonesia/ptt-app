@@ -8,12 +8,16 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.drawable.DrawableKt;
 import androidx.preference.PreferenceManager;
 
 import com.uniguard.ptt_app.Constants;
@@ -102,13 +106,27 @@ public class LocationService extends Service {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle(getString(R.string.app_name))
                 .setContentText(getString(R.string.location_tracking_text))
-                .setSmallIcon(R.drawable.ic_stat_notify)
+                // The status bar needs a single-colour silhouette, so it gets the launcher's
+                // monochrome layer cropped to fill the icon area; the full-colour icon is the large icon.
+                .setSmallIcon(R.drawable.ic_stat_launcher)
+                .setLargeIcon(launcherIcon())
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setOngoing(true)
                 .setContentIntent(open)
                 .addAction(R.drawable.ic_logout, getString(R.string.location_stop), stop)
                 .build();
+    }
+
+    /** The app launcher icon as a bitmap (it is an adaptive icon, so it cannot be decoded directly). */
+    @Nullable
+    private Bitmap launcherIcon() {
+        Drawable drawable = ContextCompat.getDrawable(this, R.mipmap.ic_launcher);
+        if (drawable == null) {
+            return null;
+        }
+        int size = getResources().getDimensionPixelSize(android.R.dimen.notification_large_icon_width);
+        return DrawableKt.toBitmap(drawable, size, size, null);
     }
 
     private void notifyMockLocation() {
