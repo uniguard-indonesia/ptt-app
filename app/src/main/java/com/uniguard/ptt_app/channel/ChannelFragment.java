@@ -215,7 +215,9 @@ public class ChannelFragment extends HumlaServiceFragment
         if (mViewPager != null) { // Phone
             mViewPager.setAdapter(new ChannelPagerAdapter());
             mViewPager.setOffscreenPageLimit(2); // keep all three pages alive, like before
-            new TabLayoutMediator(mTabs, mViewPager,
+            // Pages change only by tapping a tab; swiping would fight with the map and the chat.
+            mViewPager.setUserInputEnabled(false);
+            new TabLayoutMediator(mTabs, mViewPager, true, false,
                     (tab, position) -> tab.setText(pageTitle(position))).attach();
         } else { // Tablet
             ChannelListFragment listFragment = new ChannelListFragment();
