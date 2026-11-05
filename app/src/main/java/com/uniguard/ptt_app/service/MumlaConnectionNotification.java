@@ -24,8 +24,6 @@ import static android.content.Context.RECEIVER_NOT_EXPORTED;
 import static android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
 
 import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
@@ -40,12 +38,14 @@ import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.app.DrawerAdapter;
 import com.uniguard.ptt_app.app.MumlaActivity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Wrapper to create Mumla notifications.
  * Created by andrew on 08/08/14.
  */
 public class MumlaConnectionNotification {
-    private static final int NOTIFICATION_ID = 1;
     private static final String BROADCAST_MUTE = "b_mute";
     private static final String BROADCAST_DEAFEN = "b_deafen";
     private static final String BROADCAST_OVERLAY = "b_overlay";
@@ -117,7 +117,8 @@ public class MumlaConnectionNotification {
     }
 
     /**
-     * Hides the notification and unregisters the action receiver.
+     * Hides the notification and unregisters the action receiver. If the location service is still
+     * running it keeps the shared notification, updated to show only the location state.
      */
     public void hide() {
         try {
@@ -126,32 +127,22 @@ public class MumlaConnectionNotification {
             // Thrown if receiver is not registered.
             e.printStackTrace();
         }
-        mService.stopForeground(Service.STOP_FOREGROUND_REMOVE);
+        ForegroundNotification shared = ForegroundNotification.get(mService);
+        shared.clearConnection();
+        if (shared.isTracking()) {
+            mService.stopForeground(Service.STOP_FOREGROUND_DETACH);
+            shared.reassertTracking();
+        } else {
+            mService.stopForeground(Service.STOP_FOREGROUND_REMOVE);
+        }
     }
 
     /**
-     * Called to update/create the service's foreground Mumla notification.
+     * Called to update/create the service's foreground Mumla notification. It is the app's shared
+     * notification, which also shows the location state.
      */
     private Notification createNotification() {
-        String channelId = "";
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            channelId = "connected_channel";
-            String channelName = mService.getString(R.string.connected);
-            NotificationChannel chan = new NotificationChannel(channelId, channelName,
-                    NotificationManager.IMPORTANCE_DEFAULT);
-            NotificationManager manager = mService.getSystemService(NotificationManager.class);
-            manager.createNotificationChannel(chan);
-        }
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(mService, channelId);
-
-        // The app name is always shown in the notification header (minSdk 24).
-        builder.setContentText(mCustomContentText);
-        builder.setSmallIcon(R.drawable.ic_stat_notify);
-        builder.setPriority(NotificationCompat.PRIORITY_DEFAULT);
-        builder.setCategory(NotificationCompat.CATEGORY_CALL);
-        builder.setShowWhen(false);
-        builder.setOngoing(true);
-
+        List<NotificationCompat.Action> actions = new ArrayList<>();
         if (mActionsShown) {
             // Add notification triggers
             Intent muteIntent = new Intent(BROADCAST_MUTE);
@@ -161,15 +152,15 @@ public class MumlaConnectionNotification {
             Intent overlayIntent = new Intent(BROADCAST_OVERLAY);
             overlayIntent.setPackage(mService.getPackageName());
 
-            builder.addAction(R.drawable.ic_action_microphone,
+            actions.add(new NotificationCompat.Action(R.drawable.ic_action_microphone,
                     mService.getString(R.string.mute), PendingIntent.getBroadcast(mService, 1,
-                            muteIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE));
-            builder.addAction(R.drawable.ic_action_audio,
+                            muteIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE)));
+            actions.add(new NotificationCompat.Action(R.drawable.ic_action_audio,
                     mService.getString(R.string.deafen), PendingIntent.getBroadcast(mService, 1,
-                            deafenIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE));
-            builder.addAction(R.drawable.ic_action_channels,
+                            deafenIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE)));
+            actions.add(new NotificationCompat.Action(R.drawable.ic_action_channels,
                     mService.getString(R.string.overlay), PendingIntent.getBroadcast(mService, 2,
-                            overlayIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE));
+                            overlayIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE)));
         }
 
         Intent channelListIntent = new Intent(mService, MumlaActivity.class);
@@ -177,13 +168,16 @@ public class MumlaConnectionNotification {
         // FLAG_CANCEL_CURRENT ensures that the extra always gets sent.
         PendingIntent pendingIntent = PendingIntent.getActivity(mService, 0,
                 channelListIntent, FLAG_CANCEL_CURRENT | FLAG_IMMUTABLE);
-        builder.setContentIntent(pendingIntent);
 
-        Notification notification = builder.build();
+        ForegroundNotification shared = ForegroundNotification.get(mService);
+        shared.setConnection(mCustomContentText, actions, pendingIntent, this::createNotification);
+
+        Notification notification = shared.build();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            mService.startForeground(NOTIFICATION_ID, notification, FOREGROUND_SERVICE_TYPE_MICROPHONE);
+            mService.startForeground(ForegroundNotification.NOTIFICATION_ID, notification,
+                    FOREGROUND_SERVICE_TYPE_MICROPHONE);
         } else {
-            mService.startForeground(NOTIFICATION_ID, notification);
+            mService.startForeground(ForegroundNotification.NOTIFICATION_ID, notification);
         }
         return notification;
     }

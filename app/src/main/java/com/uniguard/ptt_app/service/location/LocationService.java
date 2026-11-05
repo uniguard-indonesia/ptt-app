@@ -3,27 +3,22 @@ package com.uniguard.ptt_app.service.location;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
-import android.graphics.Bitmap;
-import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
-import androidx.core.content.ContextCompat;
-import androidx.core.graphics.drawable.DrawableKt;
 import androidx.preference.PreferenceManager;
 
 import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
-import com.uniguard.ptt_app.app.MumlaActivity;
 import com.uniguard.ptt_app.location.LocationTracker;
+import com.uniguard.ptt_app.service.ForegroundNotification;
 
 /**
  * Foreground shell around {@link LocationTracker}: owns the notification and the lifecycle
@@ -34,7 +29,6 @@ public class LocationService extends Service {
     public static final String ACTION_STOP_SERVICE = "com.uniguard.ptt_app.action.STOP_LOCATION_SERVICE";
 
     private static final String CHANNEL_ID = "LocationServiceChannel";
-    private static final int NOTIFICATION_ID = 1001;
     private static final int MOCK_LOCATION_NOTIFICATION_ID = 1002;
 
     private LocationTracker tracker;
@@ -74,18 +68,31 @@ public class LocationService extends Service {
     @Override
     public void onDestroy() {
         tracker.stop();
+        // Leave the shared notification to the voice connection if it is still running.
+        ForegroundNotification shared = ForegroundNotification.get(this);
+        shared.clearTracking();
+        if (shared.isConnected()) {
+            stopForeground(STOP_FOREGROUND_DETACH);
+            shared.reassertConnection();
+        } else {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+        }
         super.onDestroy();
     }
 
     private void startForegroundWithNotification() {
-        Notification notification = buildNotification();
+        ForegroundNotification shared = ForegroundNotification.get(this);
+        shared.setTracking(this::startForegroundWithNotification);
+        Notification notification = shared.build();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            startForeground(ForegroundNotification.NOTIFICATION_ID, notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
         } else {
-            startForeground(NOTIFICATION_ID, notification);
+            startForeground(ForegroundNotification.NOTIFICATION_ID, notification);
         }
     }
 
+    /** Channel of the mock-location warning; the ongoing notification has its own, see {@link ForegroundNotification}. */
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
@@ -94,39 +101,6 @@ public class LocationService extends Service {
                     NotificationManager.IMPORTANCE_DEFAULT);
             getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
-    }
-
-    private Notification buildNotification() {
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-
-        Intent stopIntent = new Intent(this, LocationService.class).setAction(ACTION_STOP_SERVICE);
-        PendingIntent stop = PendingIntent.getService(this, 0, stopIntent, flags);
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MumlaActivity.class), flags);
-
-        return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(R.string.location_tracking_text))
-                // The status bar needs a single-colour silhouette, so it gets the launcher's
-                // monochrome layer cropped to fill the icon area; the full-colour icon is the large icon.
-                .setSmallIcon(R.drawable.ic_stat_launcher)
-                .setLargeIcon(launcherIcon())
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setCategory(NotificationCompat.CATEGORY_SERVICE)
-                .setOngoing(true)
-                .setContentIntent(open)
-                .addAction(R.drawable.ic_logout, getString(R.string.location_stop), stop)
-                .build();
-    }
-
-    /** The app launcher icon as a bitmap (it is an adaptive icon, so it cannot be decoded directly). */
-    @Nullable
-    private Bitmap launcherIcon() {
-        Drawable drawable = ContextCompat.getDrawable(this, R.mipmap.ic_launcher);
-        if (drawable == null) {
-            return null;
-        }
-        int size = getResources().getDimensionPixelSize(android.R.dimen.notification_large_icon_width);
-        return DrawableKt.toBitmap(drawable, size, size, null);
     }
 
     private void notifyMockLocation() {
