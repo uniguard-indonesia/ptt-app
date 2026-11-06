@@ -53,6 +53,8 @@ import com.uniguard.humla.exception.AudioException;
 import com.uniguard.humla.exception.NotSynchronizedException;
 import com.uniguard.humla.model.IMessage;
 import com.uniguard.humla.model.IUser;
+import com.uniguard.humla.net.Permissions;
+import com.uniguard.humla.model.IChannel;
 import com.uniguard.humla.model.Message;
 import com.uniguard.humla.model.TalkState;
 import com.uniguard.humla.protocol.AudioHandler;
@@ -137,6 +139,51 @@ public class MumlaService extends HumlaService implements
     private VoiceNoteRecorder mVoiceNotes;
     private SharedPreferences mPreferences;
 
+    /** Whether this connection has already settled the question of registering the user. */
+    private boolean mAutoRegisterDone;
+    private boolean mPermissionsRequested;
+
+    /**
+     * Registers the signed-in user with the server on their first connection, so they join the
+     * registered ("auth") group without using the menu. Does nothing when they are registered
+     * already, have no certificate, or the server does not allow registering oneself. Called
+     * again whenever something it waits for (user state, permissions) arrives.
+     */
+    private void tryAutoRegister() {
+        if (mAutoRegisterDone || !isConnected()) {
+            return;
+        }
+        try {
+            IUser self = getSessionUser();
+            if (self == null) {
+                return;
+            }
+            if (self.getUserId() >= 0) {
+                mAutoRegisterDone = true; // registered already
+                return;
+            }
+            String hash = self.getHash();
+            if (hash == null || hash.isEmpty()) {
+                return; // no certificate to register yet; the user state may still be coming
+            }
+            int permissions = getPermissions();
+            if (permissions == 0) {
+                if (!mPermissionsRequested) {
+                    mPermissionsRequested = true;
+                    requestPermissions(0); // root; the answer comes back through the observer
+                }
+                return;
+            }
+            mAutoRegisterDone = true;
+            if ((permissions & Permissions.SelfRegister) != 0) {
+                Log.i(TAG, "Registering the user with the server");
+                registerUser(self.getSession());
+            }
+        } catch (IllegalStateException e) {
+            Log.d(TAG, "exception in tryAutoRegister: " + e);
+        }
+    }
+
     private final HumlaObserver mObserver = new HumlaObserver() {
         @Override
         public void onConnecting() {
@@ -157,6 +204,9 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onConnected() {
+            mAutoRegisterDone = false;
+            mPermissionsRequested = false;
+            tryAutoRegister();
             if (mNotification != null) {
                 final String tor = mSettings.isTorEnabled() ? " (Tor)" : "";
                 mNotification.setCustomContentText(getString(R.string.connected) + tor);
@@ -176,6 +226,11 @@ public class MumlaService extends HumlaService implements
                         e.getMessage() + (mSettings.isTorEnabled() ? " (Tor)" : ""),
                         isReconnecting(), MumlaService.this);
             }
+        }
+
+        @Override
+        public void onChannelPermissionsUpdated(IChannel channel) {
+            tryAutoRegister(); // the root permissions decide whether we may register
         }
 
         @Override
@@ -202,6 +257,7 @@ public class MumlaService extends HumlaService implements
             }
 
             if (user.getSession() == selfSession) {
+                tryAutoRegister(); // the certificate hash and the user id arrive with the user state
                 mSettings.setMutedAndDeafened(user.isSelfMuted(), user.isSelfDeafened()); // Update settings mute/deafen
                 // state
                 if (mNotification != null) {
