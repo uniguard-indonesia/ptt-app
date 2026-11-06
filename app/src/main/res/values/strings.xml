@@ -225,6 +225,10 @@
     <string name="maps_mock_location">Cannot update location with mocked location or fake GPS.</string>
     <string name="maps_location_unavailable">Unable to retrieve your location.</string>
     <string name="maps_my_location">My location</string>
+    <string name="session_expired_channel">Session expired</string>
+    <string name="session_expired_title">You were signed out</string>
+    <string name="session_expired_text">Tap to sign in again. Until then your location is not shared and voice is off.</string>
+    <string name="maps_unavailable">The map needs Google Play services, which this device does not have. The user list still works.</string>
     <string name="coordinates">Coordinates</string>
     <string name="copy_coordinates">Copy</string>
     <string name="coordinates_copied">Coordinates copied</string>
@@ -249,7 +253,12 @@
     <string name="maps_reload_positions">Reload users from server</string>
     <string name="maps_upload_location">Update my location now</string>
     <string name="permission_location_title">Location access</string>
-    <string name="permission_location_rationale">The app shares your position with your team and shows everyone on the map. Please allow access to your location.</string>
+    <string name="permission_location_rationale">The app shares your position with your team, also while it is closed or the screen is off. On the next screen, allow access to your location and choose Precise.</string>
+    <string name="permission_background_message">Last step: choose "Allow all the time" for location. Otherwise sharing stops when the app is not open.</string>
+    <string name="permission_notifications_title">Notifications</string>
+    <string name="permission_notifications_message">Allow notifications so you can see that your location is being shared, and when you are signed out.</string>
+    <string name="permission_continue">Continue</string>
+    <string name="permission_not_now">Not now</string>
     <string name="permission_location_settings">Location access is turned off. You can enable it in the app settings to share your position.</string>
     <string name="permission_open_settings">Open settings</string>
     <string name="battery_optimization_title">Keep sharing in the background</string>

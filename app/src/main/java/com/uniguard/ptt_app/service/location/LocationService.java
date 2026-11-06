@@ -60,7 +60,10 @@ public class LocationService extends Service {
             return START_NOT_STICKY;
         }
 
-        startForegroundWithNotification();
+        if (!startForegroundWithNotification()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         tracker.start(); // no-op if already running
         return START_STICKY;
     }
@@ -80,15 +83,23 @@ public class LocationService extends Service {
         super.onDestroy();
     }
 
-    private void startForegroundWithNotification() {
+    /** @return false if Android refused, e.g. because the location permission is missing */
+    private boolean startForegroundWithNotification() {
         ForegroundNotification shared = ForegroundNotification.get(this);
         shared.setTracking(this::startForegroundWithNotification);
         Notification notification = shared.build();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(ForegroundNotification.NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-        } else {
-            startForeground(ForegroundNotification.NOTIFICATION_ID, notification);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(ForegroundNotification.NOTIFICATION_ID, notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(ForegroundNotification.NOTIFICATION_ID, notification);
+            }
+            return true;
+        } catch (SecurityException | IllegalStateException e) {
+            Log.e(TAG, "Could not start in the foreground", e);
+            shared.clearTracking();
+            return false;
         }
     }
 

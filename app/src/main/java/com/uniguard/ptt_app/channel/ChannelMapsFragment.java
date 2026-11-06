@@ -37,6 +37,7 @@ import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.data.models.Position;
 import com.uniguard.ptt_app.data.models.User;
+import com.uniguard.ptt_app.location.LocationProvider;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
 
 /** Map of all users. Renders {@link MapsViewModel}; all loading and location logic lives there. */
@@ -111,6 +112,16 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
                 Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
             }
         });
+
+        if (!LocationProvider.isGoogleServicesAvailable(requireContext())) {
+            // No Google Play services: the map cannot work, but the user list and uploads still do.
+            view.findViewById(R.id.maps).setVisibility(View.GONE);
+            view.findViewById(R.id.map_unavailable).setVisibility(View.VISIBLE);
+            mapTypeButton.setVisibility(View.GONE);
+            myLocation.setVisibility(View.GONE);
+            viewModel.loadPositions();
+            return view;
+        }
 
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.maps);
         if (mapFragment != null) {

@@ -1,6 +1,7 @@
 package com.uniguard.ptt_app.login;
 
 import com.uniguard.ptt_app.app.AppUpdateController;
+import com.uniguard.ptt_app.session.SessionManager;
 import com.uniguard.ptt_app.login.viewmodel.LoginViewModel;
 import android.content.Intent;
 import android.os.Bundle;
@@ -72,6 +73,7 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        SessionManager.cancelExpiredNotice(this);
         appUpdates.onResume();
     }
 
