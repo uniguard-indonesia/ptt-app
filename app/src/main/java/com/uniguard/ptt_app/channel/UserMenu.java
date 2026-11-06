@@ -50,6 +50,8 @@ public class UserMenu implements PermissionsPopupMenu.IOnMenuPrepareListener, Po
     private final MumlaService mService;
     private final FragmentManager mFragmentManager;
     private final IUserLocalStateListener mStateListener;
+    private Runnable mMessageListener;
+    private Runnable mMapListener;
 
     public UserMenu(Context context, IUser user, MumlaService service,
             FragmentManager fragmentManager, IUserLocalStateListener stateListener) {
@@ -58,6 +60,16 @@ public class UserMenu implements PermissionsPopupMenu.IOnMenuPrepareListener, Po
         mService = service;
         mFragmentManager = fragmentManager;
         mStateListener = stateListener;
+    }
+
+    /** Called when "show on map" is chosen; the item is hidden without a listener. */
+    public void setOnMapListener(Runnable listener) {
+        mMapListener = listener;
+    }
+
+    /** Called when "private message" is chosen; the item is hidden without a listener. */
+    public void setOnMessageListener(Runnable listener) {
+        mMessageListener = listener;
     }
 
     @Override
@@ -78,6 +90,8 @@ public class UserMenu implements PermissionsPopupMenu.IOnMenuPrepareListener, Po
         }
         int channelPerms = channel.getId() != 0 ? channel.getPermissions() : perms;
 
+        menu.findItem(R.id.context_show_on_map).setVisible(mMapListener != null);
+        menu.findItem(R.id.context_message).setVisible(!self && mMessageListener != null);
         menu.findItem(R.id.context_kick).setVisible(
                 !self && (perms & (Permissions.Kick | Permissions.Ban | Permissions.Write)) > 0);
         menu.findItem(R.id.context_ban).setVisible(
@@ -134,6 +148,10 @@ public class UserMenu implements PermissionsPopupMenu.IOnMenuPrepareListener, Po
                             mService.kickBanUser(mUser.getSession(), reasonField.getText().toString(), menuItem.getItemId() == R.id.context_ban))
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
+        } else if (itemId == R.id.context_show_on_map) {
+            if (mMapListener != null) mMapListener.run();
+        } else if (itemId == R.id.context_message) {
+            if (mMessageListener != null) mMessageListener.run();
         } else if (itemId == R.id.context_mute) {
             mService.setMuteDeafState(mUser.getSession(), !(mUser.isMuted() || mUser.isSuppressed()),
                     mUser.isDeafened());

@@ -148,6 +148,9 @@
     <string name="confirm">Confirm</string>
     <string name="expand">Expand</string>
     <string name="temporary">Temporary</string>
+    <string name="temporary_only_hint">Your account may only create temporary channels on this server. Ask the server admin for the "Make channel" permission to create permanent ones.</string>
+    <string name="user_menu_message">Private message</string>
+    <string name="user_menu_show_on_map">Show on map</string>
     <string name="position">Position</string>
     <string name="channel_edit">Edit Channel</string>
     <string name="channel_add">Add Channel</string>
@@ -162,6 +165,7 @@
     <string name="trust_cleared">Trust database cleared</string>
     <string name="cancelled">Canceled</string>
     <string name="current_chat_target">Current chat target</string>
+    <string name="talk_and_chat_target">Talk and chat target</string>
     <string name="channel_join">Join</string>
     <string name="certificate_info">Subject:\n%1$s\n\nValid from:\n%2$s\n\nValid to:\n%3$s\n\nDigest (SHA-1):\n%4$s\n\nDigest (SHA-256):\n%5$s</string>
     <string name="invalid_host">Invalid host</string>
@@ -184,6 +188,7 @@
     <string name="shout_include_subchannels">Shout to subchannels</string>
     <string name="shout_failed">Could not create voice target.</string>
     <string name="shout_target">Shouting to %s</string>
+    <string name="whisper_user_target">Talking to %s only</string>
     <string name="shout_configure">Configure Voice Target</string>
     <string name="grant_perm_microphone">Please grant microphone permission.</string>
     <string name="grant_perm_notifications">Please grant permission to send notifications.</string>

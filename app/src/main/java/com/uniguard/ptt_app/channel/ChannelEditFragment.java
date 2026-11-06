@@ -78,6 +78,8 @@ public class ChannelEditFragment extends DialogFragment {
             boolean onlyTemp = canMakeTempChannel && !canMakeChannel;
             mTemporaryBox.setChecked(onlyTemp);
             mTemporaryBox.setEnabled(!onlyTemp);
+            // Say why the box is locked, instead of leaving a greyed-out option unexplained.
+            view.findViewById(R.id.channel_edit_temporary_hint).setVisibility(onlyTemp ? View.VISIBLE : View.GONE);
         }
 
         return new MaterialAlertDialogBuilder(requireContext())

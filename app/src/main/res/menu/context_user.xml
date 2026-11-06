@@ -19,6 +19,14 @@
 
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/context_show_on_map"
+        android:title="@string/user_menu_show_on_map"
+        app:showAsAction="never"
+        />
+    <item android:id="@+id/context_message"
+        android:title="@string/user_menu_message"
+        app:showAsAction="never"
+        />
     <item android:id="@+id/context_kick"
         android:title="@string/user_menu_kick"
         android:icon="@drawable/ic_action_delete_dark"

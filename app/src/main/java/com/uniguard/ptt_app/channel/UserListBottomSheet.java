@@ -45,7 +45,7 @@ public class UserListBottomSheet extends BottomSheetDialogFragment {
         }
         view.setLayoutParams(params);
 
-        MapsViewModel viewModel = new ViewModelProvider(requireParentFragment()).get(MapsViewModel.class);
+        MapsViewModel viewModel = new ViewModelProvider(requireActivity()).get(MapsViewModel.class);
 
         TextView title = view.findViewById(R.id.user_list_title);
         View empty = view.findViewById(R.id.user_list_empty);

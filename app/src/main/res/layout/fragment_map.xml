@@ -82,6 +82,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_12"
             android:contentDescription="@string/maps_upload_location"
-            app:srcCompat="@drawable/ic_cloud_upload" />
+            app:srcCompat="@drawable/ic_upload_location" />
     </LinearLayout>
 </FrameLayout>

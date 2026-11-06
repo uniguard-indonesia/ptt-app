@@ -69,6 +69,17 @@ public class MapsViewModel extends AndroidViewModel {
     /** Fired when the map should move to a user (e.g. picked from the user list). */
     @NonNull public LiveData<Event<Integer>> getFocusUser() { return focusUser; }
 
+    /** The backend user with this e-mail (the Mumble username is the e-mail), or null if not loaded. */
+    @Nullable
+    public User findUserByEmail(@Nullable String email) {
+        List<User> list = users.getValue();
+        if (email == null || list == null) return null;
+        for (User user : list) {
+            if (email.equalsIgnoreCase(user.getEmail())) return user;
+        }
+        return null;
+    }
+
     /** Highlights a user and asks the map to focus on them. */
     public void selectUser(int userId) {
         selectedUserId.setValue(userId);

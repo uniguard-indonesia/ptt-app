@@ -24,4 +24,12 @@ import com.uniguard.humla.model.IUser;
  */
 public interface OnUserClickListener {
     public void onUserClick(IUser user);
+
+    /** The user asked to see {@code user} on the map. */
+    default void onUserShowOnMap(IUser user) {
+    }
+
+    /** The user asked to write a private message to {@code user}. */
+    default void onUserMessage(IUser user) {
+    }
 }

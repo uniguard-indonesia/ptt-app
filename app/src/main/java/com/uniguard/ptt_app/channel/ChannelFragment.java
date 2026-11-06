@@ -337,7 +337,9 @@ public class ChannelFragment extends HumlaServiceFragment
         if (mode == VoiceTargetMode.WHISPER) {
             WhisperTarget target = session.getWhisperTarget();
             mTargetPanel.setVisibility(View.VISIBLE);
-            mTargetPanelText.setText(getString(R.string.shout_target, target.getName()));
+            mTargetPanelText.setText(target instanceof WhisperTargetUser
+                    ? getString(R.string.whisper_user_target, target.getName())
+                    : getString(R.string.shout_target, target.getName()));
         } else {
             mTargetPanel.setVisibility(View.GONE);
         }
@@ -414,6 +416,14 @@ public class ChannelFragment extends HumlaServiceFragment
     }
 
     private static final int PAGE_COUNT = 3;
+    private static final int PAGE_MAPS = 2;
+
+    /** Shows the map page (phone layout); the tablet layout shows the map already. */
+    public void showMapsPage() {
+        if (mViewPager != null) {
+            mViewPager.setCurrentItem(PAGE_MAPS, false);
+        }
+    }
 
     private String pageTitle(int position) {
         switch (position) {

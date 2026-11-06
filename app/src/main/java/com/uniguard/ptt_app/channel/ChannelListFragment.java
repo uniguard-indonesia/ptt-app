@@ -53,7 +53,14 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.uniguard.humla.IHumlaService;
+import android.widget.Toast;
+import androidx.lifecycle.ViewModelProvider;
+
 import com.uniguard.humla.IHumlaSession;
+import com.uniguard.humla.model.WhisperTarget;
+import com.uniguard.humla.util.VoiceTargetMode;
+import com.uniguard.ptt_app.channel.viewmodel.MapsViewModel;
+import com.uniguard.ptt_app.data.models.User;
 import com.uniguard.humla.model.IChannel;
 import com.uniguard.humla.model.IUser;
 import com.uniguard.humla.util.HumlaDisconnectedException;
@@ -137,6 +144,19 @@ public class ChannelListFragment extends HumlaServiceFragment
         public void onUserTalkStateUpdated(IUser user) {
             mChannelListAdapter.updateUserStates(user, mChannelView);
         }
+
+        @Override
+        public void onVoiceTargetChanged(VoiceTargetMode mode) {
+            if (mChannelListAdapter != null) {
+                mChannelListAdapter.refreshWhisperTarget();
+            }
+            // The target was cancelled elsewhere (the panel's X): close the app bar as well.
+            if (mActionMode != null && mTalkVoiceId >= 0 && getService() != null
+                    && getService().isConnected()
+                    && !isTalkTargetActive(getService().HumlaSession())) {
+                mActionMode.finish();
+            }
+        }
     };
 
     private BroadcastReceiver mBluetoothReceiver = new BroadcastReceiver() {
@@ -152,6 +172,12 @@ public class ChannelListFragment extends HumlaServiceFragment
     private ChatTargetProvider mTargetProvider;
     private DatabaseProvider mDatabaseProvider;
     private ActionMode mActionMode;
+    /** The voice target id this fragment registered for the tapped user or channel, or -1. */
+    private int mTalkVoiceId = -1;
+    /** Session of the tapped user, or -1. */
+    private int mTalkUserSession = -1;
+    /** Id of the tapped channel, or -1. */
+    private int mTalkChannelId = -1;
     private Settings mSettings;
 
     @Override
@@ -386,46 +412,160 @@ public class ChannelListFragment extends HumlaServiceFragment
         return getArguments().getBoolean("pinned");
     }
 
+    /**
+     * Tapping a channel makes it the target: hold the talk button to speak to everyone in it
+     * without joining, and what is typed in the chat goes to it. The app bar shows which channel;
+     * closing it (or tapping the channel again) goes back. In your own channel there is nothing to
+     * whisper, so only the chat target is set.
+     */
     @Override
     public void onChannelClick(IChannel channel) {
-        if (mTargetProvider.getChatTarget() != null &&
-                channel.equals(mTargetProvider.getChatTarget().getChannel()) &&
-                mActionMode != null) {
-            // Dismiss action mode if double pressed. FIXME: use list view selection
-            // instead?
-            mActionMode.finish();
-        } else {
-                ActionMode.Callback cb = new ChatTargetActionModeCallback(mTargetProvider,
-                    new ChatTargetProvider.ChatTarget(channel)) {
-                @Override
-                public void onDestroyActionMode(ActionMode actionMode) {
-                    super.onDestroyActionMode(actionMode);
-                    mActionMode = null;
-                }
-            };
-            mActionMode = ((AppCompatActivity) getActivity()).startSupportActionMode(cb);
+        if (getService() == null || !getService().isConnected()) {
+            return;
+        }
+        IHumlaSession session = getService().HumlaSession();
+        ChatTargetProvider.ChatTarget chatTarget = mTargetProvider.getChatTarget();
+        if (mActionMode != null && (mTalkChannelId == channel.getId()
+                || (chatTarget != null && channel.equals(chatTarget.getChannel())))) {
+            mActionMode.finish(); // second tap
+            return;
+        }
+        if (mActionMode != null) {
+            mActionMode.finish(); // the previous target; this also ends its whisper
+        }
+        IChannel own = null;
+        try {
+            own = session.getSessionChannel();
+        } catch (IllegalStateException e) {
+            Log.d(TAG, "exception in onChannelClick: " + e);
+        }
+        boolean talk = false;
+        if (own == null || own.getId() != channel.getId()) {
+            if (!startTalkTarget(session, new ShoutTarget(channel))) {
+                return;
+            }
+            mTalkChannelId = channel.getId();
+            talk = true;
+        }
+        startTargetActionMode(new ChatTargetProvider.ChatTarget(channel), talk);
+    }
+
+    /**
+     * Tapping a user makes them the target: hold the talk button to speak to just them, even from
+     * another channel, and what is typed in the chat goes to them. The app bar shows who it is, as
+     * it does for a chat target; closing it (or tapping the user again) goes back to the channel.
+     */
+    @Override
+    public void onUserClick(IUser user) {
+        if (getService() == null || !getService().isConnected()) {
+            return;
+        }
+        IHumlaSession session = getService().HumlaSession();
+        if (user.getSession() == session.getSessionId()) {
+            return; // talking to yourself makes no sense
+        }
+        if (mActionMode != null && mTalkUserSession == user.getSession()) {
+            mActionMode.finish(); // second tap
+            return;
+        }
+        if (mActionMode != null) {
+            mActionMode.finish(); // the previous target; this also ends its whisper
+        }
+        if (!startTalkTarget(session, new WhisperTargetUser(user))) {
+            return;
+        }
+        mTalkUserSession = user.getSession();
+        startTargetActionMode(new ChatTargetProvider.ChatTarget(user), true);
+    }
+
+    /** Points the talk button at {@code target}. @return false if the server refused the target */
+    private boolean startTalkTarget(IHumlaSession session, WhisperTarget target) {
+        if (session.getVoiceTargetMode() == VoiceTargetMode.WHISPER) {
+            byte old = session.getVoiceTargetId();
+            session.setVoiceTargetId((byte) 0);
+            session.unregisterWhisperTarget(old);
+        }
+        byte id = session.registerWhisperTarget(target);
+        if (id <= 0) {
+            Toast.makeText(requireContext(), R.string.shout_failed, Toast.LENGTH_LONG).show();
+            return false;
+        }
+        mTalkVoiceId = id;
+        session.setVoiceTargetId(id);
+        return true;
+    }
+
+    /** Ends the talk target this fragment set, if the talk button still points at it. */
+    private void stopTalkTarget() {
+        int voiceId = mTalkVoiceId;
+        mTalkVoiceId = -1;
+        mTalkUserSession = -1;
+        mTalkChannelId = -1;
+        if (voiceId < 0 || getService() == null || !getService().isConnected()) {
+            return;
+        }
+        IHumlaSession session = getService().HumlaSession();
+        if (session.getVoiceTargetMode() == VoiceTargetMode.WHISPER && session.getVoiceTargetId() == voiceId) {
+            session.setVoiceTargetId((byte) 0);
+            session.unregisterWhisperTarget((byte) voiceId);
         }
     }
 
-    @Override
-    public void onUserClick(IUser user) {
-        if (mTargetProvider.getChatTarget() != null &&
-                user.equals(mTargetProvider.getChatTarget().getUser()) &&
-                mActionMode != null) {
-            // Dismiss action mode if double pressed. FIXME: use list view selection
-            // instead?
-            mActionMode.finish();
-        } else {
-            ActionMode.Callback cb = new ChatTargetActionModeCallback(mTargetProvider,
-                    new ChatTargetProvider.ChatTarget(user)) {
-                @Override
-                public void onDestroyActionMode(ActionMode actionMode) {
-                    super.onDestroyActionMode(actionMode);
-                    mActionMode = null;
+    private boolean isTalkTargetActive(IHumlaSession session) {
+        return mTalkVoiceId >= 0 && session.getVoiceTargetMode() == VoiceTargetMode.WHISPER
+                && session.getVoiceTargetId() == mTalkVoiceId;
+    }
+
+    /**
+     * Shows the target in the app bar as the chat target; with {@code talk} it is also the talk
+     * target, and closing the bar ends it.
+     */
+    private void startTargetActionMode(ChatTargetProvider.ChatTarget target, boolean talk) {
+        ActionMode.Callback cb = new ChatTargetActionModeCallback(mTargetProvider, target) {
+            @Override
+            public boolean onCreateActionMode(ActionMode actionMode, Menu menu) {
+                boolean created = super.onCreateActionMode(actionMode, menu);
+                if (talk) {
+                    actionMode.setSubtitle(R.string.talk_and_chat_target);
                 }
-            };
-            mActionMode = ((AppCompatActivity) getActivity()).startSupportActionMode(cb);
+                return created;
+            }
+
+            @Override
+            public void onDestroyActionMode(ActionMode actionMode) {
+                super.onDestroyActionMode(actionMode);
+                mActionMode = null;
+                if (talk) {
+                    stopTalkTarget();
+                }
+            }
+        };
+        mActionMode = ((AppCompatActivity) getActivity()).startSupportActionMode(cb);
+    }
+
+    /** From the user's menu: highlights their position on the map and switches to the map page. */
+    @Override
+    public void onUserShowOnMap(IUser user) {
+        MapsViewModel maps = new ViewModelProvider(requireActivity()).get(MapsViewModel.class);
+        User located = maps.findUserByEmail(user.getName());
+        if (located == null) {
+            // Not known to the backend, or the positions are not loaded yet.
+            Toast.makeText(requireContext(), R.string.maps_user_no_location, Toast.LENGTH_SHORT).show();
+            return;
         }
+        maps.selectUser(located.getId());
+        if (getParentFragment() instanceof ChannelFragment) {
+            ((ChannelFragment) getParentFragment()).showMapsPage();
+        }
+    }
+
+    /** From the user's menu: pick them as the target of a private chat message only. */
+    @Override
+    public void onUserMessage(IUser user) {
+        if (mActionMode != null) {
+            mActionMode.finish();
+        }
+        startTargetActionMode(new ChatTargetProvider.ChatTarget(user), false);
     }
 
     @Override

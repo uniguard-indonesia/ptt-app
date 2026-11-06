@@ -63,7 +63,7 @@ public class ChannelMapsFragment extends HumlaServiceFragment implements OnMapRe
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        viewModel = new ViewModelProvider(this).get(MapsViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(MapsViewModel.class);
     }
 
     @Nullable

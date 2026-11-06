@@ -73,4 +73,12 @@
         android:text="@string/temporary"
         android:id="@+id/channel_edit_temporary"
         android:checked="false" />
+    <TextView
+        android:id="@+id/channel_edit_temporary_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/temporary_only_hint"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
 </LinearLayout>

@@ -28,6 +28,8 @@ import android.graphics.drawable.Drawable.ConstantState;
 import android.os.RemoteException;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import com.google.android.material.color.MaterialColors;
+import android.graphics.Color;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -49,6 +51,8 @@ import com.uniguard.humla.IHumlaService;
 import com.uniguard.humla.IHumlaSession;
 import com.uniguard.humla.model.IChannel;
 import com.uniguard.humla.model.IUser;
+import com.uniguard.humla.util.VoiceTargetMode;
+import com.uniguard.humla.model.WhisperTarget;
 import com.uniguard.humla.model.Server;
 import com.uniguard.humla.model.TalkState;
 import com.uniguard.humla.util.HumlaDisconnectedException;
@@ -124,6 +128,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         if (node.isChannel()) {
             final IChannel channel = node.getChannel();
             final ChannelViewHolder cvh = (ChannelViewHolder) viewHolder;
+            highlightIfWhisperTarget(cvh.itemView, isShoutTarget(channel));
             cvh.itemView.setOnClickListener(v -> {
                 if (mChannelClickListener != null) {
                     mChannelClickListener.onChannelClick(channel);
@@ -210,6 +215,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             });
 
             uvh.mUserName.setText(user.getName());
+            highlightIfWhisperTarget(uvh.itemView, isWhisperTarget(user));
 
             final int typefaceStyle;
 
@@ -242,6 +248,10 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             uvh.mMoreButton.setOnClickListener(v -> {
                 UserMenu menu = new UserMenu(mContext, user, (MumlaService) mService,
                         mFragmentManager, ChannelListAdapter.this);
+                if (mUserClickListener != null) {
+                    menu.setOnMessageListener(() -> mUserClickListener.onUserMessage(user));
+                    menu.setOnMapListener(() -> mUserClickListener.onUserShowOnMap(user));
+                }
                 menu.showPopup(v);
             });
 
@@ -430,6 +440,58 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             }
         }
         return -1;
+    }
+
+    /** Whether the user is the one the talk button currently whispers to. */
+    private boolean isWhisperTarget(IUser user) {
+        try {
+            if (mService != null && mService.isConnected()) {
+                IHumlaSession session = mService.HumlaSession();
+                if (session.getVoiceTargetMode() == VoiceTargetMode.WHISPER) {
+                    WhisperTarget target = session.getWhisperTarget();
+                    return target instanceof WhisperTargetUser
+                            && ((WhisperTargetUser) target).getSession() == user.getSession();
+                }
+            }
+        } catch (HumlaDisconnectedException | IllegalStateException e) {
+            Log.d(TAG, "exception in isWhisperTarget: " + e);
+        }
+        return false;
+    }
+
+    /** Whether the talk button currently shouts to this channel. */
+    private boolean isShoutTarget(IChannel channel) {
+        try {
+            if (mService != null && mService.isConnected()) {
+                IHumlaSession session = mService.HumlaSession();
+                if (session.getVoiceTargetMode() == VoiceTargetMode.WHISPER) {
+                    WhisperTarget target = session.getWhisperTarget();
+                    return target instanceof ShoutTarget
+                            && ((ShoutTarget) target).getChannelId() == channel.getId();
+                }
+            }
+        } catch (HumlaDisconnectedException | IllegalStateException e) {
+            Log.d(TAG, "exception in isShoutTarget: " + e);
+        }
+        return false;
+    }
+
+    /** Tints the row of the whisper target; any other row gets the usual ripple background back. */
+    private void highlightIfWhisperTarget(View row, boolean target) {
+        if (target) {
+            row.setBackgroundColor(MaterialColors.getColor(row,
+                    com.google.android.material.R.attr.colorSecondaryContainer, Color.LTGRAY));
+            return;
+        }
+        TypedValue ripple = new TypedValue();
+        if (row.getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
+            row.setBackgroundResource(ripple.resourceId);
+        }
+    }
+
+    /** Re-binds the rows after the whisper target changed. */
+    public void refreshWhisperTarget() {
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     public void setOnUserClickListener(OnUserClickListener listener) {
