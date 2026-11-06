@@ -252,6 +252,10 @@
     <string name="permission_location_rationale">The app shares your position with your team and shows everyone on the map. Please allow access to your location.</string>
     <string name="permission_location_settings">Location access is turned off. You can enable it in the app settings to share your position.</string>
     <string name="permission_open_settings">Open settings</string>
+    <string name="battery_optimization_title">Keep sharing in the background</string>
+    <string name="battery_optimization_message">To keep reporting your location and stay connected while the screen is off, allow the app to run without battery restrictions.</string>
+    <string name="battery_optimization_allow">Allow</string>
+    <string name="battery_optimization_later">Not now</string>
     <string name="update_downloaded">Update downloaded. Restarting app…</string>
     <string name="send_image">Send image</string>
     <string name="send">Send</string>

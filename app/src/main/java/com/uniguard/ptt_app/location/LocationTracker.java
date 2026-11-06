@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -19,13 +20,18 @@ import com.uniguard.ptt_app.repository.PositionRepository;
 import com.uniguard.ptt_app.util.PreferenceLocationHelper;
 
 /**
- * Reports the device position to the backend: once on start, then every {@link #INTERVAL_MS}.
- * Each tick takes a single fix, drops it if the device is not logged in or the fix is mocked,
- * and only sends it if it moved more than {@link PositionGate#MIN_DISTANCE_METERS}.
+ * Reports the device position to the backend: once on start, then on every tick. A tick takes a
+ * single fix and drops it if the device is not logged in or the fix is mocked. See
+ * {@link PositionGate} for when a fix is sent. Ticks come every {@link #IDLE_INTERVAL_MS} and
+ * every {@link #MOVING_INTERVAL_MS} after the device moved.
+ * <p>A position counts as reported only once the server accepted it, so a failed send is retried.
  */
 public class LocationTracker {
     private static final String TAG = "LocationTracker";
-    static final long INTERVAL_MS = 5 * 60 * 1000L;
+    /** How often a fix is taken while the device stands still. */
+    static final long IDLE_INTERVAL_MS = 5 * 60 * 1000L;
+    /** How soon the next fix is taken after the device moved, or after a failed send. */
+    static final long MOVING_INTERVAL_MS = PositionGate.MIN_MOVING_INTERVAL_MS;
 
     public interface Listener {
         void onMockLocationDetected();
@@ -40,12 +46,15 @@ public class LocationTracker {
 
     private LocationProvider.Request pending;
     private boolean running;
+    /** When the server last accepted a position (elapsed realtime); 0: none since the tracker started. */
+    private long lastSentAt;
+    private boolean sending;
 
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
             requestFix();
-            handler.postDelayed(this, INTERVAL_MS);
+            handler.postDelayed(this, IDLE_INTERVAL_MS);
         }
     };
 
@@ -61,6 +70,7 @@ public class LocationTracker {
             return;
         }
         running = true;
+        lastSentAt = 0;
         handler.post(tick);
     }
 
@@ -105,27 +115,50 @@ public class LocationTracker {
         }
 
         Location last = PreferenceLocationHelper.getLocationOrNull(context);
-        boolean send = PositionGate.shouldSend(
-                last == null ? null : last.getLatitude(),
-                last == null ? null : last.getLongitude(),
-                location.getLatitude(), location.getLongitude());
+        if (sending) {
+            return; // the previous report is still on its way
+        }
+        long now = SystemClock.elapsedRealtime();
+        Double lastLat = last == null ? null : last.getLatitude();
+        Double lastLon = last == null ? null : last.getLongitude();
+        boolean moved = PositionGate.hasMoved(lastLat, lastLon, location.getLatitude(), location.getLongitude());
+        if (moved) {
+            scheduleNextTick(MOVING_INTERVAL_MS); // keep following a moving device closely
+        }
+        boolean send = PositionGate.shouldSend(lastLat, lastLon,
+                location.getLatitude(), location.getLongitude(),
+                lastSentAt == 0 ? Long.MAX_VALUE : now - lastSentAt);
         if (!send) {
             return;
         }
 
-        PreferenceLocationHelper.saveLocation(context, location.getLatitude(), location.getLongitude());
+        sending = true;
         repository.updatePosition(
                 new PositionRequest(String.valueOf(location.getLatitude()), String.valueOf(location.getLongitude())),
                 new ApiCallback<PositionResponse>() {
                     @Override
                     public void onSuccess(@NonNull PositionResponse response) {
+                        sending = false;
+                        lastSentAt = SystemClock.elapsedRealtime();
+                        PreferenceLocationHelper.saveLocation(context, location.getLatitude(), location.getLongitude());
                         Log.d(TAG, "Position sent: " + response.getMessage());
                     }
 
                     @Override
                     public void onError(@NonNull ApiError error) {
+                        sending = false;
+                        scheduleNextTick(MOVING_INTERVAL_MS); // try again soon, nothing was saved
                         Log.e(TAG, "Failed to send position: " + error.getMessage());
                     }
                 });
+    }
+
+    /** Replaces the pending tick with one after {@code delayMs}; no-op once stopped. */
+    private void scheduleNextTick(long delayMs) {
+        if (!running) {
+            return;
+        }
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, delayMs);
     }
 }

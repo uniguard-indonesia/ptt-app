@@ -107,6 +107,7 @@ import com.uniguard.ptt_app.servers.ServerEditFragment;
 import com.uniguard.ptt_app.service.IMumlaService;
 import com.uniguard.ptt_app.service.MumlaService;
 import com.uniguard.ptt_app.location.TrackingController;
+import com.uniguard.ptt_app.util.BatteryOptimization;
 import com.uniguard.ptt_app.util.PermissionHelper;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
 import com.uniguard.ptt_app.util.HumlaServiceProvider;
@@ -287,7 +288,9 @@ public class MumlaActivity extends AppCompatActivity implements
         if (!TrackingController.start(this)) {
             Toast.makeText(this, getString(R.string.location_permission_required_app),
                     Toast.LENGTH_LONG).show();
+            return;
         }
+        BatteryOptimization.askIfNeeded(this);
     }
 
     @Override
