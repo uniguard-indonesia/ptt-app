@@ -91,6 +91,7 @@ import com.uniguard.humla.util.HumlaObserver;
 import com.uniguard.humla.util.IHumlaObserver;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.service.IChatMessage;
+import com.uniguard.ptt_app.util.TransportNotices;
 import com.uniguard.ptt_app.util.BitmapUtils;
 import com.uniguard.ptt_app.util.HumlaServiceFragment;
 import com.uniguard.ptt_app.util.MumbleImageGetter;
@@ -115,6 +116,9 @@ public class ChannelChatFragment extends HumlaServiceFragment
 
         @Override
         public void onLogWarning(String message) {
+            if (TransportNotices.isUdpFallbackNotice(message)) {
+                return; // technical detail: kept out of the chat
+            }
             addChatMessage(new IChatMessage.InfoMessage(IChatMessage.InfoMessage.Type.WARNING, message), true);
         }
 

@@ -564,13 +564,8 @@ public class MumlaActivity extends AppCompatActivity implements
                 startActivity(prefIntent);
                 return;
             case DrawerAdapter.ITEM_LOGOUT:
-                if (mService != null && mService.isConnected()) {
-                    mDisconnectPromptBuilder.setMessage(getString(R.string.disconnectSure,
-                            mService.getTargetServer().getName()));
-                    mDisconnectPromptBuilder.show();
-                }else{
-                    showLogoutDialog();
-                }
+                // One confirmation, then a full logout: clearDataAndLogout() disconnects first.
+                showLogoutDialog();
                 return;
             default:
                 return;

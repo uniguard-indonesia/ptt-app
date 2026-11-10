@@ -63,6 +63,7 @@ import com.uniguard.humla.util.HumlaObserver;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.Settings;
 import com.uniguard.ptt_app.service.ipc.TalkBroadcastReceiver;
+import com.uniguard.ptt_app.util.TransportNotices;
 import com.uniguard.ptt_app.util.HtmlUtils;
 
 /**
@@ -341,6 +342,10 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onLogWarning(String message) {
+            if (TransportNotices.isUdpFallbackNotice(message)) {
+                Log.i(TAG, message); // technical detail: kept out of the chat
+                return;
+            }
             mMessageLog.add(new IChatMessage.InfoMessage(IChatMessage.InfoMessage.Type.WARNING, message));
         }
 
