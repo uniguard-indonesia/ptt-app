@@ -21,4 +21,17 @@
 
 
 
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    plugins {
+        // Keep libraries/humla/settings.gradle.kts in step with this version.
+        id("com.android.application") version "9.1.0"
+        id("com.android.library") version "9.1.0"
+    }
+}
+
+include(":libraries:humla", ":app")

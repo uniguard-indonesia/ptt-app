@@ -21,4 +21,7 @@
 
 
 
-include ':libraries:humla', ':app'
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+// Nothing to configure here: the plugins and their versions are declared in settings.gradle.kts,
+// and each module has its own build file.
