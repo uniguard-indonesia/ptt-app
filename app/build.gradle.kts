@@ -58,8 +58,8 @@ android {
         targetSdk = 37
 
         applicationId = "com.uniguard.ptt_app"
-        versionCode = 28
-        versionName = "2.0.5"
+        versionCode = 29
+        versionName = "2.0.6"
 
         buildConfigField("long", "TIMESTAMP", "${System.currentTimeMillis()}L")
         buildConfigField("String", "API_URL", "\"https://ptt.uniguard.co.id/api/\"")
