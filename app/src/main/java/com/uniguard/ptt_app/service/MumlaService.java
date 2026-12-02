@@ -21,12 +21,14 @@ import android.annotation.SuppressLint;
 import androidx.core.content.ContextCompat;
 
 import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Bundle;
@@ -111,6 +113,24 @@ public class MumlaService extends HumlaService implements
     private boolean mErrorShown;
     private List<IChatMessage> mMessageLog;
     private boolean mSuppressNotifications;
+
+    /** Keeps Wi-Fi awake while connected, so voice survives the screen turning off. */
+    private WifiManager.WifiLock mWifiLock;
+    /** True once the user (or a logout) ended the connection on purpose; never reconnect then. */
+    private boolean mUserDisconnected;
+    /** True if the last drop was a network failure, which is worth retrying when the device wakes. */
+    private boolean mRecoverableDrop;
+    private final BroadcastReceiver mWakeReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            // Some radios stop the retry timers or network callbacks while asleep; try again on wake.
+            if (!mUserDisconnected && mRecoverableDrop
+                    && getConnectionState() == ConnectionState.CONNECTION_LOST) {
+                Log.i(TAG, "Device woke up with a dropped connection, reconnecting");
+                connect();
+            }
+        }
+    };
 
 
     private TextToSpeech mTTS;
@@ -205,6 +225,8 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onConnected() {
+            mRecoverableDrop = false;
+            acquireWifiLock();
             mAutoRegisterDone = false;
             mPermissionsRequested = false;
             tryAutoRegister();
@@ -218,6 +240,9 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onDisconnected(HumlaException e) {
+            releaseWifiLock();
+            mRecoverableDrop = e != null
+                    && e.getReason() == HumlaException.HumlaDisconnectReason.CONNECTION_ERROR;
             if (mNotification != null) {
                 mNotification.hide();
                 mNotification = null;
@@ -411,6 +436,39 @@ public class MumlaService extends HumlaService implements
             mTTS = new TextToSpeech(this, mTTSInitListener);
 
         mTalkReceiver = new TalkBroadcastReceiver(this);
+
+        IntentFilter wakeFilter = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        wakeFilter.addAction(Intent.ACTION_USER_PRESENT);
+        registerReceiver(mWakeReceiver, wakeFilter);
+    }
+
+    @Override
+    protected void connect() {
+        mUserDisconnected = false;
+        super.connect();
+    }
+
+    @Override
+    public void disconnect() {
+        mUserDisconnected = true;
+        super.disconnect();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void acquireWifiLock() {
+        if (mWifiLock == null) {
+            WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wifi == null) return;
+            mWifiLock = wifi.createWifiLock(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                    : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Mumla:Connection");
+            mWifiLock.setReferenceCounted(false);
+        }
+        if (!mWifiLock.isHeld()) mWifiLock.acquire();
+    }
+
+    private void releaseWifiLock() {
+        if (mWifiLock != null && mWifiLock.isHeld()) mWifiLock.release();
     }
 
     @Override
@@ -420,6 +478,13 @@ public class MumlaService extends HumlaService implements
 
     @Override
     public void onDestroy() {
+        // Stopping the service must also leave the server, or the user stays in the channel.
+        disconnect();
+        releaseWifiLock();
+        try {
+            unregisterReceiver(mWakeReceiver);
+        } catch (IllegalArgumentException ignored) {
+        }
         if (mNotification != null) {
             mNotification.hide();
             mNotification = null;
