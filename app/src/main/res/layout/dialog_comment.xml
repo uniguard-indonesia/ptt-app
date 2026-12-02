@@ -38,8 +38,8 @@
 
             <WebView
                 android:id="@+id/comment_view"
-                android:layout_width="320dp"
-                android:layout_height="300dp" />
+                android:layout_width="match_parent"
+                android:layout_height="200dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -50,8 +50,8 @@
 
             <EditText
                 android:id="@+id/comment_edit"
-                android:layout_width="320dp"
-                android:layout_height="300dp"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
                 android:gravity="top|start"
                 android:importantForAutofill="no"
                 android:contentDescription="@string/comment_edit_source"

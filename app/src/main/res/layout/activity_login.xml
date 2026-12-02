@@ -22,8 +22,8 @@
 
         <ImageView
             android:id="@+id/login_logo"
-            android:layout_width="88dp"
-            android:layout_height="88dp"
+            android:layout_width="@dimen/login_logo_size"
+            android:layout_height="@dimen/login_logo_size"
             android:importantForAccessibility="no"
             android:src="@drawable/app_icon"
             app:tint="?attr/colorOnSurface" />
@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_16"
             android:text="@string/login_screen_title"
-            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+            android:textAppearance="?attr/textAppearanceTitleLarge"
             android:textColor="?attr/colorOnSurface" />
 
         <TextView
@@ -113,7 +113,7 @@
                     android:id="@+id/login_button"
                     style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    android:layout_height="@dimen/button_height"
                     android:layout_marginTop="@dimen/space_12"
                     android:text="@string/login"
                     android:textColor="?attr/colorOnPrimaryContainer"

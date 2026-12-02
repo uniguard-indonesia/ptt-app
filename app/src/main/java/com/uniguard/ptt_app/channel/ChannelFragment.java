@@ -20,6 +20,8 @@ package com.uniguard.ptt_app.channel;
 import android.annotation.SuppressLint;
 import androidx.lifecycle.Lifecycle;
 import androidx.core.view.MenuProvider;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
@@ -191,7 +193,20 @@ public class ChannelFragment extends HumlaServiceFragment
         });
         mTargetPanelText = view.findViewById(R.id.target_panel_warning);
         configureInput();
+        hideTabsWhileTyping(view);
         return view;
+    }
+
+    /** On a tiny screen the keyboard leaves no room for the tabs, so hide them while typing. */
+    private void hideTabsWhileTyping(View root) {
+        float heightDp = getResources().getDisplayMetrics().heightPixels
+                / getResources().getDisplayMetrics().density;
+        if (heightDp >= 480) return;
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            boolean typing = insets.isVisible(WindowInsetsCompat.Type.ime());
+            mTabs.setVisibility(typing ? View.GONE : View.VISIBLE);
+            return insets;
+        });
     }
 
     @Override

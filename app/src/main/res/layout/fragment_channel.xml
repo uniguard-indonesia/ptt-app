@@ -26,7 +26,7 @@
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/channel_tabs"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/tab_height"
         android:background="?attr/colorSurfaceContainer"
         app:tabGravity="fill"
         app:tabMode="fixed" />
@@ -52,7 +52,7 @@
                 android:singleLine="true"
                 android:gravity="start|center_vertical"
                 android:textStyle="italic"
-                android:padding="8dp"
+                android:padding="@dimen/space_8"
                 android:textAppearance="?attr/textAppearanceLabelMedium"/>
 
         <ImageView
@@ -82,7 +82,7 @@
             android:singleLine="true"
             android:gravity="start|center_vertical"
             android:textStyle="italic"
-            android:padding="8dp"
+            android:padding="@dimen/space_8"
             android:textAppearance="?attr/textAppearanceLabelMedium"/>
 
     </FrameLayout>

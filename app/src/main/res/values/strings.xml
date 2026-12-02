@@ -114,8 +114,8 @@
     <string name="edit">Edit</string>
     <string name="remove">Remove</string>
     <string name="delete">Delete</string>
-    <string name="messageToUser">Type a message to user \'%s\'</string>
-    <string name="messageToChannel">Type message to channel \'%s\'</string>
+    <string name="messageToUser">To: %s</string>
+    <string name="messageToChannel">To: %s</string>
     <string name="online">Online</string>
     <string name="offline">Offline</string>
     <string name="clearChat">Clear Chat</string>

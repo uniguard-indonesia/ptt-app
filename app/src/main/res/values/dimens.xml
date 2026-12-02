@@ -23,12 +23,22 @@
 
 
     <dimen name="space_4">4dp</dimen>
-    <dimen name="space_8">8dp</dimen>
-    <dimen name="space_12">12dp</dimen>
-    <dimen name="space_16">16dp</dimen>
-    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_8">6dp</dimen>
+    <dimen name="space_12">8dp</dimen>
+    <dimen name="space_16">10dp</dimen>
+    <dimen name="space_24">12dp</dimen>
     <dimen name="radius_small">8dp</dimen>
-    <dimen name="radius_medium">16dp</dimen>
-    <dimen name="radius_large">24dp</dimen>
+    <dimen name="radius_medium">12dp</dimen>
+    <dimen name="radius_large">16dp</dimen>
 
+    <!-- Compact by default: the PTT radios have 240x320dp screens. Roomier values in values-sw320dp. -->
+    <dimen name="chat_button_size">36dp</dimen>
+    <dimen name="chat_padding">4dp</dimen>
+    <dimen name="toolbar_height">44dp</dimen>
+    <dimen name="tab_height">36dp</dimen>
+    <dimen name="drawer_width">200dp</dimen>
+    <dimen name="login_logo_size">48dp</dimen>
+    <dimen name="button_height">44dp</dimen>
+    <dimen name="row_icon_size">36dp</dimen>
+    <dimen name="row_action_size">28dp</dimen>
 </resources>

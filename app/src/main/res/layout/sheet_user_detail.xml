@@ -16,8 +16,8 @@
 
         <TextView
             android:id="@+id/user_avatar"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="@dimen/button_height"
+            android:layout_height="@dimen/button_height"
             android:background="@drawable/bg_avatar"
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceTitleLarge"
@@ -85,15 +85,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_24"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/action_copy_coordinates"
             style="@style/Widget.Material3.Button.OutlinedButton.Icon"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/copy_coordinates"
+                        android:text="@string/copy_coordinates"
             android:textColor="?attr/colorOnSurface"
             app:icon="@drawable/ic_content_copy"
             app:iconTint="?attr/colorOnSurface"
@@ -102,11 +101,10 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/action_open_in_maps"
             style="@style/Widget.Material3.Button.Icon"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_8"
-            android:layout_weight="1"
-            android:text="@string/open_in_maps"
+            android:layout_marginTop="@dimen/space_8"
+                        android:text="@string/open_in_maps"
             android:textColor="?attr/colorOnPrimaryContainer"
             app:backgroundTint="?attr/colorPrimaryContainer"
             app:icon="@drawable/ic_open_in_new"
