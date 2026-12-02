@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.preference.PreferenceManager;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -19,6 +20,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 
+import com.uniguard.ptt_app.Constants;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.app.MumlaActivity;
 import com.uniguard.ptt_app.util.PermissionHelper;
@@ -64,6 +66,15 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         viewModel.getState().observe(this, this::render);
+
+        // Remember the last signed-in email so only the password needs typing.
+        String savedEmail = PreferenceManager.getDefaultSharedPreferences(this)
+                .getString(Constants.PREF_EMAIL, null);
+        if (savedEmail != null && !savedEmail.isEmpty() && usernameEditText.getText() != null
+                && usernameEditText.getText().length() == 0) {
+            usernameEditText.setText(savedEmail);
+            passwordEditText.requestFocus();
+        }
 
         // Ask early so tracking can start as soon as the user is signed in.
         permissions = new PermissionHelper.LocationRequester(this);
