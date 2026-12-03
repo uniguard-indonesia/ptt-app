@@ -1,3 +1,33 @@
+# Uniguard PTT
+
+Uniguard PTT is the push-to-talk Android app of Uniguard, built for dedicated
+PTT radios and phones. It is a fork of [Mumla](https://gitlab.com/quite/mumla)
+and is released under the GNU General Public License v3 (see `LICENSE`). The
+protocol library lives in the `libraries/humla` submodule
+([ptt-service](https://github.com/uniguard-indonesia/ptt-service), a fork of
+Humla, also GPLv3).
+
+Changes on top of Mumla include login against the Uniguard backend, automatic
+client certificate and server list provisioning, location sharing with a
+channel map, compact layouts for small radio screens, and support for the
+hardware PTT key of supported radios (also while the screen is locked).
+
+## Building
+
+```
+git clone --recurse-submodules https://github.com/uniguard-indonesia/ptt-app
+cd ptt-app
+./gradlew :app:assembleDevDebug
+```
+
+Release builds are signed with a keystore described by a `key.properties`
+file in the project root. That file and the keystore are not part of the
+repository; create your own to build a signed release, and set your own Google
+Maps API key in `app/src/<flavor>/res/values/strings_notranslate.xml`.
+The backend is a separate, private project and is not included here.
+
+---
+
 # Software maintenance situation
 
 I, Lublin, have very little time to do voluntary work on Mumla. My focus is
