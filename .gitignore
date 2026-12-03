@@ -24,6 +24,7 @@ libraries/*
 !libraries/humla/
 !libraries/humla/**
 
+key.properties
 
 git_token.txt
 
