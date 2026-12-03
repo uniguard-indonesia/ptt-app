@@ -64,6 +64,7 @@ import com.uniguard.humla.util.HumlaException;
 import com.uniguard.humla.util.HumlaObserver;
 import com.uniguard.ptt_app.R;
 import com.uniguard.ptt_app.Settings;
+import com.uniguard.ptt_app.service.ipc.HardwarePttReceiver;
 import com.uniguard.ptt_app.service.ipc.TalkBroadcastReceiver;
 import com.uniguard.ptt_app.util.TransportNotices;
 import com.uniguard.ptt_app.util.HtmlUtils;
@@ -156,6 +157,7 @@ public class MumlaService extends HumlaService implements
     };
 
     private BroadcastReceiver mTalkReceiver;
+    private BroadcastReceiver mHardwarePttReceiver;
 
     private VoiceNoteRecorder mVoiceNotes;
     private SharedPreferences mPreferences;
@@ -436,6 +438,7 @@ public class MumlaService extends HumlaService implements
             mTTS = new TextToSpeech(this, mTTSInitListener);
 
         mTalkReceiver = new TalkBroadcastReceiver(this);
+        mHardwarePttReceiver = new HardwarePttReceiver(this);
 
         IntentFilter wakeFilter = new IntentFilter(Intent.ACTION_SCREEN_ON);
         wakeFilter.addAction(Intent.ACTION_USER_PRESENT);
@@ -501,6 +504,10 @@ public class MumlaService extends HumlaService implements
         } catch (IllegalArgumentException e) {
             e.printStackTrace();
         }
+        try {
+            unregisterReceiver(mHardwarePttReceiver);
+        } catch (IllegalArgumentException ignored) {
+        }
 
         unregisterObserver(mObserver);
         if (mTTS != null)
@@ -538,6 +545,9 @@ public class MumlaService extends HumlaService implements
         // Exported on purpose: other apps (e.g. Tasker) send the talk broadcast.
         ContextCompat.registerReceiver(this, mTalkReceiver,
                 new IntentFilter(TalkBroadcastReceiver.BROADCAST_TALK), ContextCompat.RECEIVER_EXPORTED);
+        // The radio's own PTT key; delivered even while the screen is locked.
+        ContextCompat.registerReceiver(this, mHardwarePttReceiver,
+                HardwarePttReceiver.filter(), ContextCompat.RECEIVER_EXPORTED);
 
         if (mSettings.isHotCornerEnabled()) {
             mHotCorner.setShown(true);
@@ -553,6 +563,10 @@ public class MumlaService extends HumlaService implements
         super.onConnectionDisconnected(e);
         try {
             unregisterReceiver(mTalkReceiver);
+        } catch (IllegalArgumentException iae) {
+        }
+        try {
+            unregisterReceiver(mHardwarePttReceiver);
         } catch (IllegalArgumentException iae) {
         }
 
@@ -775,8 +789,24 @@ public class MumlaService extends HumlaService implements
      * Called when a user presses a talk key down (i.e. when they want to talk).
      * Accounts for talk logic if toggle PTT is on.
      */
+    private long mLastTalkKeyTime;
+    private boolean mLastTalkKeyDown;
+
+    /**
+     * The radio reports one press twice when the app is on screen: as a key event and as a
+     * broadcast. In toggle mode a second "up" would undo the first, so repeats are dropped.
+     */
+    private boolean isDuplicateTalkKey(boolean down) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        boolean duplicate = down == mLastTalkKeyDown && now - mLastTalkKeyTime < 150;
+        mLastTalkKeyDown = down;
+        mLastTalkKeyTime = now;
+        return duplicate;
+    }
+
     @Override
     public void onTalkKeyDown() {
+        if (isDuplicateTalkKey(true)) return;
         if (isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
             if (!mSettings.isPushToTalkToggle() && !isTalking()) {
@@ -792,6 +822,7 @@ public class MumlaService extends HumlaService implements
      */
     @Override
     public void onTalkKeyUp() {
+        if (isDuplicateTalkKey(false)) return;
         if (isConnectionEstablished()
                 && Settings.ARRAY_INPUT_METHOD_PTT.equals(mSettings.getInputMethod())) {
 
