@@ -41,7 +41,11 @@ extensions.configure<BasePluginExtension> {
 
 android {
     namespace = "com.uniguard.ptt_app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -113,12 +117,12 @@ dependencies {
     implementation(project(":libraries:humla"))
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.documentfile:documentfile:1.1.0")
-    implementation("androidx.fragment:fragment:1.9.1")
+    implementation("androidx.fragment:fragment:1.9.2")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel:2.11.0")
-    implementation("androidx.lifecycle:lifecycle-livedata:2.11.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-livedata:2.11.1")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("org.jsoup:jsoup:1.24.1")
     implementation("info.guardianproject.netcipher:netcipher:2.1.0")
@@ -133,7 +137,7 @@ dependencies {
 
     // Maps and Location
     implementation("com.google.android.gms:play-services-maps:20.1.0")
-    implementation("com.google.maps.android:android-maps-utils:7.0.0")
+    implementation("com.google.maps.android:android-maps-utils:8.0.0")
     implementation("com.google.android.gms:play-services-location:21.4.0")
 
     implementation("com.google.code.gson:gson:2.15.0")
